@@ -4,7 +4,7 @@
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
-import { SAVANNA_ANIMALS, WORD_PRESETS } from './data.js?v=3';
+import { SAVANNA_ANIMALS, WORD_PRESETS, RARITY_TIERS } from './data.js?v=3';
 import { ANIMAL_SVGS } from './animals-svg.js';
 import {
   loadState,
@@ -13,7 +13,7 @@ import {
   parseSentence,
   wordsToBulkText,
   bulkTextToWords
-} from './storage.js';
+} from './storage.js?v=4';
 import { audio } from './audio.js';
 import { SavannaEngine } from './savanna.js?v=3';
 
@@ -222,6 +222,16 @@ const dom = {
   feedbackDetail: document.getElementById('feedback-detail'),
   feedbackActions: document.getElementById('feedback-actions'),
   btnNextTask: document.getElementById('btn-next-task'),
+
+  // Scoreboard
+  scoreboardSubtitle: document.getElementById('scoreboard-subtitle'),
+  scoreboardProgressLabel: document.getElementById('scoreboard-progress-label'),
+  scoreboardProgressFill: document.getElementById('scoreboard-progress-fill'),
+  sbDiscovered: document.getElementById('sb-discovered'),
+  sbPoints: document.getElementById('sb-points'),
+  sbCorrect: document.getElementById('sb-correct'),
+  sbBestStreak: document.getElementById('sb-best-streak'),
+  scoreboardTiers: document.getElementById('scoreboard-tiers'),
 
   // Tierbuch modal
   modalGuide: document.getElementById('modal-guide'),
@@ -604,13 +614,25 @@ function handleSuccess({ exactMatch, expected }) {
     savanna.showToast(`🔥 3er-Serie! Ungewöhnlich: ${animal.article} ${animal.name} traut sich hervor!`, 'rare', 4000);
   }
 
-  // Record discovery in Tierbuch (localStorage)
+  // Record discovery, sighting count, and encouraging Savanna points in localStorage
+  const pointsByRarity = { common: 10, uncommon: 20, rare: 35, legendary: 50 };
+  const streakBonus = streak >= 3 ? Math.min(streak * 2, 20) : 0;
+  const earnedPoints = (pointsByRarity[animal.rarity] || 10) + streakBonus;
+
+  appState.totalCorrect = (appState.totalCorrect || 0) + 1;
+  appState.totalPoints = (appState.totalPoints || 0) + earnedPoints;
+  if (!appState.animalCounts || typeof appState.animalCounts !== 'object') {
+    appState.animalCounts = {};
+  }
+  appState.animalCounts[animal.id] = (appState.animalCounts[animal.id] || 0) + 1;
+
   const isNewDiscovery = !appState.discoveredAnimals.includes(animal.id);
   if (isNewDiscovery) {
     appState.discoveredAnimals.push(animal.id);
-    saveState(appState);
     updateTierbuchBadge();
   }
+  saveState(appState);
+  renderScoreboard({ justUnlockedId: isNewDiscovery ? animal.id : null });
 
   if (isLegendaryMilestone || animal.rarity === 'legendary') {
     audio.playStreakMilestone(true);
@@ -642,9 +664,9 @@ function handleSuccess({ exactMatch, expected }) {
     ? '👑 Sehr selten: '
     : (animal.rarity === 'rare' ? '✨ Selten: ' : (animal.rarity === 'uncommon' ? '🌾 Ungewöhnlich: ' : ''));
 
-  let detailHtml = `${rarityPrefix}${animal.article} <strong>${escapeHtml(animal.name)}</strong> ist in deine Savanne gekommen.`;
+  let detailHtml = `${rarityPrefix}${animal.article} <strong>${escapeHtml(animal.name)}</strong> ist in deine Savanne gekommen (+${earnedPoints} Punkte).`;
   if (isNewDiscovery) {
-    detailHtml += ` <strong>Neu im Tierbuch!</strong>`;
+    detailHtml += ` <strong>Neu freigeschaltet!</strong>`;
   }
   if (isNewRecord) {
     detailHtml += ` <strong>🏆 Neuer Rekord: ${streak} in Folge!</strong>`;
@@ -723,8 +745,82 @@ function updateTierbuchBadge() {
   dom.guideCountBadge.textContent = `${count}/${SAVANNA_ANIMALS.length}`;
 }
 
+function renderScoreboard({ justUnlockedId = null } = {}) {
+  if (!dom.scoreboardTiers) return;
+
+  const discoveredSet = new Set(appState.discoveredAnimals);
+  const counts = appState.animalCounts || {};
+  const total = SAVANNA_ANIMALS.length;
+  const discoveredCount = discoveredSet.size;
+  const percent = total > 0 ? Math.round((discoveredCount / total) * 100) : 0;
+
+  dom.scoreboardProgressLabel.textContent = `${discoveredCount} / ${total} freigeschaltet (${percent} %)`;
+  dom.scoreboardProgressFill.style.width = `${percent}%`;
+  dom.sbDiscovered.textContent = `${discoveredCount} / ${total}`;
+  dom.sbPoints.textContent = String(appState.totalPoints || 0);
+  dom.sbCorrect.textContent = String(appState.totalCorrect || 0);
+  dom.sbBestStreak.textContent = String(appState.bestStreak || 0);
+
+  if (discoveredCount === total) {
+    dom.scoreboardSubtitle.textContent = `Unglaublich! Du hast alle ${total} Savannen-Tiere freigeschaltet!`;
+  } else if (discoveredCount === 0) {
+    dom.scoreboardSubtitle.textContent = 'Schreibe Wörter richtig, um die 17 Savannen-Tiere Stück für Stück freizuschalten!';
+  } else {
+    dom.scoreboardSubtitle.textContent = `Schon ${discoveredCount} von ${total} Tieren freigeschaltet — tippe ein Tier an, um mehr zu erfahren!`;
+  }
+
+  const tierOrder = ['common', 'uncommon', 'rare', 'legendary'];
+  dom.scoreboardTiers.innerHTML = tierOrder.map(tierId => {
+    const tierMeta = RARITY_TIERS[tierId];
+    const animalsInTier = SAVANNA_ANIMALS.filter(a => a.rarity === tierId);
+    const unlockedInTier = animalsInTier.filter(a => discoveredSet.has(a.id)).length;
+    const streakTag = tierMeta.minStreak > 1
+      ? `<span class="sb-tier-streak-tag">ab ${tierMeta.minStreak}er-Serie</span>`
+      : '';
+
+    const tilesHtml = animalsInTier.map(animal => {
+      const unlocked = discoveredSet.has(animal.id);
+      const visits = counts[animal.id] || (unlocked ? 1 : 0);
+      const svg = ANIMAL_SVGS[animal.id] || '';
+      const isJustUnlocked = justUnlockedId === animal.id;
+      const lockText = animal.minStreak >= 8 ? '👑 8' : (animal.minStreak > 1 ? `ab ${animal.minStreak}` : '🔒');
+
+      return `
+        <button
+          type="button"
+          class="sb-animal-tile ${unlocked ? 'unlocked' : 'locked'} sb-tier-${animal.rarity} ${isJustUnlocked ? 'just-unlocked' : ''}"
+          data-sb-animal="${animal.id}"
+          aria-label="${unlocked ? `${animal.name} (${visits}x gesehen)` : `Noch gesperrt (${animal.rarityLabel}, ab ${animal.minStreak}er-Serie)`}"
+        >
+          ${unlocked
+            ? `<span class="sb-visit-badge" title="${visits}× in der Savanne gesehen">${visits}×</span>`
+            : `<span class="sb-lock-badge">${lockText}</span>`
+          }
+          <span class="sb-animal-art">${svg}</span>
+          <span class="sb-animal-name">${unlocked ? escapeHtml(animal.name) : '???'}</span>
+        </button>
+      `;
+    }).join('');
+
+    return `
+      <div class="sb-tier-group">
+        <div class="sb-tier-header">
+          <span class="sb-tier-title">
+            <span aria-hidden="true">${tierMeta.icon}</span>
+            <span>${escapeHtml(tierMeta.label)}</span>
+            ${streakTag}
+          </span>
+          <span class="sb-tier-count">${unlockedInTier} / ${animalsInTier.length}</span>
+        </div>
+        <div class="sb-tier-grid">${tilesHtml}</div>
+      </div>
+    `;
+  }).join('');
+}
+
 function renderTierbuch() {
   const discoveredSet = new Set(appState.discoveredAnimals);
+  const counts = appState.animalCounts || {};
   const total = SAVANNA_ANIMALS.length;
   const count = discoveredSet.size;
 
@@ -734,6 +830,7 @@ function renderTierbuch() {
 
   dom.guideGrid.innerHTML = SAVANNA_ANIMALS.map(animal => {
     const found = discoveredSet.has(animal.id);
+    const visits = counts[animal.id] || (found ? 1 : 0);
     const rarityClass = `rarity-${animal.rarity}`;
     const cardExtra = animal.rarity === 'legendary' ? 'rarity-card-legendary' : '';
     const svg = ANIMAL_SVGS[animal.id] || '';
@@ -758,7 +855,7 @@ function renderTierbuch() {
     return `
       <article class="guide-card ${found ? 'discovered' : 'undiscovered'} ${cardExtra}">
         <div class="guide-art">${svg}</div>
-        <div class="guide-name">${found ? escapeHtml(animal.name) : '???'}</div>
+        <div class="guide-name">${found ? `${escapeHtml(animal.name)} (${visits}×)` : '???'}</div>
         <span class="guide-rarity ${rarityClass}">${escapeHtml(badgeText)}</span>
         <p class="guide-fact">${found ? escapeHtml(animal.fact) : escapeHtml(lockedHint)}</p>
       </article>
@@ -1340,6 +1437,15 @@ function bindEvents() {
         if (Number.isFinite(Number(imported.bestStreak))) {
           appState.bestStreak = Math.max(appState.bestStreak || 0, Math.floor(Number(imported.bestStreak)));
         }
+        if (Number.isFinite(Number(imported.totalCorrect))) {
+          appState.totalCorrect = Math.max(appState.totalCorrect || 0, Math.floor(Number(imported.totalCorrect)));
+        }
+        if (Number.isFinite(Number(imported.totalPoints))) {
+          appState.totalPoints = Math.max(appState.totalPoints || 0, Math.floor(Number(imported.totalPoints)));
+        }
+        if (imported.animalCounts && typeof imported.animalCounts === 'object') {
+          appState.animalCounts = { ...(appState.animalCounts || {}), ...imported.animalCounts };
+        }
         taskQueue = [];
         persistAndSyncSettings('✓ Sicherung erfolgreich importiert!');
         renderSettingsWordsList();
@@ -1347,6 +1453,7 @@ function bindEvents() {
         renderSettingsOptions();
         updateTierbuchBadge();
         updateStreakDisplay();
+        renderScoreboard();
         nextTask({ shouldSpeak: false });
       } catch (_) {
         flashSaveStatus('Die Datei konnte nicht gelesen werden.');
@@ -1359,21 +1466,54 @@ function bindEvents() {
   // Reset to defaults
   dom.btnResetDefaults.addEventListener('click', () => {
     const confirmed = window.confirm(
-      'Möchtest du wirklich alle Wörter, Sätze und Einstellungen auf die Standardwerte für die 2. Klasse zurücksetzen? (Entdeckte Tiere und Rekord bleiben erhalten.)'
+      'Möchtest du wirklich alle Wörter, Sätze und Einstellungen auf die Standardwerte für die 2. Klasse zurücksetzen? (Freigeschaltete Tiere, Punkte und Rekord bleiben erhalten.)'
     );
     if (!confirmed) return;
     const keepAnimals = [...appState.discoveredAnimals];
     const keepBestStreak = appState.bestStreak || 0;
+    const keepTotalCorrect = appState.totalCorrect || 0;
+    const keepTotalPoints = appState.totalPoints || 0;
+    const keepAnimalCounts = { ...(appState.animalCounts || {}) };
     appState = getDefaultState();
     appState.discoveredAnimals = keepAnimals;
     appState.bestStreak = keepBestStreak;
+    appState.totalCorrect = keepTotalCorrect;
+    appState.totalPoints = keepTotalPoints;
+    appState.animalCounts = keepAnimalCounts;
     taskQueue = [];
     persistAndSyncSettings('✓ Standardwerte wiederhergestellt');
     renderSettingsWordsList();
     renderSettingsSentencesList();
     renderSettingsOptions();
     updateStreakDisplay();
+    renderScoreboard();
     nextTask({ shouldSpeak: false });
+  });
+
+  // Interactive animal stickers on the Scoreboard
+  dom.scoreboardTiers?.addEventListener('click', (e) => {
+    const tile = e.target.closest('[data-sb-animal]');
+    if (!tile) return;
+    const animal = SAVANNA_ANIMALS.find(a => a.id === tile.dataset.sbAnimal);
+    if (!animal) return;
+
+    const unlocked = appState.discoveredAnimals.includes(animal.id);
+    if (unlocked) {
+      const visits = (appState.animalCounts && appState.animalCounts[animal.id]) || 1;
+      savanna.showToast(
+        `${animal.name} (${visits}× gesehen): ${animal.fact}`,
+        animal.rarity === 'rare' || animal.rarity === 'legendary' ? 'rare' : 'normal',
+        4800
+      );
+      if (appState.options.soundEnabled) {
+        audio.speak(animal.name, { rate: 0.92 });
+      }
+    } else {
+      const msg = animal.minStreak > 1
+        ? `Noch gesperrt (${animal.rarityLabel}): Schaffe eine ${animal.minStreak}er-Serie, um dieses Tier freizuschalten!`
+        : 'Noch gesperrt: Schreibe Wörter richtig, um dieses Savannen-Tier freizuschalten!';
+      savanna.showToast(msg, 'normal', 3800);
+    }
   });
 }
 
@@ -1386,6 +1526,7 @@ function init() {
   updateSoundToggleIcon();
   updateTierbuchBadge();
   updateStreakDisplay();
+  renderScoreboard();
   bindEvents();
   nextTask({ shouldSpeak: false });
 }

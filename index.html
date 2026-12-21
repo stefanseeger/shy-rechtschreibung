@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=3">
+  <link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
   <div class="app-shell">
@@ -396,6 +396,62 @@
           </div>
         </div>
       </section>
+
+      <!-- =========================================================
+           SAVANNEN-SCOREBOARD (Always-visible Unlocked Animals & Stats)
+           ========================================================= -->
+      <section class="scoreboard-card" id="scoreboard-section" aria-labelledby="scoreboard-title">
+        <div class="scoreboard-header">
+          <div class="scoreboard-heading">
+            <h2 id="scoreboard-title">Savannen-Scoreboard</h2>
+            <p class="scoreboard-subtitle" id="scoreboard-subtitle">
+              Sammle alle 17 scheuen Savannen-Tiere — längere Serien schalten seltenere Tiere frei!
+            </p>
+          </div>
+          <div class="scoreboard-progress-wrap">
+            <span class="scoreboard-progress-label" id="scoreboard-progress-label">0 / 17 freigeschaltet</span>
+            <div class="scoreboard-progress-track" aria-hidden="true">
+              <div class="scoreboard-progress-fill" id="scoreboard-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scoreboard-stats" aria-label="Deine Erfolge">
+          <div class="stat-tile">
+            <span class="stat-icon" aria-hidden="true">🐾</span>
+            <div class="stat-content">
+              <span class="stat-value" id="sb-discovered">0 / 17</span>
+              <span class="stat-label">Freigeschaltet</span>
+            </div>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-icon" aria-hidden="true">⭐</span>
+            <div class="stat-content">
+              <span class="stat-value" id="sb-points">0</span>
+              <span class="stat-label">Savannen-Punkte</span>
+            </div>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-icon" aria-hidden="true">✓</span>
+            <div class="stat-content">
+              <span class="stat-value" id="sb-correct">0</span>
+              <span class="stat-label">Richtige Wörter</span>
+            </div>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-icon" aria-hidden="true">🏆</span>
+            <div class="stat-content">
+              <span class="stat-value" id="sb-best-streak">0</span>
+              <span class="stat-label">Beste Serie</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- All 17 Animals grouped by rarity tier -->
+        <div class="scoreboard-tiers" id="scoreboard-tiers" aria-label="Freigeschaltete Tiere nach Seltenheit">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
     </main>
   </div>
 
@@ -620,6 +676,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=3"></script>
+  <script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

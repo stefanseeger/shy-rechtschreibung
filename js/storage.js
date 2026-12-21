@@ -18,7 +18,10 @@ export function getDefaultState() {
     sentences: clone(DEFAULT_SENTENCES),
     options: clone(DEFAULT_OPTIONS),
     discoveredAnimals: [],
-    bestStreak: 0
+    bestStreak: 0,
+    totalCorrect: 0,
+    totalPoints: 0,
+    animalCounts: {}
   };
 }
 
@@ -53,13 +56,40 @@ export function loadState() {
       ? Math.floor(Number(parsed.bestStreak))
       : 0;
 
+    const totalCorrect = Number.isFinite(Number(parsed.totalCorrect)) && Number(parsed.totalCorrect) > 0
+      ? Math.floor(Number(parsed.totalCorrect))
+      : discoveredAnimals.length;
+
+    const totalPoints = Number.isFinite(Number(parsed.totalPoints)) && Number(parsed.totalPoints) > 0
+      ? Math.floor(Number(parsed.totalPoints))
+      : discoveredAnimals.length * 10;
+
+    const animalCounts = {};
+    if (parsed.animalCounts && typeof parsed.animalCounts === 'object') {
+      for (const [id, count] of Object.entries(parsed.animalCounts)) {
+        const n = Math.floor(Number(count));
+        if (Number.isFinite(n) && n > 0) {
+          animalCounts[String(id)] = n;
+        }
+      }
+    }
+    // Ensure every previously discovered animal has at least 1 sighting recorded
+    for (const id of discoveredAnimals) {
+      if (!animalCounts[id]) {
+        animalCounts[id] = 1;
+      }
+    }
+
     return {
       version: 1,
       words: words.length > 0 ? words : base.words,
       sentences: sentences.length > 0 ? sentences : base.sentences,
       options,
       discoveredAnimals,
-      bestStreak
+      bestStreak,
+      totalCorrect,
+      totalPoints,
+      animalCounts
     };
   } catch (err) {
     console.warn('Could not load localStorage state, falling back to defaults:', err);

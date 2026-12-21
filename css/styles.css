@@ -1930,6 +1930,288 @@ html, body {
 }
 
 /* ==========================================================================
+   SAVANNEN-SCOREBOARD (Unlocked Animals & Progress Sticker Board)
+   ========================================================================== */
+
+.scoreboard-card {
+  margin-top: 18px;
+  background: var(--surface-cream);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  padding: 20px 24px 24px;
+}
+
+.scoreboard-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.scoreboard-heading h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.scoreboard-subtitle {
+  margin: 3px 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.scoreboard-progress-wrap {
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.scoreboard-progress-label {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent-acacia);
+}
+
+.scoreboard-progress-track {
+  width: 100%;
+  height: 10px;
+  background: var(--surface-warm);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.scoreboard-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #5B8C4B 0%, #D98A2B 100%);
+  border-radius: var(--radius-pill);
+  transition: width 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scoreboard-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.stat-tile {
+  background: var(--surface-warm);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stat-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 251, 242, 0.9);
+  border: 1px solid rgba(229, 212, 183, 0.8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.stat-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.15;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scoreboard-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sb-tier-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sb-tier-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sb-tier-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.sb-tier-streak-tag {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  background: var(--surface-warm);
+  border: 1px solid var(--surface-border);
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.sb-tier-count {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.sb-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+}
+
+.sb-animal-tile {
+  position: relative;
+  border: 1.5px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  background: #FFFFFF;
+  padding: 9px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-family: var(--font-display);
+  color: var(--ink-primary);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.sb-animal-tile.unlocked:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
+  border-color: var(--accent-ochre);
+}
+
+.sb-animal-tile.unlocked.sb-tier-legendary {
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFF4D4 100%);
+  border-color: #E3A73C;
+}
+
+.sb-animal-tile.locked {
+  background: var(--surface-warm);
+  border-style: dashed;
+  color: var(--ink-muted);
+}
+
+.sb-animal-tile.locked:hover {
+  border-color: #CBB38E;
+}
+
+.sb-animal-tile.just-unlocked {
+  animation: tileUnlockPop 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  border-color: var(--accent-ochre);
+  box-shadow: 0 0 0 4px rgba(217, 138, 43, 0.25);
+}
+
+@keyframes tileUnlockPop {
+  0% { transform: scale(0.86); }
+  45% { transform: scale(1.09); }
+  100% { transform: scale(1); }
+}
+
+.sb-animal-art {
+  width: 64px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sb-animal-art svg {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.sb-animal-tile.locked .sb-animal-art svg {
+  filter: brightness(0) opacity(0.16);
+}
+
+.sb-animal-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-visit-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-acacia-soft);
+  color: #2E5A25;
+}
+
+.sb-animal-tile.sb-tier-rare .sb-visit-badge {
+  background: #FDE9B8;
+  color: #874E08;
+}
+
+.sb-animal-tile.sb-tier-legendary .sb-visit-badge {
+  background: #F9CE63;
+  color: #5C2600;
+}
+
+.sb-lock-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(110, 83, 59, 0.12);
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
    RESPONSIVE REFINEMENTS
    ========================================================================== */
 
@@ -1960,9 +2242,19 @@ html, body {
     padding: 0 10px;
   }
 
-  .practice-card {
+  .practice-card,
+  .scoreboard-card {
     padding: 16px 14px 18px;
     border-radius: 20px;
+  }
+
+  .scoreboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scoreboard-progress-wrap {
+    width: 100%;
+    align-items: flex-start;
   }
 
   .practice-header {
