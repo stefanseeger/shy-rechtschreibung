@@ -692,17 +692,147 @@ html, body {
   box-shadow: 0 2px 8px rgba(69, 43, 18, 0.1);
 }
 
-.streak-indicator {
+/* Top-bar Savanna Streak Pill (appears at streak >= 2) */
+.streak-top-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-family: var(--font-display);
   font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--accent-acacia);
-  background: var(--accent-acacia-soft);
+  font-weight: 600;
+  color: #7A4109;
+  background: linear-gradient(135deg, rgba(255, 246, 214, 0.95) 0%, rgba(254, 224, 152, 0.94) 100%);
+  border: 1px solid rgba(217, 138, 43, 0.35);
+  backdrop-filter: blur(8px);
   padding: 6px 13px;
   border-radius: var(--radius-pill);
+  box-shadow: 0 3px 12px rgba(185, 112, 24, 0.2);
+}
+
+.streak-top-pill.pop {
+  animation: streakPop 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Practice Header Streak Panel */
+.streak-panel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.streak-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid transparent;
+  transition: background 240ms ease, color 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+}
+
+.streak-indicator.streak-idle {
+  color: var(--ink-secondary);
+  background: var(--surface-warm);
+  border-color: var(--surface-border);
+}
+
+.streak-indicator.streak-warm {
+  color: #2E5A25;
+  background: var(--accent-acacia-soft);
+  border-color: rgba(78, 122, 66, 0.25);
+}
+
+.streak-indicator.streak-hot {
+  color: #82440A;
+  background: linear-gradient(135deg, #FEF2D6 0%, #FCE0A8 100%);
+  border-color: rgba(217, 138, 43, 0.42);
+  box-shadow: 0 3px 12px rgba(217, 138, 43, 0.18);
+}
+
+.streak-indicator.streak-super {
+  color: #6B3204;
+  background: linear-gradient(135deg, #FFEFA8 0%, #F9C661 100%);
+  border-color: rgba(196, 114, 18, 0.55);
+  box-shadow: 0 4px 16px rgba(217, 138, 43, 0.34);
+}
+
+.streak-indicator.streak-pop {
+  animation: streakPop 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes streakPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.1); }
+  70% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+
+.streak-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 2px;
+}
+
+.streak-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(110, 83, 59, 0.2);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background 240ms ease;
+}
+
+.streak-dot.filled {
+  background: var(--accent-acacia);
+  transform: scale(1.12);
+}
+
+.streak-indicator.streak-hot .streak-dot.filled,
+.streak-indicator.streak-super .streak-dot.filled {
+  background: #D07716;
+}
+
+.streak-dot-star {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent !important;
+  font-size: 0.92rem;
+  line-height: 1;
+  color: rgba(110, 83, 59, 0.32);
+}
+
+.streak-dot-star.filled {
+  color: #C96B0A;
+  transform: scale(1.25);
+  text-shadow: 0 0 8px rgba(255, 200, 70, 0.8);
+}
+
+.streak-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #7D5324;
+  background: #FBF1DF;
+  border: 1px solid #E8D2AE;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.streak-best.new-record {
+  background: linear-gradient(135deg, #FFF5CC 0%, #FDE08E 100%);
+  border-color: #D98A2B;
+  color: #6B3904;
+  font-weight: 600;
+  animation: streakPop 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Prompt Stage */

@@ -81,6 +81,35 @@ class AudioManager {
   }
 
   /**
+   * Joyful warm streak milestone fanfare (for 3, 5, 10... in a row).
+   */
+  playStreakMilestone(isBigMilestone = false) {
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const notes = isBigMilestone
+      ? [523.25, 587.33, 659.25, 783.99, 1046.5] // C5 D5 E5 G5 C6
+      : [523.25, 659.25, 783.99, 880.0];         // C5 E5 G5 A5
+
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = isBigMilestone ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.085);
+
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.085);
+      gain.gain.exponentialRampToValueAtTime(0.125, now + idx * 0.085 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.085 + 0.58);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.085);
+      osc.stop(now + idx * 0.085 + 0.62);
+    });
+  }
+
+  /**
    * Gentle savanna grass rustle / soft wooden thump when an animal gets startled.
    * Never harsh, never a red-buzzer sound!
    */

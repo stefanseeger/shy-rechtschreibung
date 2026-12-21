@@ -181,6 +181,9 @@ const dom = {
   sceneToast: document.getElementById('scene-toast'),
   activeAnimalsCount: document.getElementById('active-animals-count'),
   activeAnimalsPill: document.getElementById('active-animals-pill'),
+  topStreakPill: document.getElementById('top-streak-pill'),
+  topStreakIcon: document.getElementById('top-streak-icon'),
+  topStreakText: document.getElementById('top-streak-text'),
 
   // Top bar
   btnFieldGuide: document.getElementById('btn-field-guide'),
@@ -192,8 +195,12 @@ const dom = {
 
   // Practice Card
   modeTabs: document.querySelectorAll('.mode-tab'),
+  streakIndicator: document.getElementById('streak-indicator'),
   streakLeaves: document.getElementById('streak-leaves'),
   streakText: document.getElementById('streak-text'),
+  streakDots: document.querySelectorAll('#streak-dots .streak-dot'),
+  streakBest: document.getElementById('streak-best'),
+  streakBestText: document.getElementById('streak-best-text'),
   btnSpeak: document.getElementById('btn-speak'),
   btnSpeakSlow: document.getElementById('btn-speak-slow'),
   btnPeek: document.getElementById('btn-peek'),
@@ -457,19 +464,65 @@ function showHint() {
   dom.spellingInput.focus({ preventScroll: true });
 }
 
-function updateStreakDisplay() {
-  if (streak === 0) {
-    dom.streakLeaves.textContent = '🌿';
-    dom.streakText.textContent = 'Ruhige Savanne';
-  } else if (streak < 3) {
-    dom.streakLeaves.textContent = '🌱';
-    dom.streakText.textContent = `${streak} richtig in Folge`;
-  } else if (streak < 5) {
-    dom.streakLeaves.textContent = '🌾';
-    dom.streakText.textContent = `${streak} in Folge · Ungewöhnliche Tiere!`;
+function updateStreakDisplay({ animate = false, isNewRecord = false } = {}) {
+  const best = appState.bestStreak || 0;
+
+  // Determine tier class, icon, and label
+  let tierClass = 'streak-idle';
+  let icon = '🌿';
+  let label = 'Serie: 0';
+
+  if (streak >= 5) {
+    tierClass = 'streak-super';
+    icon = streak % 5 === 0 ? '🌟' : '🔥';
+    label = `${streak}er-Serie!`;
+  } else if (streak >= 3) {
+    tierClass = 'streak-hot';
+    icon = '🔥';
+    label = `${streak}er-Serie!`;
+  } else if (streak >= 1) {
+    tierClass = 'streak-warm';
+    icon = '🌱';
+    label = streak === 1 ? 'Serie: 1' : `${streak}er-Serie`;
+  }
+
+  dom.streakIndicator.className = `streak-indicator ${tierClass}`;
+  dom.streakLeaves.textContent = icon;
+  dom.streakText.textContent = label;
+
+  // Fill 5 milestone dots (cycles 1..5 so every 5th answer lights up the golden star!)
+  const dotsFilled = streak === 0 ? 0 : (streak % 5 === 0 ? 5 : streak % 5);
+  dom.streakDots.forEach((dot, idx) => {
+    dot.classList.toggle('filled', idx < dotsFilled);
+  });
+
+  if (animate && streak > 0) {
+    dom.streakIndicator.classList.remove('streak-pop');
+    void dom.streakIndicator.offsetWidth;
+    dom.streakIndicator.classList.add('streak-pop');
+  }
+
+  // Top savanna bar streak pill (visible once streak >= 2)
+  if (streak >= 2) {
+    dom.topStreakIcon.textContent = streak >= 5 && streak % 5 === 0 ? '🌟' : (streak >= 3 ? '🔥' : '✨');
+    dom.topStreakText.textContent = `${streak}er-Serie`;
+    dom.topStreakPill.classList.remove('hidden');
+    if (animate) {
+      dom.topStreakPill.classList.remove('pop');
+      void dom.topStreakPill.offsetWidth;
+      dom.topStreakPill.classList.add('pop');
+    }
   } else {
-    dom.streakLeaves.textContent = '✨';
-    dom.streakText.textContent = `${streak} in Folge · Seltene Tiere möglich!`;
+    dom.topStreakPill.classList.add('hidden');
+  }
+
+  // Persistent personal record badge
+  if (best >= 2) {
+    dom.streakBestText.textContent = `Rekord: ${best}`;
+    dom.streakBest.classList.remove('hidden');
+    dom.streakBest.classList.toggle('new-record', isNewRecord);
+  } else {
+    dom.streakBest.classList.add('hidden');
   }
 }
 
@@ -508,7 +561,18 @@ function handleSuccess({ exactMatch, expected }) {
   awaitingNext = true;
   streak += 1;
   consecutiveMistakes = 0;
-  updateStreakDisplay();
+
+  let isNewRecord = false;
+  if (streak > (appState.bestStreak || 0)) {
+    appState.bestStreak = streak;
+    isNewRecord = streak >= 2;
+    saveState(appState);
+  }
+
+  const isBigMilestone = streak >= 5 && streak % 5 === 0;
+  const isMidMilestone = streak === 3;
+
+  updateStreakDisplay({ animate: true, isNewRecord });
 
   dom.spellingInput.classList.remove('input-gentle-warn');
   dom.spellingInput.classList.add('input-success');
@@ -524,8 +588,14 @@ function handleSuccess({ exactMatch, expected }) {
     `;
   }
 
-  // Spawn a new shy animal in the savanna!
+  // Spawn a new shy animal in the savanna (with guaranteed rare animal on every 5-streak!)
   const animal = savanna.spawnAnimal(streak, appState.discoveredAnimals);
+
+  if (isBigMilestone) {
+    savanna.showToast(`🌟 ${streak}er-Serie! Selten: ${animal.article} ${animal.name} besucht deine Savanne!`, 'rare', 4800);
+  } else if (isMidMilestone && animal.rarity !== 'rare') {
+    savanna.showToast(`🔥 3er-Serie! ${animal.article} ${animal.name} traut sich hervor!`, 'rare', 3800);
+  }
 
   // Record discovery in Tierbuch (localStorage)
   const isNewDiscovery = !appState.discoveredAnimals.includes(animal.id);
@@ -535,8 +605,12 @@ function handleSuccess({ exactMatch, expected }) {
     updateTierbuchBadge();
   }
 
-  if (animal.rarity === 'rare') {
+  if (isBigMilestone) {
+    audio.playStreakMilestone(true);
+  } else if (animal.rarity === 'rare') {
     audio.playRareSuccess();
+  } else if (isMidMilestone) {
+    audio.playStreakMilestone(false);
   } else {
     audio.playSuccess();
   }
@@ -548,11 +622,19 @@ function handleSuccess({ exactMatch, expected }) {
     'Super! Die Savanne wird immer lebendiger!',
     'Bravo! Ganz ruhig und richtig geschrieben!'
   ];
-  const praise = praises[Math.floor(Math.random() * praises.length)];
+  let praise = praises[Math.floor(Math.random() * praises.length)];
+  if (isBigMilestone) {
+    praise = `Fantastische ${streak}er-Serie! Ein seltenes Tier kommt!`;
+  } else if (isMidMilestone) {
+    praise = 'Starke 3er-Serie! Weiter so!';
+  }
 
   let detailHtml = `${animal.article} <strong>${escapeHtml(animal.name)}</strong> ist in deine Savanne gekommen.`;
   if (isNewDiscovery) {
     detailHtml += ` <strong>Neu im Tierbuch!</strong>`;
+  }
+  if (isNewRecord) {
+    detailHtml += ` <strong>🏆 Neuer Rekord: ${streak} in Folge!</strong>`;
   }
   if (!exactMatch && appState.options.caseMode === 'lenient') {
     detailHtml += `<div class="diff-row"><span class="diff-label">Groß/Klein-Tipp:</span><span class="diff-letters">${renderSyllableHtml(expected, currentTask.syllables, appState.options.syllableColors)}</span></div>`;
@@ -615,7 +697,7 @@ function handleMistake({ rawTyped, expected }) {
   dom.feedbackActions.classList.add('hidden');
 
   // Let child immediately correct their spelling to experience mastery!
-  dom.spellingInput.focus();
+  dom.spellingInput.focus({ preventScroll: true });
   dom.spellingInput.select();
 }
 
@@ -1223,12 +1305,16 @@ function bindEvents() {
         if (Array.isArray(imported.discoveredAnimals)) {
           appState.discoveredAnimals = [...new Set([...appState.discoveredAnimals, ...imported.discoveredAnimals])];
         }
+        if (Number.isFinite(Number(imported.bestStreak))) {
+          appState.bestStreak = Math.max(appState.bestStreak || 0, Math.floor(Number(imported.bestStreak)));
+        }
         taskQueue = [];
         persistAndSyncSettings('✓ Sicherung erfolgreich importiert!');
         renderSettingsWordsList();
         renderSettingsSentencesList();
         renderSettingsOptions();
         updateTierbuchBadge();
+        updateStreakDisplay();
         nextTask({ shouldSpeak: false });
       } catch (_) {
         flashSaveStatus('Die Datei konnte nicht gelesen werden.');
@@ -1241,17 +1327,20 @@ function bindEvents() {
   // Reset to defaults
   dom.btnResetDefaults.addEventListener('click', () => {
     const confirmed = window.confirm(
-      'Möchtest du wirklich alle Wörter, Sätze und Einstellungen auf die Standardwerte für die 2. Klasse zurücksetzen? (Entdeckte Tiere im Tierbuch bleiben erhalten.)'
+      'Möchtest du wirklich alle Wörter, Sätze und Einstellungen auf die Standardwerte für die 2. Klasse zurücksetzen? (Entdeckte Tiere und Rekord bleiben erhalten.)'
     );
     if (!confirmed) return;
     const keepAnimals = [...appState.discoveredAnimals];
+    const keepBestStreak = appState.bestStreak || 0;
     appState = getDefaultState();
     appState.discoveredAnimals = keepAnimals;
+    appState.bestStreak = keepBestStreak;
     taskQueue = [];
     persistAndSyncSettings('✓ Standardwerte wiederhergestellt');
     renderSettingsWordsList();
     renderSettingsSentencesList();
     renderSettingsOptions();
+    updateStreakDisplay();
     nextTask({ shouldSpeak: false });
   });
 }

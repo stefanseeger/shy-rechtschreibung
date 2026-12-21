@@ -17,7 +17,8 @@ export function getDefaultState() {
     words: clone(DEFAULT_WORDS),
     sentences: clone(DEFAULT_SENTENCES),
     options: clone(DEFAULT_OPTIONS),
-    discoveredAnimals: []
+    discoveredAnimals: [],
+    bestStreak: 0
   };
 }
 
@@ -48,12 +49,17 @@ export function loadState() {
       ? [...new Set(parsed.discoveredAnimals.map(String))]
       : [];
 
+    const bestStreak = Number.isFinite(Number(parsed.bestStreak)) && Number(parsed.bestStreak) > 0
+      ? Math.floor(Number(parsed.bestStreak))
+      : 0;
+
     return {
       version: 1,
       words: words.length > 0 ? words : base.words,
       sentences: sentences.length > 0 ? sentences : base.sentences,
       options,
-      discoveredAnimals
+      discoveredAnimals,
+      bestStreak
     };
   } catch (err) {
     console.warn('Could not load localStorage state, falling back to defaults:', err);

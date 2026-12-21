@@ -34,6 +34,10 @@
             <span class="pill-dot" aria-hidden="true"></span>
             <span id="active-animals-count">0 Tiere in der Savanne</span>
           </div>
+          <div class="streak-top-pill hidden" id="top-streak-pill" title="Deine aktuelle richtige Serie">
+            <span id="top-streak-icon" aria-hidden="true">🔥</span>
+            <span id="top-streak-text">0er-Serie</span>
+          </div>
         </div>
 
         <div class="top-actions">
@@ -277,9 +281,22 @@
             </button>
           </div>
 
-          <div class="streak-indicator" id="streak-indicator" title="Richtige Wörter in Folge locken seltenere Tiere an">
-            <span class="streak-leaves" id="streak-leaves" aria-hidden="true">🌿</span>
-            <span id="streak-text">Ruhige Savanne</span>
+          <div class="streak-panel" id="streak-panel" aria-live="polite">
+            <div class="streak-indicator streak-idle" id="streak-indicator" title="5 richtige Antworten in Folge locken garantiert ein seltenes Tier an!">
+              <span class="streak-leaves" id="streak-leaves" aria-hidden="true">🌿</span>
+              <span class="streak-text" id="streak-text">Serie: 0</span>
+              <span class="streak-dots" id="streak-dots" aria-label="Fortschritt zum nächsten seltenen Tier">
+                <span class="streak-dot" data-dot="1"></span>
+                <span class="streak-dot" data-dot="2"></span>
+                <span class="streak-dot" data-dot="3"></span>
+                <span class="streak-dot" data-dot="4"></span>
+                <span class="streak-dot streak-dot-star" data-dot="5" title="Bei 5 in Folge kommt ein seltenes Tier!">★</span>
+              </span>
+            </div>
+            <div class="streak-best hidden" id="streak-best" title="Deine längste Serie bisher">
+              <span aria-hidden="true">🏆</span>
+              <span id="streak-best-text">Rekord: 0</span>
+            </div>
           </div>
         </div>
 

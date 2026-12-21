@@ -51,6 +51,7 @@ export class SavannaEngine {
   /**
    * Pick the next shy animal based on streak and discovery collection.
    * Mirrors Shy Safari: common animals appear often, rare ones are exciting events!
+   * Reaching a 5-streak milestone (5, 10, 15...) guarantees a rare savanna animal!
    */
   pickAnimalForStreak(streak, discoveredIds = []) {
     const discoveredSet = new Set(discoveredIds);
@@ -59,11 +60,15 @@ export class SavannaEngine {
     // Roll rarity tier based on calm streak
     const roll = Math.random();
     let tier = 'common';
-    if (streak >= 5 && roll < 0.28) {
+    if (streak >= 5 && streak % 5 === 0) {
       tier = 'rare';
-    } else if (streak >= 3 && roll < 0.14) {
+    } else if (streak >= 5 && roll < 0.34) {
       tier = 'rare';
-    } else if (streak >= 2 && roll < 0.48) {
+    } else if (streak >= 3 && roll < 0.18) {
+      tier = 'rare';
+    } else if (streak >= 3 && roll < 0.65) {
+      tier = 'uncommon';
+    } else if (streak >= 2 && roll < 0.45) {
       tier = 'uncommon';
     } else if (roll < 0.22) {
       tier = 'uncommon';
@@ -78,7 +83,7 @@ export class SavannaEngine {
 
     // Slightly favor undiscovered animals so the child enjoys filling the Tierbuch
     const undiscovered = pool.filter(a => !discoveredSet.has(a.id));
-    if (undiscovered.length > 0 && Math.random() < 0.72) {
+    if (undiscovered.length > 0 && Math.random() < 0.75) {
       pool = undiscovered;
     }
 
@@ -88,7 +93,7 @@ export class SavannaEngine {
   /**
    * Spawn a new shy animal into the savanna!
    */
-  spawnAnimal(streak, discoveredIds = []) {
+  spawnAnimal(streak, discoveredIds = [], { customToast = null } = {}) {
     const animal = this.pickAnimalForStreak(streak, discoveredIds);
 
     // Keep scene calm and uncluttered if full by gently retiring the oldest common animal
@@ -186,9 +191,13 @@ export class SavannaEngine {
 
     this._updateCounter(true);
 
-    if (animal.rarity === 'rare') {
+    const isBigStreak = streak >= 5 && streak % 5 === 0;
+    if (animal.rarity === 'rare' || isBigStreak) {
       this._triggerRareShimmer();
-      this.showToast(`✨ Selten! ${animal.article} ${animal.name} besucht deine Savanne!`, 'rare', 4200);
+      const msg = customToast || `✨ Selten! ${animal.article} ${animal.name} besucht deine Savanne!`;
+      this.showToast(msg, 'rare', 4500);
+    } else if (customToast) {
+      this.showToast(customToast, 'rare', 3800);
     } else {
       this.showToast(`${animal.article} ${animal.name} traut sich hervor!`, 'normal', 3000);
     }
