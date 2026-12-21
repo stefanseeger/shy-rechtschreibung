@@ -11,6 +11,92 @@ function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
 
+export function getLocalDateKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getOffsetDateKey(daysOffset = 0, baseDate = new Date()) {
+  const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + daysOffset);
+  return getLocalDateKey(d);
+}
+
+/**
+ * Compute live daily streak status based on local calendar dates.
+ */
+export function getEffectiveDailyStreak(state, now = new Date()) {
+  const today = getLocalDateKey(now);
+  const yesterday = getOffsetDateKey(-1, now);
+  const last = state?.lastPracticeDate || null;
+  const stored = Math.max(0, Math.floor(Number(state?.dailyStreak) || 0));
+
+  if (last === today) {
+    return { count: Math.max(1, stored), practicedToday: true, canExtendToday: false };
+  }
+  if (last === yesterday && stored > 0) {
+    return { count: stored, practicedToday: false, canExtendToday: true };
+  }
+  return { count: 0, practicedToday: false, canExtendToday: false };
+}
+
+/**
+ * Record a correct answer for today and advance the daily streak on the first practice of the day.
+ */
+export function recordDailyPractice(state, now = new Date()) {
+  const today = getLocalDateKey(now);
+  const yesterday = getOffsetDateKey(-1, now);
+
+  if (!state.practiceHistory || typeof state.practiceHistory !== 'object') {
+    state.practiceHistory = {};
+  }
+
+  state.practiceHistory[today] = (Number(state.practiceHistory[today]) || 0) + 1;
+
+  // Keep practiceHistory trimmed to the last 60 entries
+  const keys = Object.keys(state.practiceHistory).sort();
+  if (keys.length > 60) {
+    for (const oldKey of keys.slice(0, keys.length - 60)) {
+      delete state.practiceHistory[oldKey];
+    }
+  }
+
+  if (state.lastPracticeDate === today) {
+    const count = Math.max(1, Number(state.dailyStreak) || 1);
+    state.dailyStreak = count;
+    return {
+      isFirstToday: false,
+      dailyStreak: count,
+      isNewDailyRecord: false,
+      dailyBonusPoints: 0,
+      todayCount: state.practiceHistory[today]
+    };
+  }
+
+  const nextStreak = state.lastPracticeDate === yesterday
+    ? Math.max(1, Number(state.dailyStreak) || 0) + 1
+    : 1;
+
+  const prevBest = Math.max(0, Number(state.bestDailyStreak) || 0);
+  const isNewDailyRecord = nextStreak > prevBest && nextStreak >= 2;
+
+  state.dailyStreak = nextStreak;
+  state.lastPracticeDate = today;
+  state.bestDailyStreak = Math.max(prevBest, nextStreak);
+
+  // Friendly daily practice bonus (15 pts Day 1, 20 pts Day 2, 25 pts Day 3+)
+  const dailyBonusPoints = nextStreak >= 3 ? 25 : (nextStreak === 2 ? 20 : 15);
+
+  return {
+    isFirstToday: true,
+    dailyStreak: nextStreak,
+    isNewDailyRecord,
+    dailyBonusPoints,
+    todayCount: state.practiceHistory[today]
+  };
+}
+
 export function getDefaultState() {
   return {
     version: 1,
@@ -21,7 +107,11 @@ export function getDefaultState() {
     bestStreak: 0,
     totalCorrect: 0,
     totalPoints: 0,
-    animalCounts: {}
+    animalCounts: {},
+    dailyStreak: 0,
+    bestDailyStreak: 0,
+    lastPracticeDate: null,
+    practiceHistory: {}
   };
 }
 
@@ -80,6 +170,28 @@ export function loadState() {
       }
     }
 
+    const dailyStreak = Number.isFinite(Number(parsed.dailyStreak)) && Number(parsed.dailyStreak) > 0
+      ? Math.floor(Number(parsed.dailyStreak))
+      : 0;
+
+    const bestDailyStreak = Number.isFinite(Number(parsed.bestDailyStreak)) && Number(parsed.bestDailyStreak) > 0
+      ? Math.floor(Number(parsed.bestDailyStreak))
+      : dailyStreak;
+
+    const lastPracticeDate = typeof parsed.lastPracticeDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.lastPracticeDate)
+      ? parsed.lastPracticeDate
+      : null;
+
+    const practiceHistory = {};
+    if (parsed.practiceHistory && typeof parsed.practiceHistory === 'object') {
+      for (const [dateKey, count] of Object.entries(parsed.practiceHistory)) {
+        const n = Math.floor(Number(count));
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey) && Number.isFinite(n) && n > 0) {
+          practiceHistory[dateKey] = n;
+        }
+      }
+    }
+
     return {
       version: 1,
       words: words.length > 0 ? words : base.words,
@@ -89,7 +201,11 @@ export function loadState() {
       bestStreak,
       totalCorrect,
       totalPoints,
-      animalCounts
+      animalCounts,
+      dailyStreak,
+      bestDailyStreak,
+      lastPracticeDate,
+      practiceHistory
     };
   } catch (err) {
     console.warn('Could not load localStorage state, falling back to defaults:', err);

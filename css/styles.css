@@ -788,6 +788,47 @@ html, body {
   color: #5C2C00;
 }
 
+/* Top-bar Daily Streak Pill */
+.daily-top-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(78, 122, 66, 0.28);
+  background: rgba(255, 251, 242, 0.88);
+  backdrop-filter: blur(8px);
+  color: #355B2A;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 2px 10px rgba(69, 43, 18, 0.1);
+  cursor: pointer;
+  transition: transform var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.daily-top-pill:hover {
+  background: #FFFDF7;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(69, 43, 18, 0.14);
+}
+
+.daily-top-pill.done-today {
+  background: linear-gradient(135deg, #EAF6E4 0%, #D9EED0 100%);
+  border-color: rgba(78, 122, 66, 0.42);
+  color: #254B1B;
+}
+
+.daily-top-pill.can-extend {
+  background: linear-gradient(135deg, #FFF5DB 0%, #FCE5B0 100%);
+  border-color: rgba(217, 138, 43, 0.42);
+  color: #7D4409;
+}
+
+.daily-top-pill.pop {
+  animation: streakPop 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Top-bar Savanna Streak Pill (appears at streak >= 2) */
 .streak-top-pill {
   display: inline-flex;
@@ -2168,6 +2209,137 @@ html, body {
   background: linear-gradient(90deg, #E39B2B 0%, #C66D12 100%);
   border-radius: var(--radius-pill);
   transition: width 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.daily-streak-card {
+  background: #F4F9F0;
+  border: 1px solid #CFE2C5;
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.daily-streak-card.active-today {
+  background: linear-gradient(135deg, #F1F9EC 0%, #E7F3DE 100%);
+  border-color: #B4D4A3;
+}
+
+.daily-streak-info {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.daily-badge-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(78, 122, 66, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.28rem;
+  flex-shrink: 0;
+}
+
+.daily-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.daily-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: #254A1C;
+}
+
+.daily-best-pill {
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #7A4B11;
+  background: #FDF0D5;
+  border: 1px solid #E5C98E;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.daily-subtitle {
+  font-size: 0.84rem;
+  color: #48673F;
+  margin-top: 2px;
+}
+
+.daily-week-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.day-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.day-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: rgba(78, 122, 66, 0.1);
+  color: rgba(72, 103, 63, 0.55);
+  border: 1.5px solid transparent;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background 240ms ease;
+}
+
+.day-pill.practiced .day-circle {
+  background: var(--accent-acacia);
+  color: #FFFFFF;
+}
+
+.day-pill.is-today:not(.practiced) .day-circle {
+  background: #FFFBF0;
+  border: 2px dashed var(--accent-ochre);
+  color: var(--accent-ochre);
+}
+
+.day-pill.is-today.practiced .day-circle {
+  background: linear-gradient(135deg, #4E7A42 0%, #D98A2B 100%);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(78, 122, 66, 0.32);
+}
+
+.day-pill.just-stamped .day-circle {
+  animation: streakPop 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.day-label {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #546F4B;
+}
+
+.day-pill.is-today .day-label {
+  font-weight: 700;
+  color: #254A1C;
 }
 
 .stat-tile-points {

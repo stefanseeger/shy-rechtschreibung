@@ -12,8 +12,12 @@ import {
   getDefaultState,
   parseSentence,
   wordsToBulkText,
-  bulkTextToWords
-} from './storage.js?v=4';
+  bulkTextToWords,
+  getLocalDateKey,
+  getOffsetDateKey,
+  getEffectiveDailyStreak,
+  recordDailyPractice
+} from './storage.js?v=6';
 import { audio } from './audio.js';
 import { SavannaEngine } from './savanna.js?v=3';
 
@@ -214,6 +218,9 @@ const dom = {
   topPointsPill: document.getElementById('top-points-pill'),
   topPointsCount: document.getElementById('top-points-count'),
   pointsFloat: document.getElementById('points-float'),
+  topDailyPill: document.getElementById('top-daily-pill'),
+  topDailyIcon: document.getElementById('top-daily-icon'),
+  topDailyText: document.getElementById('top-daily-text'),
   topStreakPill: document.getElementById('top-streak-pill'),
   topStreakIcon: document.getElementById('top-streak-icon'),
   topStreakText: document.getElementById('top-streak-text'),
@@ -266,6 +273,12 @@ const dom = {
   rankNext: document.getElementById('rank-next'),
   rankSessionPoints: document.getElementById('rank-session-points'),
   rankMeterFill: document.getElementById('rank-meter-fill'),
+  dailyStreakCard: document.getElementById('daily-streak-card'),
+  dailyIcon: document.getElementById('daily-icon'),
+  dailyTitle: document.getElementById('daily-title'),
+  dailyBestPill: document.getElementById('daily-best-pill'),
+  dailySubtitle: document.getElementById('daily-subtitle'),
+  dailyWeekStrip: document.getElementById('daily-week-strip'),
   sbDiscovered: document.getElementById('sb-discovered'),
   sbPoints: document.getElementById('sb-points'),
   sbCorrect: document.getElementById('sb-correct'),
@@ -656,9 +669,10 @@ function handleSuccess({ exactMatch, expected }) {
     savanna.showToast(`🔥 3er-Serie! Ungewöhnlich: ${animal.article} ${animal.name} traut sich hervor!`, 'rare', 4000);
   }
 
-  // Calculate encouraging Savanna points (points only ever go up!)
+  // Record daily practice & calculate encouraging Savanna points (points only ever go up!)
   const prevRank = getRankInfo(appState.totalPoints || 0);
   const isNewDiscovery = !appState.discoveredAnimals.includes(animal.id);
+  const dailyResult = recordDailyPractice(appState);
 
   const pointsByRarity = { common: 10, uncommon: 20, rare: 35, legendary: 50 };
   const basePoints = pointsByRarity[animal.rarity] || 10;
@@ -666,12 +680,17 @@ function handleSuccess({ exactMatch, expected }) {
   const discoveryBonus = isNewDiscovery ? 25 : 0;
   const sentenceBonus = currentTask.mode === 'sentences' ? 10 : 0;
   const noHintBonus = !usedHelperOnCurrentTask ? 5 : 0;
-  const earnedPoints = basePoints + streakBonus + discoveryBonus + sentenceBonus + noHintBonus;
+  const dailyBonus = dailyResult.dailyBonusPoints || 0;
+  const earnedPoints = basePoints + streakBonus + discoveryBonus + sentenceBonus + noHintBonus + dailyBonus;
 
   const breakdownChips = [
     `<span class="points-chip total">+${earnedPoints} ⭐</span>`,
     `<span class="points-chip">${escapeHtml(animal.rarityLabel)} +${basePoints}</span>`
   ];
+  if (dailyBonus > 0) {
+    const dayLabel = dailyResult.dailyStreak === 1 ? 'Heute geübt' : `Tag ${dailyResult.dailyStreak}`;
+    breakdownChips.push(`<span class="points-chip">📅 ${dayLabel} +${dailyBonus}</span>`);
+  }
   if (streakBonus > 0) breakdownChips.push(`<span class="points-chip">Serie +${streakBonus}</span>`);
   if (discoveryBonus > 0) breakdownChips.push(`<span class="points-chip">Neues Tier +${discoveryBonus}</span>`);
   if (sentenceBonus > 0) breakdownChips.push(`<span class="points-chip">Ganzer Satz +${sentenceBonus}</span>`);
@@ -695,7 +714,12 @@ function handleSuccess({ exactMatch, expected }) {
   const rankedUp = nextRank.idx > prevRank.idx;
 
   updatePointsDisplay({ gained: earnedPoints });
+  renderDailyStreak({ justStamped: dailyResult.isFirstToday });
   renderScoreboard({ justUnlockedId: isNewDiscovery ? animal.id : null });
+
+  if (dailyResult.isFirstToday && dailyResult.dailyStreak >= 2 && !isLegendaryMilestone && !isRareMilestone && !isUncommonMilestone) {
+    savanna.showToast(`🔥 ${dailyResult.dailyStreak} Tage in Folge geübt! (+${dailyBonus} ⭐ Tages-Bonus)`, 'rare', 4200);
+  }
 
   if (isLegendaryMilestone || animal.rarity === 'legendary' || rankedUp) {
     audio.playStreakMilestone(true);
@@ -829,6 +853,95 @@ function updatePointsDisplay({ gained = 0 } = {}) {
     pointsFloatTimer = window.setTimeout(() => {
       dom.pointsFloat.classList.remove('show');
     }, 1400);
+  }
+}
+
+function renderDailyStreak({ justStamped = false } = {}) {
+  const now = new Date();
+  const todayKey = getLocalDateKey(now);
+  const status = getEffectiveDailyStreak(appState, now);
+  const bestDaily = Math.max(appState.bestDailyStreak || 0, status.count);
+  const history = appState.practiceHistory || {};
+  const todayWords = history[todayKey] || 0;
+
+  // Top-bar Daily Streak Pill
+  if (dom.topDailyPill && dom.topDailyIcon && dom.topDailyText) {
+    dom.topDailyPill.classList.remove('done-today', 'can-extend');
+    if (status.practicedToday) {
+      dom.topDailyPill.classList.add('done-today');
+      dom.topDailyIcon.textContent = status.count >= 3 ? '🔥' : '📅';
+      dom.topDailyText.textContent = status.count === 1 ? '1 Tag ✓' : `${status.count} Tage ✓`;
+    } else if (status.canExtendToday) {
+      dom.topDailyPill.classList.add('can-extend');
+      dom.topDailyIcon.textContent = '🔥';
+      dom.topDailyText.textContent = status.count === 1 ? '1 Tag · heute!' : `${status.count} Tage · heute!`;
+    } else {
+      dom.topDailyIcon.textContent = '📅';
+      dom.topDailyText.textContent = '0 Tage';
+    }
+
+    if (justStamped) {
+      dom.topDailyPill.classList.remove('pop');
+      void dom.topDailyPill.offsetWidth;
+      dom.topDailyPill.classList.add('pop');
+    }
+  }
+
+  // Scoreboard Daily Streak Card
+  if (dom.dailyStreakCard) {
+    dom.dailyStreakCard.classList.toggle('active-today', status.practicedToday);
+  }
+  if (dom.dailyIcon) {
+    dom.dailyIcon.textContent = status.count >= 3 ? '🔥' : (status.practicedToday ? '☀️' : '📅');
+  }
+  if (dom.dailyTitle) {
+    dom.dailyTitle.textContent = status.count === 1
+      ? 'Tage-Serie: 1 Tag in Folge'
+      : `Tage-Serie: ${status.count} Tage in Folge`;
+  }
+  if (dom.dailyBestPill) {
+    if (bestDaily >= 2) {
+      dom.dailyBestPill.textContent = `🏆 Rekord: ${bestDaily} Tage`;
+      dom.dailyBestPill.classList.remove('hidden');
+    } else {
+      dom.dailyBestPill.classList.add('hidden');
+    }
+  }
+  if (dom.dailySubtitle) {
+    if (status.practicedToday) {
+      const wordLabel = todayWords === 1 ? '1 Wort' : `${todayWords} Wörter`;
+      dom.dailySubtitle.textContent = `Super! Heute schon ${wordLabel} richtig geschrieben ✓ — morgen geht die Serie weiter!`;
+    } else if (status.canExtendToday) {
+      dom.dailySubtitle.textContent = `Schreibe heute 1 Wort richtig, um deine ${status.count}-Tage-Serie fortzusetzen (+Tages-Bonus)!`;
+    } else {
+      dom.dailySubtitle.textContent = 'Schreibe heute 1 Wort richtig, um deine tägliche Serie zu starten (+15 ⭐ Tages-Bonus)!';
+    }
+  }
+
+  // Last 7 days calendar strip (ending with Heute)
+  if (dom.dailyWeekStrip) {
+    const dayNames = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+    const pills = [];
+    for (let offset = -6; offset <= 0; offset++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+      const key = getLocalDateKey(d);
+      const count = history[key] || 0;
+      const practiced = count > 0;
+      const isToday = offset === 0;
+      const label = isToday ? 'Heute' : dayNames[d.getDay()];
+      const dateStr = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`;
+      const tooltip = practiced
+        ? `${label} (${dateStr}): ${count} ${count === 1 ? 'Wort' : 'Wörter'} geübt`
+        : `${label} (${dateStr}): noch nicht geübt`;
+
+      pills.push(`
+        <div class="day-pill ${practiced ? 'practiced' : ''} ${isToday ? 'is-today' : ''} ${isToday && justStamped ? 'just-stamped' : ''}" title="${escapeHtml(tooltip)}">
+          <span class="day-circle" aria-hidden="true">${practiced ? '✓' : (isToday ? '•' : '')}</span>
+          <span class="day-label">${label}</span>
+        </div>
+      `);
+    }
+    dom.dailyWeekStrip.innerHTML = pills.join('');
   }
 }
 
@@ -1550,6 +1663,20 @@ function bindEvents() {
         if (imported.animalCounts && typeof imported.animalCounts === 'object') {
           appState.animalCounts = { ...(appState.animalCounts || {}), ...imported.animalCounts };
         }
+        if (Number.isFinite(Number(imported.dailyStreak))) {
+          appState.dailyStreak = Math.max(appState.dailyStreak || 0, Math.floor(Number(imported.dailyStreak)));
+        }
+        if (Number.isFinite(Number(imported.bestDailyStreak))) {
+          appState.bestDailyStreak = Math.max(appState.bestDailyStreak || 0, Math.floor(Number(imported.bestDailyStreak)));
+        }
+        if (typeof imported.lastPracticeDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(imported.lastPracticeDate)) {
+          if (!appState.lastPracticeDate || imported.lastPracticeDate > appState.lastPracticeDate) {
+            appState.lastPracticeDate = imported.lastPracticeDate;
+          }
+        }
+        if (imported.practiceHistory && typeof imported.practiceHistory === 'object') {
+          appState.practiceHistory = { ...(appState.practiceHistory || {}), ...imported.practiceHistory };
+        }
         taskQueue = [];
         persistAndSyncSettings('✓ Sicherung erfolgreich importiert!');
         renderSettingsWordsList();
@@ -1558,6 +1685,7 @@ function bindEvents() {
         updateTierbuchBadge();
         updateStreakDisplay();
         updatePointsDisplay();
+        renderDailyStreak();
         renderScoreboard();
         nextTask({ shouldSpeak: false });
       } catch (_) {
@@ -1571,7 +1699,7 @@ function bindEvents() {
   // Reset to defaults
   dom.btnResetDefaults.addEventListener('click', () => {
     const confirmed = window.confirm(
-      'Möchtest du wirklich alle Wörter, Sätze und Einstellungen auf die Standardwerte für die 2. Klasse zurücksetzen? (Freigeschaltete Tiere, Punkte und Rekord bleiben erhalten.)'
+      'Möchtest du wirklich alle Wörter, Sätze und Einstellungen auf die Standardwerte für die 2. Klasse zurücksetzen? (Freigeschaltete Tiere, Punkte und Serien bleiben erhalten.)'
     );
     if (!confirmed) return;
     const keepAnimals = [...appState.discoveredAnimals];
@@ -1579,12 +1707,20 @@ function bindEvents() {
     const keepTotalCorrect = appState.totalCorrect || 0;
     const keepTotalPoints = appState.totalPoints || 0;
     const keepAnimalCounts = { ...(appState.animalCounts || {}) };
+    const keepDailyStreak = appState.dailyStreak || 0;
+    const keepBestDailyStreak = appState.bestDailyStreak || 0;
+    const keepLastPracticeDate = appState.lastPracticeDate || null;
+    const keepPracticeHistory = { ...(appState.practiceHistory || {}) };
     appState = getDefaultState();
     appState.discoveredAnimals = keepAnimals;
     appState.bestStreak = keepBestStreak;
     appState.totalCorrect = keepTotalCorrect;
     appState.totalPoints = keepTotalPoints;
     appState.animalCounts = keepAnimalCounts;
+    appState.dailyStreak = keepDailyStreak;
+    appState.bestDailyStreak = keepBestDailyStreak;
+    appState.lastPracticeDate = keepLastPracticeDate;
+    appState.practiceHistory = keepPracticeHistory;
     taskQueue = [];
     persistAndSyncSettings('✓ Standardwerte wiederhergestellt');
     renderSettingsWordsList();
@@ -1592,13 +1728,18 @@ function bindEvents() {
     renderSettingsOptions();
     updateStreakDisplay();
     updatePointsDisplay();
+    renderDailyStreak();
     renderScoreboard();
     nextTask({ shouldSpeak: false });
   });
 
-  // Click top-bar Points Pill to jump smoothly to the Savannen-Scoreboard
+  // Click top-bar Points Pill or Daily Pill to jump smoothly to the Scoreboard
   dom.topPointsPill?.addEventListener('click', () => {
     dom.scoreboardSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  dom.topDailyPill?.addEventListener('click', () => {
+    (dom.dailyStreakCard || dom.scoreboardSection)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
   // Interactive animal stickers on the Scoreboard
@@ -1638,6 +1779,7 @@ function init() {
   updateTierbuchBadge();
   updateStreakDisplay();
   updatePointsDisplay();
+  renderDailyStreak();
   renderScoreboard();
   bindEvents();
   nextTask({ shouldSpeak: false });

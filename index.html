@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=5">
+  <link rel="stylesheet" href="css/styles.css?v=6">
 </head>
 <body>
   <div class="app-shell">
@@ -39,6 +39,10 @@
             <span id="top-points-count">0</span>
             <span class="points-unit">Punkte</span>
             <span class="points-float" id="points-float" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="daily-top-pill" id="top-daily-pill" title="Deine tägliche Übungs-Serie — klicken für den 7-Tage-Kalender">
+            <span id="top-daily-icon" aria-hidden="true">📅</span>
+            <span id="top-daily-text">0 Tage</span>
           </button>
           <div class="streak-top-pill hidden" id="top-streak-pill" title="Deine aktuelle richtige Serie">
             <span id="top-streak-icon" aria-hidden="true">🔥</span>
@@ -438,6 +442,22 @@
           </div>
         </div>
 
+        <div class="daily-streak-card" id="daily-streak-card" aria-label="Tägliche Übungs-Serie">
+          <div class="daily-streak-info">
+            <span class="daily-badge-icon" id="daily-icon" aria-hidden="true">📅</span>
+            <div>
+              <div class="daily-title-row">
+                <span class="daily-title" id="daily-title">Tage-Serie: 0 Tage</span>
+                <span class="daily-best-pill hidden" id="daily-best-pill">🏆 Rekord: 0 Tage</span>
+              </div>
+              <div class="daily-subtitle" id="daily-subtitle">Schreibe heute 1 Wort richtig, um deine tägliche Serie zu starten!</div>
+            </div>
+          </div>
+          <div class="daily-week-strip" id="daily-week-strip" aria-label="Letzte 7 Tage">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+
         <div class="scoreboard-stats" aria-label="Deine Erfolge">
           <div class="stat-tile">
             <span class="stat-icon" aria-hidden="true">🐾</span>
@@ -698,6 +718,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=5"></script>
+  <script type="module" src="js/app.js?v=6"></script>
 </body>
 </html>
