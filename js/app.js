@@ -1,0 +1,1272 @@
+/**
+ * Savannen-Wörter — Main Application Controller
+ * Connects the Shy Safari savanna engine, LRS-friendly spelling practice,
+ * Tierbuch (field guide), and live localStorage settings editor.
+ */
+
+import { SAVANNA_ANIMALS, WORD_PRESETS } from './data.js';
+import { ANIMAL_SVGS } from './animals-svg.js';
+import {
+  loadState,
+  saveState,
+  getDefaultState,
+  parseSentence,
+  wordsToBulkText,
+  bulkTextToWords
+} from './storage.js';
+import { audio } from './audio.js';
+import { SavannaEngine } from './savanna.js';
+
+// ============================================================================
+// UTILITY HELPERS (Escaping, German Syllables, Constructive Diff)
+// ============================================================================
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Lightweight German syllable splitter fallback for words without manual hyphens.
+ * Uses simple Grundschule vowel-group heuristics so parent-added words still get
+ * friendly alternating Silbenschrift colors!
+ */
+function splitGermanSyllables(word, manualSyllables = '') {
+  if (manualSyllables && manualSyllables.includes('-')) {
+    return manualSyllables.split('-').filter(Boolean);
+  }
+  const clean = String(word || '').trim();
+  if (clean.length <= 4 || clean.includes(' ')) {
+    return [clean];
+  }
+
+  // Split around vowel nuclei (a, e, i, o, u, ä, ö, ü, ie, ei, au, eu, äu)
+  const parts = [];
+  const regex = /[^aeiouäöüyAEIOUÄÖÜY]*(?:ie|ei|au|eu|äu|[aeiouäöüyAEIOUÄÖÜY])/g;
+  let match;
+  let lastIdx = 0;
+
+  while ((match = regex.exec(clean)) !== null) {
+    parts.push(match[0]);
+    lastIdx = regex.lastIndex;
+  }
+
+  if (lastIdx < clean.length) {
+    if (parts.length > 0) {
+      parts[parts.length - 1] += clean.slice(lastIdx);
+    } else {
+      parts.push(clean);
+    }
+  }
+
+  if (parts.length <= 1) return [clean];
+
+  // Shift trailing consonant of cluster so common German splits look natural (e.g. "Son-ne", "Blu-me")
+  for (let i = 1; i < parts.length; i++) {
+    const m = parts[i].match(/^([^aeiouäöüyAEIOUÄÖÜY]+)/);
+    if (m) {
+      const cluster = m[1];
+      const keepOnset = /(?:sch|ch|ck|st|sp|pf|tr|br|gr|fl|bl|kl|pl|fr|dr|kr)$/i.exec(cluster);
+      const onsetLen = keepOnset ? keepOnset[0].length : 1;
+      const moveLen = cluster.length - onsetLen;
+      if (moveLen > 0) {
+        parts[i - 1] += cluster.slice(0, moveLen);
+        parts[i] = parts[i].slice(moveLen);
+      }
+    }
+  }
+
+  return parts.filter(Boolean);
+}
+
+/**
+ * Render a word or sentence in optional German Grundschule two-tone Silbenschrift (blue/red).
+ */
+function renderSyllableHtml(text, manualSyllables = '', useColors = true) {
+  if (!useColors) {
+    return escapeHtml(text);
+  }
+
+  // If it's a multi-word sentence, color each word's syllables individually
+  if (text.includes(' ')) {
+    return text.split(' ').map(token => {
+      const syls = splitGermanSyllables(token);
+      return syls
+        .map((s, idx) => `<span class="${idx % 2 === 0 ? 'syl-blue' : 'syl-red'}">${escapeHtml(s)}</span>`)
+        .join('');
+    }).join(' ');
+  }
+
+  const syls = splitGermanSyllables(text, manualSyllables);
+  return syls
+    .map((s, idx) => `<span class="${idx % 2 === 0 ? 'syl-blue' : 'syl-red'}">${escapeHtml(s)}</span>`)
+    .join('');
+}
+
+/**
+ * Constructive character-by-character comparison (LCS-based) for LRS feedback.
+ * Highlights matching letters in calm green and differing letters softly in amber/terracotta.
+ */
+function buildDiffHtml(typed, expected) {
+  const a = [...typed];
+  const b = [...expected];
+  const m = a.length;
+  const n = b.length;
+
+  // DP table for LCS
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--) {
+    for (let j = n - 1; j >= 0; j--) {
+      if (a[i] === b[j]) {
+        dp[i][j] = 1 + dp[i + 1][j + 1];
+      } else {
+        dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+  }
+
+  let i = 0;
+  let j = 0;
+  let html = '';
+  while (i < m) {
+    if (j < n && a[i] === b[j]) {
+      html += `<span class="char-ok">${escapeHtml(a[i])}</span>`;
+      i++;
+      j++;
+    } else if (j < n && dp[i][j + 1] >= dp[i + 1][j]) {
+      j++;
+    } else {
+      html += `<span class="char-diff">${escapeHtml(a[i])}</span>`;
+      i++;
+    }
+  }
+  return html;
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// ============================================================================
+// APPLICATION STATE & DOM REFERENCES
+// ============================================================================
+
+let appState = loadState();
+let currentMode = 'words'; // 'words' | 'cloze' | 'sentences'
+let taskQueue = [];
+let currentTask = null;
+let awaitingNext = false;
+let streak = 0;
+let consecutiveMistakes = 0;
+let peekTimer = null;
+let hasUserInteracted = false;
+let editingWordIndex = -1;
+let editingSentenceIndex = -1;
+
+const dom = {
+  // Savanna
+  animalsLayer: document.getElementById('animals-layer'),
+  savannaWhisper: document.getElementById('savanna-whisper'),
+  dustHaze: document.getElementById('dust-haze'),
+  rareShimmer: document.getElementById('rare-shimmer'),
+  sceneToast: document.getElementById('scene-toast'),
+  activeAnimalsCount: document.getElementById('active-animals-count'),
+  activeAnimalsPill: document.getElementById('active-animals-pill'),
+
+  // Top bar
+  btnFieldGuide: document.getElementById('btn-field-guide'),
+  guideCountBadge: document.getElementById('guide-count-badge'),
+  btnSoundToggle: document.getElementById('btn-sound-toggle'),
+  iconSoundOn: document.getElementById('icon-sound-on'),
+  iconSoundOff: document.getElementById('icon-sound-off'),
+  btnSettings: document.getElementById('btn-settings'),
+
+  // Practice Card
+  modeTabs: document.querySelectorAll('.mode-tab'),
+  streakLeaves: document.getElementById('streak-leaves'),
+  streakText: document.getElementById('streak-text'),
+  btnSpeak: document.getElementById('btn-speak'),
+  btnSpeakSlow: document.getElementById('btn-speak-slow'),
+  btnPeek: document.getElementById('btn-peek'),
+  btnHint: document.getElementById('btn-hint'),
+  taskDisplay: document.getElementById('task-display'),
+  peekBanner: document.getElementById('peek-banner'),
+  peekWord: document.getElementById('peek-word'),
+  peekProgressFill: document.getElementById('peek-progress-fill'),
+  hintBanner: document.getElementById('hint-banner'),
+
+  spellingForm: document.getElementById('spelling-form'),
+  spellingInput: document.getElementById('spelling-input'),
+  btnSubmit: document.getElementById('btn-submit'),
+  charKeys: document.querySelectorAll('.char-key'),
+  btnSkip: document.getElementById('btn-skip'),
+
+  feedbackBox: document.getElementById('feedback-box'),
+  feedbackMain: document.getElementById('feedback-main'),
+  feedbackDetail: document.getElementById('feedback-detail'),
+  feedbackActions: document.getElementById('feedback-actions'),
+  btnNextTask: document.getElementById('btn-next-task'),
+
+  // Tierbuch modal
+  modalGuide: document.getElementById('modal-guide'),
+  guideSubtitle: document.getElementById('guide-subtitle'),
+  guideGrid: document.getElementById('guide-grid'),
+
+  // Settings modal
+  modalSettings: document.getElementById('modal-settings'),
+  settingsTabs: document.querySelectorAll('.settings-tab'),
+  settingsWordsCount: document.getElementById('settings-words-count'),
+  settingsSentencesCount: document.getElementById('settings-sentences-count'),
+  panelWords: document.getElementById('panel-words'),
+  panelSentences: document.getElementById('panel-sentences'),
+  panelOptions: document.getElementById('panel-options'),
+
+  newWordInput: document.getElementById('new-word-input'),
+  newWordSyllables: document.getElementById('new-word-syllables'),
+  newWordHint: document.getElementById('new-word-hint'),
+  btnAddWord: document.getElementById('btn-add-word'),
+  btnToggleBulkWords: document.getElementById('btn-toggle-bulk-words'),
+  bulkWordsBox: document.getElementById('bulk-words-box'),
+  bulkWordsTextarea: document.getElementById('bulk-words-textarea'),
+  btnSaveBulkWords: document.getElementById('btn-save-bulk-words'),
+  btnCancelBulkWords: document.getElementById('btn-cancel-bulk-words'),
+  wordPresetChips: document.getElementById('word-preset-chips'),
+  settingsWordsList: document.getElementById('settings-words-list'),
+
+  newSentenceInput: document.getElementById('new-sentence-input'),
+  btnAddSentence: document.getElementById('btn-add-sentence'),
+  btnToggleBulkSentences: document.getElementById('btn-toggle-bulk-sentences'),
+  bulkSentencesBox: document.getElementById('bulk-sentences-box'),
+  bulkSentencesTextarea: document.getElementById('bulk-sentences-textarea'),
+  btnSaveBulkSentences: document.getElementById('btn-save-bulk-sentences'),
+  btnCancelBulkSentences: document.getElementById('btn-cancel-bulk-sentences'),
+  settingsSentencesList: document.getElementById('settings-sentences-list'),
+
+  optScareMode: document.getElementById('opt-scare-mode'),
+  optCaseMode: document.getElementById('opt-case-mode'),
+  optSyllableColors: document.getElementById('opt-syllable-colors'),
+  optAutoSpeak: document.getElementById('opt-auto-speak'),
+  optSpeechRate: document.getElementById('opt-speech-rate'),
+  optSoundEnabled: document.getElementById('opt-sound-enabled'),
+  btnExportJson: document.getElementById('btn-export-json'),
+  inputImportJson: document.getElementById('input-import-json'),
+  btnResetDefaults: document.getElementById('btn-reset-defaults'),
+  settingsSaveStatus: document.getElementById('settings-save-status')
+};
+
+// Initialize Savanna Engine
+const savanna = new SavannaEngine({
+  layerEl: dom.animalsLayer,
+  whisperEl: dom.savannaWhisper,
+  dustEl: dom.dustHaze,
+  shimmerEl: dom.rareShimmer,
+  toastEl: dom.sceneToast,
+  countEl: dom.activeAnimalsCount,
+  pillEl: dom.activeAnimalsPill,
+  onAnimalClick: (animal) => {
+    savanna.showToast(`${animal.name}: ${animal.fact}`, animal.rarity === 'rare' ? 'rare' : 'normal', 4800);
+    if (appState.options.soundEnabled) {
+      audio.speak(animal.name, { rate: 0.92 });
+    }
+  }
+});
+
+// ============================================================================
+// PRACTICE ENGINE
+// ============================================================================
+
+function refillQueue() {
+  if (currentMode === 'words') {
+    taskQueue = shuffleArray(appState.words);
+  } else {
+    taskQueue = shuffleArray(appState.sentences);
+  }
+}
+
+function nextTask({ shouldSpeak = true } = {}) {
+  awaitingNext = false;
+  hidePeek();
+  dom.hintBanner.classList.add('hidden');
+  dom.feedbackBox.classList.add('hidden');
+  dom.feedbackActions.classList.add('hidden');
+  dom.spellingInput.disabled = false;
+  dom.spellingInput.value = '';
+  dom.spellingInput.classList.remove('input-success', 'input-gentle-warn');
+  dom.btnSubmit.disabled = false;
+
+  if (taskQueue.length === 0) {
+    refillQueue();
+  }
+
+  // Guard against empty lists
+  if (taskQueue.length === 0) {
+    currentTask = null;
+    dom.taskDisplay.innerHTML = '<span>Keine Einträge vorhanden. Füge in den Einstellungen neue Wörter hinzu!</span>';
+    return;
+  }
+
+  // Avoid picking the exact same item twice in a row after reshuffle
+  let rawItem = taskQueue.shift();
+  if (currentTask && taskQueue.length > 0) {
+    const prevKey = currentTask.expected;
+    const nextKey = currentMode === 'words' ? rawItem.word : parseSentence(rawItem).fullText;
+    if (prevKey === nextKey) {
+      taskQueue.push(rawItem);
+      rawItem = taskQueue.shift();
+    }
+  }
+
+  if (currentMode === 'words') {
+    currentTask = {
+      mode: 'words',
+      expected: rawItem.word,
+      syllables: rawItem.syllables || '',
+      hint: rawItem.hint || '',
+      speakText: rawItem.word
+    };
+    dom.spellingInput.placeholder = 'Schreibe das Wort…';
+    dom.btnNextTask.textContent = 'Weiter zum nächsten Wort →';
+    dom.btnSkip.textContent = 'Anderes Wort ↻';
+    dom.taskDisplay.innerHTML = `
+      <span>Höre das Wort und schreibe es auf.</span>
+      <span class="task-subtext">Du kannst es dir jederzeit vorlesen lassen oder kurz anschauen.</span>
+    `;
+  } else if (currentMode === 'cloze') {
+    const parsed = parseSentence(rawItem);
+    // Try to find matching syllables/hint in words list if available
+    const matchedWord = appState.words.find(w => w.word.toLowerCase() === parsed.targetWord.toLowerCase());
+    currentTask = {
+      mode: 'cloze',
+      expected: parsed.targetWord,
+      syllables: matchedWord ? matchedWord.syllables : '',
+      hint: matchedWord ? matchedWord.hint : '',
+      speakText: parsed.fullText,
+      parsedSentence: parsed
+    };
+    dom.spellingInput.placeholder = 'Fehlendes Wort schreiben…';
+    dom.btnNextTask.textContent = 'Weiter zum nächsten Satz →';
+    dom.btnSkip.textContent = 'Anderer Satz ↻';
+    dom.taskDisplay.innerHTML = `
+      <div>
+        ${escapeHtml(parsed.beforeBlank)}<span class="cloze-blank" aria-label="Lücke">_____</span>${escapeHtml(parsed.afterBlank)}
+      </div>
+      <span class="task-subtext">Welches Wort fehlt in der Lücke?</span>
+    `;
+  } else {
+    const parsed = parseSentence(rawItem);
+    currentTask = {
+      mode: 'sentences',
+      expected: parsed.fullText,
+      syllables: '',
+      hint: 'Achte auf den großen Anfangsbuchstaben und das Satzzeichen am Ende.',
+      speakText: parsed.fullText
+    };
+    dom.spellingInput.placeholder = 'Schreibe den ganzen Satz…';
+    dom.btnNextTask.textContent = 'Weiter zum nächsten Satz →';
+    dom.btnSkip.textContent = 'Anderer Satz ↻';
+    dom.taskDisplay.innerHTML = `
+      <span>Höre den ganzen Satz und schreibe ihn auf.</span>
+      <span class="task-subtext">Tipp: Mit „Kurz zeigen“ kannst du ihn zuerst lesen und dir merken.</span>
+    `;
+  }
+
+  dom.spellingInput.focus({ preventScroll: true });
+
+  if (shouldSpeak && hasUserInteracted && appState.options.autoSpeak) {
+    speakCurrentTask(false);
+  }
+}
+
+function speakCurrentTask(slow = false) {
+  if (!currentTask) return;
+  const rate = slow ? 0.62 : Number(appState.options.speechRate || 0.86);
+  dom.btnSpeak.classList.add('speaking');
+  audio.speak(currentTask.speakText, {
+    rate,
+    onEnd: () => dom.btnSpeak.classList.remove('speaking')
+  });
+}
+
+function showPeek() {
+  if (!currentTask) return;
+  hidePeek();
+
+  const durationMs = currentTask.mode === 'sentences' ? 4800 : 3200;
+  dom.peekWord.innerHTML = renderSyllableHtml(
+    currentTask.expected,
+    currentTask.syllables,
+    appState.options.syllableColors
+  );
+  dom.peekBanner.classList.remove('hidden');
+
+  // Animate progress bar smoothly
+  dom.peekProgressFill.style.transition = 'none';
+  dom.peekProgressFill.style.transform = 'scaleX(1)';
+  void dom.peekProgressFill.offsetWidth;
+  dom.peekProgressFill.style.transition = `transform ${durationMs}ms linear`;
+  dom.peekProgressFill.style.transform = 'scaleX(0)';
+
+  peekTimer = window.setTimeout(() => {
+    hidePeek();
+    dom.spellingInput.focus({ preventScroll: true });
+  }, durationMs);
+}
+
+function hidePeek() {
+  window.clearTimeout(peekTimer);
+  dom.peekBanner.classList.add('hidden');
+}
+
+function showHint() {
+  if (!currentTask) return;
+  const expected = currentTask.expected;
+  const parts = [];
+
+  if (currentTask.mode === 'sentences') {
+    const words = expected.split(' ');
+    const skeleton = words
+      .map(w => (w.length > 1 ? `${w[0]}${'·'.repeat(Math.min(w.length - 1, 5))}` : w))
+      .join('  ');
+    parts.push(`<strong>Wortanfänge:</strong> ${escapeHtml(skeleton)}`);
+    parts.push(`(${words.length} Wörter)`);
+  } else {
+    const syls = splitGermanSyllables(expected, currentTask.syllables);
+    const firstChar = expected.slice(0, expected.toLowerCase().startsWith('sch') ? 3 : 1);
+    parts.push(`Beginnt mit <strong>„${escapeHtml(firstChar)}“</strong>`);
+    parts.push(`<strong>${expected.length}</strong> Buchstaben`);
+    if (syls.length > 1) {
+      parts.push(`<strong>${syls.length}</strong> Silben (${syls.map(() => '●').join(' ')})`);
+    }
+  }
+
+  if (currentTask.hint) {
+    parts.push(`<br><em>Merk-Tipp: ${escapeHtml(currentTask.hint)}</em>`);
+  }
+
+  dom.hintBanner.innerHTML = parts.join(' · ');
+  dom.hintBanner.classList.remove('hidden');
+  dom.spellingInput.focus({ preventScroll: true });
+}
+
+function updateStreakDisplay() {
+  if (streak === 0) {
+    dom.streakLeaves.textContent = '🌿';
+    dom.streakText.textContent = 'Ruhige Savanne';
+  } else if (streak < 3) {
+    dom.streakLeaves.textContent = '🌱';
+    dom.streakText.textContent = `${streak} richtig in Folge`;
+  } else if (streak < 5) {
+    dom.streakLeaves.textContent = '🌾';
+    dom.streakText.textContent = `${streak} in Folge · Ungewöhnliche Tiere!`;
+  } else {
+    dom.streakLeaves.textContent = '✨';
+    dom.streakText.textContent = `${streak} in Folge · Seltene Tiere möglich!`;
+  }
+}
+
+function handleSpellingSubmit(event) {
+  event.preventDefault();
+  hasUserInteracted = true;
+
+  if (awaitingNext) {
+    nextTask({ shouldSpeak: true });
+    return;
+  }
+
+  if (!currentTask) return;
+
+  const rawTyped = dom.spellingInput.value.trim().replace(/\s+/g, ' ');
+  if (!rawTyped) {
+    dom.spellingInput.focus({ preventScroll: true });
+    speakCurrentTask(false);
+    return;
+  }
+
+  const expected = currentTask.expected.trim().replace(/\s+/g, ' ');
+  const exactMatch = rawTyped === expected;
+  const caseInsensitiveMatch = rawTyped.toLowerCase() === expected.toLowerCase();
+  const isSuccess = exactMatch || (appState.options.caseMode === 'lenient' && caseInsensitiveMatch);
+
+  if (isSuccess) {
+    handleSuccess({ exactMatch, expected });
+  } else {
+    handleMistake({ rawTyped, expected });
+  }
+}
+
+function handleSuccess({ exactMatch, expected }) {
+  hidePeek();
+  awaitingNext = true;
+  streak += 1;
+  consecutiveMistakes = 0;
+  updateStreakDisplay();
+
+  dom.spellingInput.classList.remove('input-gentle-warn');
+  dom.spellingInput.classList.add('input-success');
+  dom.spellingInput.disabled = true;
+  dom.btnSubmit.disabled = true;
+
+  // Reveal filled sentence in cloze mode
+  if (currentTask.mode === 'cloze' && currentTask.parsedSentence) {
+    const p = currentTask.parsedSentence;
+    const sylHtml = renderSyllableHtml(p.targetWord, currentTask.syllables, appState.options.syllableColors);
+    dom.taskDisplay.innerHTML = `
+      <div>${escapeHtml(p.beforeBlank)}<strong>${sylHtml}</strong>${escapeHtml(p.afterBlank)}</div>
+    `;
+  }
+
+  // Spawn a new shy animal in the savanna!
+  const animal = savanna.spawnAnimal(streak, appState.discoveredAnimals);
+
+  // Record discovery in Tierbuch (localStorage)
+  const isNewDiscovery = !appState.discoveredAnimals.includes(animal.id);
+  if (isNewDiscovery) {
+    appState.discoveredAnimals.push(animal.id);
+    saveState(appState);
+    updateTierbuchBadge();
+  }
+
+  if (animal.rarity === 'rare') {
+    audio.playRareSuccess();
+  } else {
+    audio.playSuccess();
+  }
+
+  const praises = [
+    'Wunderbar geschrieben!',
+    'Ganz toll gemacht!',
+    'Klasse! Das war genau richtig!',
+    'Super! Die Savanne wird immer lebendiger!',
+    'Bravo! Ganz ruhig und richtig geschrieben!'
+  ];
+  const praise = praises[Math.floor(Math.random() * praises.length)];
+
+  let detailHtml = `${animal.article} <strong>${escapeHtml(animal.name)}</strong> ist in deine Savanne gekommen.`;
+  if (isNewDiscovery) {
+    detailHtml += ` <strong>Neu im Tierbuch!</strong>`;
+  }
+  if (!exactMatch && appState.options.caseMode === 'lenient') {
+    detailHtml += `<div class="diff-row"><span class="diff-label">Groß/Klein-Tipp:</span><span class="diff-letters">${renderSyllableHtml(expected, currentTask.syllables, appState.options.syllableColors)}</span></div>`;
+  }
+
+  dom.feedbackBox.className = 'feedback-box success';
+  dom.feedbackMain.textContent = `✓ ${praise}`;
+  dom.feedbackDetail.innerHTML = detailHtml;
+  dom.feedbackActions.classList.remove('hidden');
+
+  // Focus next button without jumping scroll so savanna stays in view
+  dom.btnNextTask.focus({ preventScroll: true });
+}
+
+function handleMistake({ rawTyped, expected }) {
+  hidePeek();
+  streak = 0;
+  consecutiveMistakes += 1;
+  updateStreakDisplay();
+
+  dom.spellingInput.classList.remove('input-gentle-warn');
+  void dom.spellingInput.offsetWidth;
+  dom.spellingInput.classList.add('input-gentle-warn');
+
+  audio.playStartle();
+
+  // Decide Shy Safari scare behavior from parent settings
+  let scareAction = 'flee';
+  if (appState.options.scareMode === 'pause') {
+    scareAction = 'startle-only';
+  } else if (appState.options.scareMode === 'gentle' && consecutiveMistakes < 2) {
+    scareAction = 'startle-only';
+  }
+
+  const { fledAnimal } = savanna.reactToMistake(scareAction);
+
+  // Friendly, non-shaming LRS feedback
+  let headline = 'Fast! Schau dir das Wort genau an und probier es noch einmal:';
+  if (fledAnimal) {
+    headline = `Ups, ${fledAnimal.defArticle.toLowerCase()} ${fledAnimal.name} hat sich erschreckt! Schreib es noch einmal richtig, dann kommt gleich ein neues Tier:`;
+  } else if (appState.options.scareMode === 'gentle' && savanna.getActiveCount() > 0) {
+    headline = 'Die Tiere horchen kurz auf! Schau genau hin und probier es noch einmal:';
+  }
+
+  const diffHtml = buildDiffHtml(rawTyped, expected);
+  const correctHtml = renderSyllableHtml(expected, currentTask.syllables, appState.options.syllableColors);
+
+  dom.feedbackBox.className = 'feedback-box mistake';
+  dom.feedbackMain.textContent = headline;
+  dom.feedbackDetail.innerHTML = `
+    <div class="diff-row">
+      <span class="diff-label">Geschrieben:</span>
+      <span class="diff-letters">${diffHtml}</span>
+    </div>
+    <div class="diff-row">
+      <span class="diff-label">Richtig so:</span>
+      <span class="diff-letters">${correctHtml}</span>
+    </div>
+  `;
+  dom.feedbackActions.classList.add('hidden');
+
+  // Let child immediately correct their spelling to experience mastery!
+  dom.spellingInput.focus();
+  dom.spellingInput.select();
+}
+
+// ============================================================================
+// TIERBUCH (FIELD GUIDE) MODAL
+// ============================================================================
+
+function updateTierbuchBadge() {
+  const count = appState.discoveredAnimals.length;
+  dom.guideCountBadge.textContent = `${count}/${SAVANNA_ANIMALS.length}`;
+}
+
+function renderTierbuch() {
+  const discoveredSet = new Set(appState.discoveredAnimals);
+  const total = SAVANNA_ANIMALS.length;
+  const count = discoveredSet.size;
+
+  dom.guideSubtitle.textContent = count === total
+    ? `Fantastisch! Du hast alle ${total} Savannen-Tiere entdeckt!`
+    : `Du hast schon ${count} von ${total} scheuen Savannen-Tieren entdeckt.`;
+
+  dom.guideGrid.innerHTML = SAVANNA_ANIMALS.map(animal => {
+    const found = discoveredSet.has(animal.id);
+    const rarityClass = `rarity-${animal.rarity}`;
+    const svg = ANIMAL_SVGS[animal.id] || '';
+    return `
+      <article class="guide-card ${found ? 'discovered' : 'undiscovered'}">
+        <div class="guide-art">${svg}</div>
+        <div class="guide-name">${found ? escapeHtml(animal.name) : '???'}</div>
+        <span class="guide-rarity ${rarityClass}">${escapeHtml(animal.rarityLabel)}</span>
+        <p class="guide-fact">${found ? escapeHtml(animal.fact) : 'Übe ruhig weiter, um dieses scheue Tier anzulocken.'}</p>
+      </article>
+    `;
+  }).join('');
+}
+
+// ============================================================================
+// SETTINGS MODAL (localStorage Editor for Words, Sentences & Options)
+// ============================================================================
+
+function flashSaveStatus(message = '✓ Im Browser gespeichert (localStorage)') {
+  dom.settingsSaveStatus.textContent = message;
+  dom.settingsSaveStatus.style.opacity = '0.5';
+  window.setTimeout(() => {
+    dom.settingsSaveStatus.style.opacity = '1';
+  }, 120);
+}
+
+function persistAndSyncSettings(statusMessage) {
+  saveState(appState);
+  audio.setSoundEnabled(appState.options.soundEnabled);
+  updateSoundToggleIcon();
+  updateSettingsCounts();
+  flashSaveStatus(statusMessage);
+}
+
+function updateSettingsCounts() {
+  dom.settingsWordsCount.textContent = String(appState.words.length);
+  dom.settingsSentencesCount.textContent = String(appState.sentences.length);
+}
+
+function renderWordPresets() {
+  dom.wordPresetChips.innerHTML = WORD_PRESETS.map(preset => `
+    <button type="button" class="preset-chip" data-preset-id="${preset.id}">
+      + ${escapeHtml(preset.label)} (${preset.words.length})
+    </button>
+  `).join('');
+}
+
+function renderSettingsWordsList() {
+  updateSettingsCounts();
+  if (appState.words.length === 0) {
+    dom.settingsWordsList.innerHTML = '<li class="editable-item">Noch keine Lernwörter vorhanden.</li>';
+    return;
+  }
+
+  dom.settingsWordsList.innerHTML = appState.words.map((item, idx) => {
+    if (editingWordIndex === idx) {
+      return `
+        <li class="editable-item">
+          <div class="inline-edit-row">
+            <input type="text" class="edit-word-val" value="${escapeHtml(item.word)}" placeholder="Lernwort" aria-label="Lernwort">
+            <input type="text" class="edit-syl-val" value="${escapeHtml(item.syllables || '')}" placeholder="Silben (z. B. Son-ne)" aria-label="Silben">
+            <input type="text" class="edit-hint-val" value="${escapeHtml(item.hint || '')}" placeholder="Merk-Tipp" aria-label="Merk-Tipp">
+            <button type="button" class="btn-primary-small" data-save-word="${idx}">Speichern</button>
+            <button type="button" class="btn-ghost-small" data-cancel-word>Abbrechen</button>
+          </div>
+        </li>
+      `;
+    }
+
+    const metaParts = [];
+    if (item.syllables) metaParts.push(`Silben: ${item.syllables}`);
+    if (item.hint) metaParts.push(`Tipp: ${item.hint}`);
+
+    return `
+      <li class="editable-item">
+        <div class="editable-item-main">
+          <span class="editable-item-title">${renderSyllableHtml(item.word, item.syllables, appState.options.syllableColors)}</span>
+          ${metaParts.length > 0 ? `<span class="editable-item-meta">${escapeHtml(metaParts.join(' · '))}</span>` : ''}
+        </div>
+        <div class="editable-item-actions">
+          <button type="button" class="mini-icon-btn" data-edit-word="${idx}">Bearbeiten</button>
+          <button type="button" class="mini-icon-btn delete" data-delete-word="${idx}" aria-label="${escapeHtml(item.word)} löschen">Löschen</button>
+        </div>
+      </li>
+    `;
+  }).join('');
+}
+
+function renderSettingsSentencesList() {
+  updateSettingsCounts();
+  if (appState.sentences.length === 0) {
+    dom.settingsSentencesList.innerHTML = '<li class="editable-item">Noch keine Lernsätze vorhanden.</li>';
+    return;
+  }
+
+  dom.settingsSentencesList.innerHTML = appState.sentences.map((raw, idx) => {
+    if (editingSentenceIndex === idx) {
+      return `
+        <li class="editable-item">
+          <div class="inline-edit-row">
+            <input type="text" class="edit-sentence-val" value="${escapeHtml(raw)}" placeholder="Satz mit [Lückenwort]" aria-label="Lernsatz">
+            <button type="button" class="btn-primary-small" data-save-sentence="${idx}">Speichern</button>
+            <button type="button" class="btn-ghost-small" data-cancel-sentence>Abbrechen</button>
+          </div>
+        </li>
+      `;
+    }
+
+    const parsed = parseSentence(raw);
+    return `
+      <li class="editable-item">
+        <div class="editable-item-main">
+          <span class="editable-item-title">${escapeHtml(parsed.beforeBlank)}<mark style="background:#FDF0D8;color:#7D480E;padding:0 4px;border-radius:4px;">${escapeHtml(parsed.targetWord)}</mark>${escapeHtml(parsed.afterBlank)}</span>
+          <span class="editable-item-meta">Lückenwort: ${escapeHtml(parsed.targetWord)}</span>
+        </div>
+        <div class="editable-item-actions">
+          <button type="button" class="mini-icon-btn" data-edit-sentence="${idx}">Bearbeiten</button>
+          <button type="button" class="mini-icon-btn delete" data-delete-sentence="${idx}" aria-label="Satz löschen">Löschen</button>
+        </div>
+      </li>
+    `;
+  }).join('');
+}
+
+function renderSettingsOptions() {
+  dom.optScareMode.value = appState.options.scareMode;
+  dom.optCaseMode.value = appState.options.caseMode;
+  dom.optSyllableColors.checked = Boolean(appState.options.syllableColors);
+  dom.optAutoSpeak.checked = Boolean(appState.options.autoSpeak);
+  dom.optSpeechRate.value = String(appState.options.speechRate);
+  dom.optSoundEnabled.checked = Boolean(appState.options.soundEnabled);
+}
+
+function updateSoundToggleIcon() {
+  const on = Boolean(appState.options.soundEnabled);
+  dom.iconSoundOn.classList.toggle('hidden', !on);
+  dom.iconSoundOff.classList.toggle('hidden', on);
+  dom.btnSoundToggle.setAttribute('aria-pressed', String(on));
+}
+
+function openModal(modalEl) {
+  modalEl.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(modalEl) {
+  modalEl.classList.add('hidden');
+  document.body.style.overflow = '';
+  editingWordIndex = -1;
+  editingSentenceIndex = -1;
+  dom.bulkWordsBox.classList.add('hidden');
+  dom.bulkSentencesBox.classList.add('hidden');
+}
+
+// ============================================================================
+// EVENT LISTENERS
+// ============================================================================
+
+function bindEvents() {
+  // Mode tabs
+  dom.modeTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      hasUserInteracted = true;
+      const mode = tab.dataset.mode;
+      if (mode === currentMode) return;
+      currentMode = mode;
+      dom.modeTabs.forEach(t => {
+        const active = t === tab;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      taskQueue = [];
+      nextTask({ shouldSpeak: true });
+    });
+  });
+
+  // Audio & LRS helpers
+  dom.btnSpeak.addEventListener('click', () => {
+    hasUserInteracted = true;
+    speakCurrentTask(false);
+    dom.spellingInput.focus();
+  });
+
+  dom.btnSpeakSlow.addEventListener('click', () => {
+    hasUserInteracted = true;
+    speakCurrentTask(true);
+    dom.spellingInput.focus();
+  });
+
+  dom.btnPeek.addEventListener('click', () => {
+    hasUserInteracted = true;
+    showPeek();
+  });
+
+  dom.btnHint.addEventListener('click', () => {
+    hasUserInteracted = true;
+    showHint();
+  });
+
+  dom.btnSkip.addEventListener('click', () => {
+    hasUserInteracted = true;
+    nextTask({ shouldSpeak: true });
+  });
+
+  // Spelling submission
+  dom.spellingForm.addEventListener('submit', handleSpellingSubmit);
+  dom.btnNextTask.addEventListener('click', () => {
+    hasUserInteracted = true;
+    nextTask({ shouldSpeak: true });
+  });
+
+  // Umlaut / ß quick insert buttons
+  dom.charKeys.forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (dom.spellingInput.disabled) return;
+      const char = btn.dataset.char || '';
+      const input = dom.spellingInput;
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      input.value = input.value.slice(0, start) + char + input.value.slice(end);
+      input.setSelectionRange(start + char.length, start + char.length);
+      input.focus();
+    });
+  });
+
+  // Top bar actions
+  dom.btnSoundToggle.addEventListener('click', () => {
+    appState.options.soundEnabled = !appState.options.soundEnabled;
+    persistAndSyncSettings();
+    if (dom.optSoundEnabled) {
+      dom.optSoundEnabled.checked = appState.options.soundEnabled;
+    }
+  });
+
+  dom.btnFieldGuide.addEventListener('click', () => {
+    renderTierbuch();
+    openModal(dom.modalGuide);
+  });
+
+  dom.btnSettings.addEventListener('click', () => {
+    renderWordPresets();
+    renderSettingsWordsList();
+    renderSettingsSentencesList();
+    renderSettingsOptions();
+    openModal(dom.modalSettings);
+  });
+
+  // Close modals (button, backdrop click, Escape key)
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.closeModal;
+      const el = document.getElementById(targetId);
+      if (el) closeModal(el);
+    });
+  });
+
+  [dom.modalGuide, dom.modalSettings].forEach(backdrop => {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal(backdrop);
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (!dom.modalGuide.classList.contains('hidden')) closeModal(dom.modalGuide);
+      if (!dom.modalSettings.classList.contains('hidden')) closeModal(dom.modalSettings);
+    }
+  });
+
+  // Settings tab navigation
+  dom.settingsTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const key = tab.dataset.settingsTab;
+      dom.settingsTabs.forEach(t => {
+        const active = t === tab;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      dom.panelWords.classList.toggle('hidden', key !== 'words');
+      dom.panelSentences.classList.toggle('hidden', key !== 'sentences');
+      dom.panelOptions.classList.toggle('hidden', key !== 'options');
+    });
+  });
+
+  // ---- SETTINGS: WORDS ----
+  const addNewWord = () => {
+    const word = dom.newWordInput.value.trim();
+    if (!word) {
+      dom.newWordInput.focus();
+      return;
+    }
+    const syllables = dom.newWordSyllables.value.trim();
+    const hint = dom.newWordHint.value.trim();
+
+    appState.words.unshift({ word, syllables, hint });
+    dom.newWordInput.value = '';
+    dom.newWordSyllables.value = '';
+    dom.newWordHint.value = '';
+    taskQueue = [];
+    persistAndSyncSettings(`✓ „${word}“ gespeichert (localStorage)`);
+    renderSettingsWordsList();
+    dom.newWordInput.focus();
+  };
+
+  dom.btnAddWord.addEventListener('click', addNewWord);
+  dom.newWordInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addNewWord();
+    }
+  });
+
+  dom.btnToggleBulkWords.addEventListener('click', () => {
+    const opening = dom.bulkWordsBox.classList.contains('hidden');
+    if (opening) {
+      dom.bulkWordsTextarea.value = wordsToBulkText(appState.words);
+      dom.bulkWordsBox.classList.remove('hidden');
+      dom.bulkWordsTextarea.focus();
+    } else {
+      dom.bulkWordsBox.classList.add('hidden');
+    }
+  });
+
+  dom.btnCancelBulkWords.addEventListener('click', () => {
+    dom.bulkWordsBox.classList.add('hidden');
+  });
+
+  dom.btnSaveBulkWords.addEventListener('click', () => {
+    const parsed = bulkTextToWords(dom.bulkWordsTextarea.value);
+    if (parsed.length === 0) {
+      flashSaveStatus('Bitte mindestens ein Lernwort eingeben.');
+      return;
+    }
+    appState.words = parsed;
+    taskQueue = [];
+    dom.bulkWordsBox.classList.add('hidden');
+    persistAndSyncSettings(`✓ ${parsed.length} Lernwörter gespeichert (localStorage)`);
+    renderSettingsWordsList();
+    if (currentMode === 'words') nextTask({ shouldSpeak: false });
+  });
+
+  // Preset chips
+  dom.wordPresetChips.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-preset-id]');
+    if (!chip) return;
+    const preset = WORD_PRESETS.find(p => p.id === chip.dataset.presetId);
+    if (!preset) return;
+
+    const existing = new Set(appState.words.map(w => w.word.toLowerCase()));
+    let added = 0;
+    for (const item of preset.words) {
+      if (!existing.has(item.word.toLowerCase())) {
+        appState.words.push({ ...item });
+        existing.add(item.word.toLowerCase());
+        added++;
+      }
+    }
+    taskQueue = [];
+    persistAndSyncSettings(
+      added > 0
+        ? `✓ ${added} Wörter aus „${preset.label}“ hinzugefügt`
+        : `Alle Wörter aus „${preset.label}“ sind schon in deiner Liste.`
+    );
+    renderSettingsWordsList();
+  });
+
+  // Word list edit / delete delegation
+  dom.settingsWordsList.addEventListener('click', (e) => {
+    const editBtn = e.target.closest('[data-edit-word]');
+    if (editBtn) {
+      editingWordIndex = Number(editBtn.dataset.editWord);
+      renderSettingsWordsList();
+      return;
+    }
+
+    const cancelBtn = e.target.closest('[data-cancel-word]');
+    if (cancelBtn) {
+      editingWordIndex = -1;
+      renderSettingsWordsList();
+      return;
+    }
+
+    const saveBtn = e.target.closest('[data-save-word]');
+    if (saveBtn) {
+      const idx = Number(saveBtn.dataset.saveWord);
+      const row = saveBtn.closest('.editable-item');
+      const word = row.querySelector('.edit-word-val').value.trim();
+      const syllables = row.querySelector('.edit-syl-val').value.trim();
+      const hint = row.querySelector('.edit-hint-val').value.trim();
+      if (!word) return;
+
+      appState.words[idx] = { word, syllables, hint };
+      editingWordIndex = -1;
+      taskQueue = [];
+      persistAndSyncSettings(`✓ „${word}“ aktualisiert`);
+      renderSettingsWordsList();
+      if (currentMode === 'words') nextTask({ shouldSpeak: false });
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-delete-word]');
+    if (delBtn) {
+      if (appState.words.length <= 1) {
+        flashSaveStatus('Mindestens ein Lernwort sollte bleiben.');
+        return;
+      }
+      const idx = Number(delBtn.dataset.deleteWord);
+      const removed = appState.words.splice(idx, 1)[0];
+      editingWordIndex = -1;
+      taskQueue = [];
+      persistAndSyncSettings(`✓ „${removed.word}“ entfernt`);
+      renderSettingsWordsList();
+      if (currentMode === 'words' && currentTask && currentTask.expected === removed.word) {
+        nextTask({ shouldSpeak: false });
+      }
+    }
+  });
+
+  // ---- SETTINGS: SENTENCES ----
+  const addNewSentence = () => {
+    const val = dom.newSentenceInput.value.trim();
+    if (!val) {
+      dom.newSentenceInput.focus();
+      return;
+    }
+    appState.sentences.unshift(val);
+    dom.newSentenceInput.value = '';
+    taskQueue = [];
+    persistAndSyncSettings('✓ Neuer Lernsatz gespeichert (localStorage)');
+    renderSettingsSentencesList();
+    dom.newSentenceInput.focus();
+  };
+
+  dom.btnAddSentence.addEventListener('click', addNewSentence);
+  dom.newSentenceInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addNewSentence();
+    }
+  });
+
+  dom.btnToggleBulkSentences.addEventListener('click', () => {
+    const opening = dom.bulkSentencesBox.classList.contains('hidden');
+    if (opening) {
+      dom.bulkSentencesTextarea.value = appState.sentences.join('\n');
+      dom.bulkSentencesBox.classList.remove('hidden');
+      dom.bulkSentencesTextarea.focus();
+    } else {
+      dom.bulkSentencesBox.classList.add('hidden');
+    }
+  });
+
+  dom.btnCancelBulkSentences.addEventListener('click', () => {
+    dom.bulkSentencesBox.classList.add('hidden');
+  });
+
+  dom.btnSaveBulkSentences.addEventListener('click', () => {
+    const lines = dom.bulkSentencesTextarea.value
+      .split(/\r?\n/)
+      .map(s => s.trim())
+      .filter(Boolean);
+    if (lines.length === 0) {
+      flashSaveStatus('Bitte mindestens einen Lernsatz eingeben.');
+      return;
+    }
+    appState.sentences = lines;
+    taskQueue = [];
+    dom.bulkSentencesBox.classList.add('hidden');
+    persistAndSyncSettings(`✓ ${lines.length} Lernsätze gespeichert (localStorage)`);
+    renderSettingsSentencesList();
+    if (currentMode !== 'words') nextTask({ shouldSpeak: false });
+  });
+
+  dom.settingsSentencesList.addEventListener('click', (e) => {
+    const editBtn = e.target.closest('[data-edit-sentence]');
+    if (editBtn) {
+      editingSentenceIndex = Number(editBtn.dataset.editSentence);
+      renderSettingsSentencesList();
+      return;
+    }
+
+    const cancelBtn = e.target.closest('[data-cancel-sentence]');
+    if (cancelBtn) {
+      editingSentenceIndex = -1;
+      renderSettingsSentencesList();
+      return;
+    }
+
+    const saveBtn = e.target.closest('[data-save-sentence]');
+    if (saveBtn) {
+      const idx = Number(saveBtn.dataset.saveSentence);
+      const row = saveBtn.closest('.editable-item');
+      const val = row.querySelector('.edit-sentence-val').value.trim();
+      if (!val) return;
+      appState.sentences[idx] = val;
+      editingSentenceIndex = -1;
+      taskQueue = [];
+      persistAndSyncSettings('✓ Lernsatz aktualisiert');
+      renderSettingsSentencesList();
+      if (currentMode !== 'words') nextTask({ shouldSpeak: false });
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-delete-sentence]');
+    if (delBtn) {
+      if (appState.sentences.length <= 1) {
+        flashSaveStatus('Mindestens ein Lernsatz sollte bleiben.');
+        return;
+      }
+      const idx = Number(delBtn.dataset.deleteSentence);
+      appState.sentences.splice(idx, 1);
+      editingSentenceIndex = -1;
+      taskQueue = [];
+      persistAndSyncSettings('✓ Lernsatz entfernt');
+      renderSettingsSentencesList();
+      if (currentMode !== 'words') nextTask({ shouldSpeak: false });
+    }
+  });
+
+  // ---- SETTINGS: OPTIONS ----
+  dom.optScareMode.addEventListener('change', () => {
+    appState.options.scareMode = dom.optScareMode.value;
+    persistAndSyncSettings();
+  });
+
+  dom.optCaseMode.addEventListener('change', () => {
+    appState.options.caseMode = dom.optCaseMode.value;
+    persistAndSyncSettings();
+  });
+
+  dom.optSyllableColors.addEventListener('change', () => {
+    appState.options.syllableColors = dom.optSyllableColors.checked;
+    persistAndSyncSettings();
+    renderSettingsWordsList();
+  });
+
+  dom.optAutoSpeak.addEventListener('change', () => {
+    appState.options.autoSpeak = dom.optAutoSpeak.checked;
+    persistAndSyncSettings();
+  });
+
+  dom.optSpeechRate.addEventListener('change', () => {
+    appState.options.speechRate = Number(dom.optSpeechRate.value);
+    persistAndSyncSettings();
+  });
+
+  dom.optSoundEnabled.addEventListener('change', () => {
+    appState.options.soundEnabled = dom.optSoundEnabled.checked;
+    persistAndSyncSettings();
+  });
+
+  // Export JSON
+  dom.btnExportJson.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'savannen-woerter-sicherung.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    flashSaveStatus('✓ Sicherungsdatei heruntergeladen');
+  });
+
+  // Import JSON
+  dom.inputImportJson.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(String(reader.result));
+        if (Array.isArray(imported.words) && imported.words.length > 0) {
+          appState.words = imported.words;
+        }
+        if (Array.isArray(imported.sentences) && imported.sentences.length > 0) {
+          appState.sentences = imported.sentences;
+        }
+        if (imported.options && typeof imported.options === 'object') {
+          appState.options = { ...appState.options, ...imported.options };
+        }
+        if (Array.isArray(imported.discoveredAnimals)) {
+          appState.discoveredAnimals = [...new Set([...appState.discoveredAnimals, ...imported.discoveredAnimals])];
+        }
+        taskQueue = [];
+        persistAndSyncSettings('✓ Sicherung erfolgreich importiert!');
+        renderSettingsWordsList();
+        renderSettingsSentencesList();
+        renderSettingsOptions();
+        updateTierbuchBadge();
+        nextTask({ shouldSpeak: false });
+      } catch (_) {
+        flashSaveStatus('Die Datei konnte nicht gelesen werden.');
+      }
+      dom.inputImportJson.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // Reset to defaults
+  dom.btnResetDefaults.addEventListener('click', () => {
+    const confirmed = window.confirm(
+      'Möchtest du wirklich alle Wörter, Sätze und Einstellungen auf die Standardwerte für die 2. Klasse zurücksetzen? (Entdeckte Tiere im Tierbuch bleiben erhalten.)'
+    );
+    if (!confirmed) return;
+    const keepAnimals = [...appState.discoveredAnimals];
+    appState = getDefaultState();
+    appState.discoveredAnimals = keepAnimals;
+    taskQueue = [];
+    persistAndSyncSettings('✓ Standardwerte wiederhergestellt');
+    renderSettingsWordsList();
+    renderSettingsSentencesList();
+    renderSettingsOptions();
+    nextTask({ shouldSpeak: false });
+  });
+}
+
+// ============================================================================
+// BOOTSTRAP
+// ============================================================================
+
+function init() {
+  audio.setSoundEnabled(appState.options.soundEnabled);
+  updateSoundToggleIcon();
+  updateTierbuchBadge();
+  updateStreakDisplay();
+  bindEvents();
+  nextTask({ shouldSpeak: false });
+}
+
+init();

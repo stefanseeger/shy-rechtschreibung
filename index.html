@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Savannen-Wörter — Ruhiges Rechtschreibtraining im Shy-Safari-Stil</title>
+  <meta name="description" content="Spielerisches, ruhiges Rechtschreibtraining für die 2. Klasse im Stil von Shy Safari. Jedes richtig geschriebene Wort lockt scheue Tiere in die Savanne.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23F4A236'/%3E%3Cpath d='M5 22C10 17 22 17 27 22C24 27 20 30 16 30C12 30 8 27 5 22Z' fill='%237D4E24'/%3E%3Cpath d='M16 11V20M11 14C13 12 19 12 21 14' stroke='%234A642D' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =========================================================
+         SAVANNA STAGE (Shy Safari Inspired Scenic Viewport)
+         ========================================================= -->
+    <header class="savanna-stage" id="savanna-stage" aria-label="Savannen-Landschaft">
+      <!-- Top minimal translucent bar -->
+      <nav class="top-bar" aria-label="Hauptnavigation">
+        <div class="brand-group">
+          <h1 class="brand-title">
+            <span class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+                <circle cx="14" cy="14" r="11" fill="#F4A236" opacity="0.9"/>
+                <path d="M5 19C9 15 19 15 23 19C21 23 17.5 25 14 25C10.5 25 7 23 5 19Z" fill="#7D4E24"/>
+                <path d="M14 10V17M10 13C11.5 11.5 16.5 11.5 18 13" stroke="#5A3615" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            Savannen-Wörter
+          </h1>
+          <div class="animal-pill" id="active-animals-pill" title="Tiere, die gerade in deiner Savanne sind">
+            <span class="pill-dot" aria-hidden="true"></span>
+            <span id="active-animals-count">0 Tiere in der Savanne</span>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button type="button" class="icon-pill-btn" id="btn-field-guide" aria-haspopup="dialog" aria-controls="modal-guide">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              <path d="M9 8h6M9 12h4"/>
+            </svg>
+            <span>Tierbuch</span>
+            <span class="badge-count" id="guide-count-badge">0/17</span>
+          </button>
+
+          <button type="button" class="icon-circle-btn" id="btn-sound-toggle" aria-label="Töne an- oder ausschalten" title="Töne an/aus">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+
+          <button type="button" class="icon-pill-btn" id="btn-settings" aria-haspopup="dialog" aria-controls="modal-settings">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span>Einstellungen</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Gentle event toast (animal arrived / rare sighting / startled) -->
+      <div class="scene-toast" id="scene-toast" role="status" aria-live="polite"></div>
+
+      <!-- Illustrated Savanna Backdrop SVG -->
+      <svg class="savanna-backdrop" viewBox="0 0 1440 540" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <!-- Warm golden-hour savanna sky -->
+          <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#E7B374"/>
+            <stop offset="32%" stop-color="#F5CC8B"/>
+            <stop offset="68%" stop-color="#FBE0A9"/>
+            <stop offset="100%" stop-color="#FDECC7"/>
+          </linearGradient>
+
+          <!-- Sun glow -->
+          <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFF7DC" stop-opacity="0.95"/>
+            <stop offset="35%" stop-color="#FFE196" stop-opacity="0.6"/>
+            <stop offset="100%" stop-color="#F7C26B" stop-opacity="0"/>
+          </radialGradient>
+
+          <!-- Distant mountains -->
+          <linearGradient id="mountain-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#C89E82"/>
+            <stop offset="100%" stop-color="#DFB892"/>
+          </linearGradient>
+
+          <!-- Far savanna hills -->
+          <linearGradient id="hill-far-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#D7A766"/>
+            <stop offset="100%" stop-color="#C6914C"/>
+          </linearGradient>
+
+          <!-- Mid savanna plains -->
+          <linearGradient id="plains-mid-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#E0B262"/>
+            <stop offset="55%" stop-color="#CF9A49"/>
+            <stop offset="100%" stop-color="#B98338"/>
+          </linearGradient>
+
+          <!-- Foreground meadow -->
+          <linearGradient id="plains-front-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#C99444"/>
+            <stop offset="100%" stop-color="#A6742F"/>
+          </linearGradient>
+
+          <!-- Watering hole -->
+          <linearGradient id="water-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#79B4BD"/>
+            <stop offset="50%" stop-color="#5E9CA8"/>
+            <stop offset="100%" stop-color="#87BDC2"/>
+          </linearGradient>
+
+          <!-- Acacia canopy gradient -->
+          <linearGradient id="canopy-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6F8C45"/>
+            <stop offset="100%" stop-color="#4A642D"/>
+          </linearGradient>
+          <linearGradient id="canopy-far-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8C995C"/>
+            <stop offset="100%" stop-color="#6F7D46"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Sky -->
+        <rect width="1440" height="540" fill="url(#sky-grad)"/>
+
+        <!-- Warm Sun & Glow -->
+        <circle cx="930" cy="202" r="132" fill="url(#sun-glow)" class="sun-pulse"/>
+        <circle cx="930" cy="202" r="40" fill="#FFF7DC" opacity="0.94"/>
+
+        <!-- Soft drifting clouds -->
+        <g class="cloud-drift-slow" opacity="0.72">
+          <path d="M275 186 Q296 164 328 170 Q352 150 390 164 Q418 160 434 182 Q448 188 442 196 L268 196 Q260 190 275 186Z" fill="#FFF8E6"/>
+          <path d="M680 172 Q698 156 724 162 Q746 146 776 158 Q798 156 808 172 L672 172Z" fill="#FFF8E6"/>
+        </g>
+        <g class="cloud-drift-med" opacity="0.58">
+          <path d="M1070 184 Q1092 164 1122 170 Q1146 154 1184 168 Q1206 166 1216 186 L1060 186Z" fill="#FFF9EA"/>
+          <path d="M475 212 Q492 198 516 203 Q534 190 562 202 Q578 202 586 214 L468 214Z" fill="#FFF8E6"/>
+        </g>
+
+        <!-- Distant soaring savanna birds -->
+        <g class="birds-drift" stroke="#9C6F4C" stroke-width="1.9" fill="none" stroke-linecap="round" opacity="0.7">
+          <path d="M580 196 Q586 189 592 195 Q598 189 604 196"/>
+          <path d="M614 184 Q619 179 624 184 Q629 179 634 184"/>
+          <path d="M642 202 Q646 198 650 202 Q654 198 658 202"/>
+        </g>
+
+        <!-- Distant mountains (flat-top African mesa & Kilimanjaro silhouette) -->
+        <path d="M0 300 L120 264 L210 268 L285 232 L365 234 L435 272 L580 282 L680 245 L770 226 L845 256 L990 278 L1120 248 L1210 246 L1320 276 L1440 266 L1440 340 L0 340Z" fill="url(#mountain-grad)" opacity="0.65"/>
+
+        <!-- Far rolling hill -->
+        <path d="M0 318 Q260 272 520 302 T1040 296 T1440 310 L1440 420 L0 420Z" fill="url(#hill-far-grad)"/>
+
+        <!-- Distant Baobab & Acacia silhouettes on far ridge -->
+        <g opacity="0.72">
+          <!-- Distant Baobab (right-center) -->
+          <path d="M890 302 C892 276 894 256 892 242 C884 236 876 232 872 226 M898 242 C906 234 916 230 924 226 M895 244 C896 230 899 222 902 216" stroke="#805E3B" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M887 302 L890 244 L904 244 L907 302 Z" fill="#805E3B"/>
+          <ellipse cx="896" cy="222" rx="34" ry="11" fill="url(#canopy-far-grad)"/>
+          <ellipse cx="876" cy="228" rx="16" ry="7" fill="url(#canopy-far-grad)"/>
+          <ellipse cx="918" cy="228" rx="17" ry="7" fill="url(#canopy-far-grad)"/>
+
+          <!-- Distant small Acacia (center-left) -->
+          <path d="M462 300 L465 268 L452 254 M465 268 L479 255" stroke="#85633E" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <ellipse cx="466" cy="251" rx="28" ry="8" fill="url(#canopy-far-grad)"/>
+        </g>
+
+        <!-- Main Savanna Plains -->
+        <path d="M0 342 Q340 316 690 338 T1440 330 L1440 540 L0 540Z" fill="url(#plains-mid-grad)"/>
+
+        <!-- Subtle sunlit savanna trails & gentle contours -->
+        <path d="M120 405 Q440 380 780 406 T1320 398" stroke="#EBC375" stroke-width="18" stroke-linecap="round" fill="none" opacity="0.22"/>
+        <path d="M0 448 Q380 422 760 448 T1440 436 L1440 540 L0 540Z" fill="url(#plains-front-grad)" opacity="0.55"/>
+
+        <!-- Shimmering Watering Hole (right side) -->
+        <g id="watering-hole">
+          <ellipse cx="1155" cy="434" rx="192" ry="38" fill="#B5894B" opacity="0.65"/>
+          <ellipse cx="1158" cy="432" rx="172" ry="30" fill="url(#water-grad)"/>
+          <ellipse cx="1136" cy="426" rx="92" ry="11" fill="#A9D8DD" opacity="0.45" class="water-shimmer"/>
+          <path d="M1070 438 Q1120 433 1170 438" stroke="#D2EEF0" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.6"/>
+          <path d="M1190 425 Q1225 422 1255 426" stroke="#D2EEF0" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.5"/>
+          <!-- Smooth stones near watering hole -->
+          <ellipse cx="994" cy="436" rx="16" ry="7" fill="#9D7D5A"/>
+          <ellipse cx="1012" cy="442" rx="10" ry="5" fill="#8C6E4D"/>
+          <ellipse cx="1318" cy="442" rx="14" ry="6" fill="#9D7D5A"/>
+        </g>
+
+        <!-- Iconic Hero Acacia Tree (left) -->
+        <g class="acacia-tree-left">
+          <!-- Shadow on ground -->
+          <ellipse cx="176" cy="396" rx="115" ry="16" fill="#8B6027" opacity="0.28"/>
+          <!-- Trunk and spreading branches -->
+          <path d="M168 394 C166 346 168 308 164 276 C144 252 110 236 74 226 M164 276 C172 246 176 226 178 206 M166 286 C198 260 232 242 272 232 M136 254 C128 242 122 230 116 218 M208 258 C216 244 226 232 236 222" stroke="#624124" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M156 394 Q167 346 162 280 L174 280 Q173 346 184 394 Z" fill="#624124"/>
+          <!-- Flat layered Acacia foliage -->
+          <ellipse cx="94" cy="222" rx="76" ry="20" fill="url(#canopy-grad)"/>
+          <ellipse cx="176" cy="202" rx="92" ry="24" fill="url(#canopy-grad)"/>
+          <ellipse cx="266" cy="226" rx="74" ry="19" fill="url(#canopy-grad)"/>
+          <!-- Sunlit canopy highlights -->
+          <ellipse cx="172" cy="194" rx="68" ry="11" fill="#8EAD52" opacity="0.55"/>
+          <ellipse cx="94" cy="215" rx="50" ry="8" fill="#8EAD52" opacity="0.45"/>
+          <ellipse cx="264" cy="219" rx="52" ry="8" fill="#8EAD52" opacity="0.45"/>
+        </g>
+
+        <!-- Mid-right slender Acacia tree -->
+        <g class="acacia-tree-right">
+          <ellipse cx="1348" cy="368" rx="64" ry="10" fill="#8B6027" opacity="0.22"/>
+          <path d="M1344 366 C1344 330 1342 302 1346 280 C1330 264 1308 254 1286 248 M1346 280 C1362 264 1384 254 1404 248" stroke="#6B4A2B" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+          <ellipse cx="1346" cy="244" rx="72" ry="16" fill="url(#canopy-grad)"/>
+          <ellipse cx="1342" cy="238" rx="48" ry="8" fill="#8EAD52" opacity="0.48"/>
+        </g>
+
+        <!-- Foreground bushes & swaying savanna grass tufts -->
+        <g class="grass-sway">
+          <path d="M36 518 Q42 478 52 518 M46 518 Q56 470 68 518 M60 518 Q72 486 78 518" stroke="#7E6B2C" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M298 486 Q304 456 312 486 M308 486 Q316 450 324 486" stroke="#8C7430" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <path d="M640 508 Q646 474 654 508 M650 508 Q660 468 670 508 M662 508 Q674 480 680 508" stroke="#7E6B2C" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+          <path d="M944 476 Q950 448 958 476 M954 476 Q962 442 972 476" stroke="#73692A" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <path d="M1368 514 Q1374 476 1384 514 M1380 514 Q1390 470 1400 514" stroke="#7E6B2C" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </g>
+        <!-- Soft shrub clusters -->
+        <g opacity="0.9">
+          <ellipse cx="78" cy="404" rx="34" ry="15" fill="#7D8F43"/>
+          <ellipse cx="104" cy="408" rx="22" ry="11" fill="#687B36"/>
+          <ellipse cx="1312" cy="456" rx="26" ry="12" fill="#76893F"/>
+          <ellipse cx="1334" cy="460" rx="18" ry="9" fill="#637632"/>
+        </g>
+      </svg>
+
+      <!-- Live Savanna Animals Layer -->
+      <div class="animals-layer" id="animals-layer" aria-label="Tiere in der Savanne"></div>
+
+      <!-- Empty Savanna Whisper Prompt (shown only when 0 animals are present) -->
+      <div class="savanna-whisper" id="savanna-whisper">
+        <p>Pssst… die Tiere sind scheu! Schreibe ein Wort richtig, dann traut sich das erste Tier heraus.</p>
+      </div>
+
+      <!-- Shy Safari Dusty Haze Overlay (appears briefly on spelling mistake) -->
+      <div class="dust-haze-overlay" id="dust-haze" aria-hidden="true">
+        <div class="dust-cloud dust-cloud-1"></div>
+        <div class="dust-cloud dust-cloud-2"></div>
+      </div>
+
+      <!-- Rare Animal Golden Shimmer Overlay -->
+      <div class="rare-shimmer-overlay" id="rare-shimmer" aria-hidden="true"></div>
+    </header>
+
+    <!-- =========================================================
+         PRACTICE WORKSPACE (Calm LRS-Friendly Spelling Card)
+         ========================================================= -->
+    <main class="practice-area">
+      <section class="practice-card" aria-label="Rechtschreib-Übung">
+        <!-- Mode Switcher & Gentle Streak Indicator -->
+        <div class="practice-header">
+          <div class="mode-tabs" role="tablist" aria-label="Übungsmodus wählen">
+            <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="words" id="tab-mode-words">
+              Lernwörter
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="cloze" id="tab-mode-cloze">
+              Lückensätze
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="sentences" id="tab-mode-sentences">
+              Ganze Sätze
+            </button>
+          </div>
+
+          <div class="streak-indicator" id="streak-indicator" title="Richtige Wörter in Folge locken seltenere Tiere an">
+            <span class="streak-leaves" id="streak-leaves" aria-hidden="true">🌿</span>
+            <span id="streak-text">Ruhige Savanne</span>
+          </div>
+        </div>
+
+        <!-- Prompt Display -->
+        <div class="prompt-stage" id="prompt-stage">
+          <!-- Audio & Helper Controls -->
+          <div class="prompt-controls">
+            <button type="button" class="audio-btn primary-audio" id="btn-speak" title="Wort oder Satz vorlesen">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <span>Vorlesen</span>
+            </button>
+
+            <button type="button" class="audio-btn secondary-audio" id="btn-speak-slow" title="Extra langsam vorlesen">
+              <span class="btn-emoji" aria-hidden="true">🐢</span>
+              <span>Langsam</span>
+            </button>
+
+            <button type="button" class="audio-btn helper-btn" id="btn-peek" title="Kurz anschauen und merken (Blitzlesen)">
+              <span class="btn-emoji" aria-hidden="true">👀</span>
+              <span>Kurz zeigen</span>
+            </button>
+
+            <button type="button" class="audio-btn helper-btn" id="btn-hint" title="Anfangsbuchstabe & Silben-Tipp anzeigen">
+              <span class="btn-emoji" aria-hidden="true">💡</span>
+              <span>Tipp</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Task Text (Sentence with blank, hint, or flash-read word) -->
+          <div class="task-display" id="task-display" aria-live="polite">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Flash Peek Bar (shows word briefly in syllable colors) -->
+          <div class="peek-banner hidden" id="peek-banner" aria-live="polite">
+            <span class="peek-word" id="peek-word"></span>
+            <span class="peek-progress-track"><span class="peek-progress-fill" id="peek-progress-fill"></span></span>
+          </div>
+
+          <!-- Optional Tip Display -->
+          <div class="hint-banner hidden" id="hint-banner" aria-live="polite"></div>
+        </div>
+
+        <!-- Spelling Input Form -->
+        <form class="spelling-form" id="spelling-form" autocomplete="off" novalidate>
+          <div class="input-row">
+            <label for="spelling-input" class="sr-only">Schreibe das Wort oder den Satz hier hinein</label>
+            <input
+              type="text"
+              id="spelling-input"
+              class="spelling-input"
+              placeholder="Schreibe hier…"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              enterkeyhint="done"
+            >
+            <button type="submit" class="submit-btn" id="btn-submit">
+              <span>Prüfen</span>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Child-friendly German Umlaut & ß helper bar + Skip -->
+          <div class="helper-row">
+            <div class="umlaut-keys" aria-label="Sonderzeichen einfügen">
+              <button type="button" class="char-key" data-char="ä">ä</button>
+              <button type="button" class="char-key" data-char="ö">ö</button>
+              <button type="button" class="char-key" data-char="ü">ü</button>
+              <button type="button" class="char-key" data-char="ß">ß</button>
+              <button type="button" class="char-key" data-char="Ä">Ä</button>
+              <button type="button" class="char-key" data-char="Ö">Ö</button>
+              <button type="button" class="char-key" data-char="Ü">Ü</button>
+            </div>
+            <button type="button" class="skip-btn" id="btn-skip" title="Ein anderes Wort oder einen anderen Satz wählen">
+              Anderes Wort ↻
+            </button>
+          </div>
+        </form>
+
+        <!-- Constructive, LRS-Friendly Feedback Box -->
+        <div class="feedback-box hidden" id="feedback-box" role="status" aria-live="polite">
+          <div class="feedback-main" id="feedback-main"></div>
+          <div class="feedback-detail" id="feedback-detail"></div>
+          <div class="feedback-actions hidden" id="feedback-actions">
+            <button type="button" class="next-btn" id="btn-next-task">Weiter zum nächsten Wort →</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: TIERBUCH (Savanna Animal Field Guide)
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="modal-guide" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="modal-sheet modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="guide-modal-title">Mein Savannen-Tierbuch</h2>
+          <p class="modal-subtitle" id="guide-subtitle">Entdecke alle 17 scheuen Tiere der Savanne!</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-guide" aria-label="Tierbuch schließen">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-grid" id="guide-grid">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: ELTERN-EINSTELLUNGEN (localStorage Editor)
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-sheet modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="settings-modal-title">Einstellungen &amp; Lernlisten</h2>
+          <p class="modal-subtitle">
+            Alle Änderungen werden sofort im Browser (<code>localStorage</code>) gespeichert.
+          </p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-settings" aria-label="Einstellungen schließen">✕</button>
+      </div>
+
+      <!-- Settings Navigation Tabs -->
+      <div class="settings-tabs" role="tablist" aria-label="Einstellungsbereiche">
+        <button type="button" class="settings-tab active" role="tab" aria-selected="true" data-settings-tab="words">
+          Lernwörter (<span id="settings-words-count">0</span>)
+        </button>
+        <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="sentences">
+          Lernsätze (<span id="settings-sentences-count">0</span>)
+        </button>
+        <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="options">
+          Savanne &amp; LRS-Hilfen
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- TAB 1: LERNWÖRTER -->
+        <div class="settings-panel active" id="panel-words">
+          <div class="panel-intro">
+            <p>Füge eigene Lernwörter für die 2. Klasse hinzu. Optional kannst du Silben mit Bindestrich angeben (z. B. <code>Son-ne</code>), damit sie in farbiger Silbenschrift erscheinen.</p>
+          </div>
+
+          <!-- Quick Add Form -->
+          <div class="add-item-card">
+            <div class="add-item-grid">
+              <div class="field-group">
+                <label for="new-word-input">Lernwort</label>
+                <input type="text" id="new-word-input" placeholder="z. B. Schmetterling">
+              </div>
+              <div class="field-group">
+                <label for="new-word-syllables">Silben (optional)</label>
+                <input type="text" id="new-word-syllables" placeholder="z. B. Schmet-ter-ling">
+              </div>
+              <div class="field-group">
+                <label for="new-word-hint">Merk-Tipp (optional)</label>
+                <input type="text" id="new-word-hint" placeholder="z. B. Doppel-t in der Mitte">
+              </div>
+            </div>
+            <div class="add-item-actions">
+              <button type="button" class="btn-primary-small" id="btn-add-word">+ Wort hinzufügen</button>
+              <button type="button" class="btn-ghost-small" id="btn-toggle-bulk-words">Schnell-Liste bearbeiten</button>
+            </div>
+          </div>
+
+          <!-- Bulk Word Editor -->
+          <div class="bulk-editor hidden" id="bulk-words-box">
+            <label for="bulk-words-textarea"><strong>Alle Lernwörter auf einmal bearbeiten</strong> (ein Wort pro Zeile; optional mit <code>|</code> für Silben und Tipp, z. B. <code>Sonne | Son-ne | Doppel-n</code>):</label>
+            <textarea id="bulk-words-textarea" rows="7" spellcheck="false"></textarea>
+            <div class="bulk-actions">
+              <button type="button" class="btn-primary-small" id="btn-save-bulk-words">Liste übernehmen</button>
+              <button type="button" class="btn-ghost-small" id="btn-cancel-bulk-words">Abbrechen</button>
+            </div>
+          </div>
+
+          <!-- Curated 2nd Grade Presets -->
+          <div class="presets-bar">
+            <span class="presets-label">2.-Klasse-Pakete hinzufügen:</span>
+            <div class="preset-chips" id="word-preset-chips">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Word List -->
+          <ul class="editable-list" id="settings-words-list" aria-label="Gespeicherte Lernwörter"></ul>
+        </div>
+
+        <!-- TAB 2: LERNSÄTZE -->
+        <div class="settings-panel hidden" id="panel-sentences">
+          <div class="panel-intro">
+            <p>Markiere das gesuchte Lückenwort einfach in eckigen Klammern, z. B. <code>Die gelbe [Sonne] scheint warm.</code> Im Modus „Ganze Sätze“ wird der komplette Satz geübt.</p>
+          </div>
+
+          <div class="add-item-card">
+            <div class="field-group">
+              <label for="new-sentence-input">Neuer Lernsatz (Lückenwort optional in <code>[Klammern]</code>)</label>
+              <input type="text" id="new-sentence-input" placeholder="z. B. Eine große [Giraffe] frisst grüne Blätter.">
+            </div>
+            <div class="add-item-actions">
+              <button type="button" class="btn-primary-small" id="btn-add-sentence">+ Satz hinzufügen</button>
+              <button type="button" class="btn-ghost-small" id="btn-toggle-bulk-sentences">Alle Sätze als Text bearbeiten</button>
+            </div>
+          </div>
+
+          <!-- Bulk Sentence Editor -->
+          <div class="bulk-editor hidden" id="bulk-sentences-box">
+            <label for="bulk-sentences-textarea"><strong>Alle Lernsätze auf einmal bearbeiten</strong> (ein Satz pro Zeile, Lückenwort in <code>[Klammern]</code>):</label>
+            <textarea id="bulk-sentences-textarea" rows="7" spellcheck="false"></textarea>
+            <div class="bulk-actions">
+              <button type="button" class="btn-primary-small" id="btn-save-bulk-sentences">Sätze übernehmen</button>
+              <button type="button" class="btn-ghost-small" id="btn-cancel-bulk-sentences">Abbrechen</button>
+            </div>
+          </div>
+
+          <!-- Sentence List -->
+          <ul class="editable-list" id="settings-sentences-list" aria-label="Gespeicherte Lernsätze"></ul>
+        </div>
+
+        <!-- TAB 3: SAVANNE & LRS-HILFEN -->
+        <div class="settings-panel hidden" id="panel-options">
+          <div class="options-grid">
+            <div class="option-card">
+              <label for="opt-scare-mode" class="option-title">Verhalten bei einem Fehler</label>
+              <p class="option-desc">Wie reagieren die scheuen Tiere, wenn ein Fehler passiert?</p>
+              <select id="opt-scare-mode" class="option-select">
+                <option value="classic">Klassisch — 1 Tier läuft weg</option>
+                <option value="gentle">Sanft (LRS) — ab 2. Fehler läuft 1 Tier weg</option>
+                <option value="pause">Nur Staubwolke — Tiere bleiben da</option>
+              </select>
+            </div>
+
+            <div class="option-card">
+              <label for="opt-case-mode" class="option-title">Groß- und Kleinschreibung</label>
+              <p class="option-desc">Wähle, wie streng Großbuchstaben geprüft werden sollen.</p>
+              <select id="opt-case-mode" class="option-select">
+                <option value="strict">Genau prüfen (Standard 2. Klasse)</option>
+                <option value="lenient">Sanft hinweisen (zählt als richtig)</option>
+              </select>
+            </div>
+
+            <div class="option-card toggle-card">
+              <div>
+                <div class="option-title">Zweifarbige Silbenschrift</div>
+                <p class="option-desc">Zeigt Tipps, Blitzlesen und Korrekturen in blauen und roten Silben.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-syllable-colors">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="option-card toggle-card">
+              <div>
+                <div class="option-title">Automatisch vorlesen</div>
+                <p class="option-desc">Liest neue Wörter und Sätze automatisch auf Deutsch vor.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-auto-speak">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="option-card">
+              <label for="opt-speech-rate" class="option-title">Vorlese-Geschwindigkeit</label>
+              <p class="option-desc">Normale Vorlese-Geschwindigkeit für die „Vorlesen“-Taste.</p>
+              <select id="opt-speech-rate" class="option-select">
+                <option value="0.72">Sehr langsam &amp; deutlich</option>
+                <option value="0.86">Ruhig (empfohlen für 2. Klasse)</option>
+                <option value="1.0">Normal</option>
+              </select>
+            </div>
+
+            <div class="option-card toggle-card">
+              <div>
+                <div class="option-title">Sanfte Natur- &amp; Erfolgs-Klänge</div>
+                <p class="option-desc">Leise Melodien bei richtigen Wörtern und sanftes Rascheln bei Fehlern.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-sound-enabled">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="data-management-bar">
+            <div class="data-management-info">
+              <strong>Sicherung &amp; Zurücksetzen</strong>
+              <span>Exportiere deine Listen als Datei oder setze die Standardwerte wieder her.</span>
+            </div>
+            <div class="data-management-actions">
+              <button type="button" class="btn-ghost-small" id="btn-export-json">Exportieren (JSON)</button>
+              <label class="btn-ghost-small file-import-label">
+                Importieren
+                <input type="file" id="input-import-json" accept="application/json" class="sr-only">
+              </label>
+              <button type="button" class="btn-danger-small" id="btn-reset-defaults">Standard wiederherstellen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="save-status" id="settings-save-status">✓ Im Browser gespeichert (localStorage)</span>
+        <button type="button" class="btn-primary-small" data-close-modal="modal-settings">Fertig &amp; Weiterüben</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (ES Modules) -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
