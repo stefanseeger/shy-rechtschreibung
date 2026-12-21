@@ -4,7 +4,7 @@
  * dusty haze on mistakes, and startled fleeing animations.
  */
 
-import { SAVANNA_ANIMALS } from './data.js';
+import { SAVANNA_ANIMALS } from './data.js?v=3';
 import { ANIMAL_SVGS } from './animals-svg.js';
 
 const MAX_VISIBLE_ANIMALS = 15;
@@ -49,41 +49,70 @@ export class SavannaEngine {
   }
 
   /**
-   * Pick the next shy animal based on streak and discovery collection.
-   * Mirrors Shy Safari: common animals appear often, rare ones are exciting events!
-   * Reaching a 5-streak milestone (5, 10, 15...) guarantees a rare savanna animal!
+   * Strictly streak-gated animal selection:
+   * - Streak 1–2: Häufig (common) only
+   * - Streak 3–4: Ungewöhnlich unlocked (guaranteed at streak 3)
+   * - Streak 5–7: Selten unlocked (guaranteed at streak 5)
+   * - Streak 8+:  Sehr selten (Löwe & Elefant) unlocked (guaranteed at streak 8 & every +4 thereafter)
    */
   pickAnimalForStreak(streak, discoveredIds = []) {
+    const effectiveStreak = Math.max(1, Number(streak) || 1);
     const discoveredSet = new Set(discoveredIds);
     const activeIds = new Set(this.activeAnimals.map(a => a.animal.id));
 
-    // Roll rarity tier based on calm streak
-    const roll = Math.random();
+    // Only animals whose minStreak requirement is met can ever appear
+    const eligible = SAVANNA_ANIMALS.filter(a => (a.minStreak || 1) <= effectiveStreak);
+
+    // Choose target rarity tier based strictly on streak
     let tier = 'common';
-    if (streak >= 5 && streak % 5 === 0) {
-      tier = 'rare';
-    } else if (streak >= 5 && roll < 0.34) {
-      tier = 'rare';
-    } else if (streak >= 3 && roll < 0.18) {
-      tier = 'rare';
-    } else if (streak >= 3 && roll < 0.65) {
-      tier = 'uncommon';
-    } else if (streak >= 2 && roll < 0.45) {
-      tier = 'uncommon';
-    } else if (roll < 0.22) {
-      tier = 'uncommon';
+    const roll = Math.random();
+
+    if (effectiveStreak >= 8) {
+      if (effectiveStreak === 8 || (effectiveStreak > 8 && effectiveStreak % 4 === 0)) {
+        tier = 'legendary';
+      } else if (roll < 0.42) {
+        tier = 'legendary';
+      } else if (roll < 0.78) {
+        tier = 'rare';
+      } else if (roll < 0.95) {
+        tier = 'uncommon';
+      } else {
+        tier = 'common';
+      }
+    } else if (effectiveStreak >= 5) {
+      if (effectiveStreak === 5) {
+        tier = 'rare';
+      } else if (roll < 0.48) {
+        tier = 'rare';
+      } else if (roll < 0.85) {
+        tier = 'uncommon';
+      } else {
+        tier = 'common';
+      }
+    } else if (effectiveStreak >= 3) {
+      if (effectiveStreak === 3) {
+        tier = 'uncommon';
+      } else if (roll < 0.68) {
+        tier = 'uncommon';
+      } else {
+        tier = 'common';
+      }
     }
 
-    let pool = SAVANNA_ANIMALS.filter(a => a.rarity === tier);
-    // Prefer animals not currently visible
+    let pool = eligible.filter(a => a.rarity === tier);
+    if (pool.length === 0) {
+      pool = eligible;
+    }
+
+    // Prefer animals not currently visible in the savanna
     const notVisible = pool.filter(a => !activeIds.has(a.id));
     if (notVisible.length > 0) {
       pool = notVisible;
     }
 
-    // Slightly favor undiscovered animals so the child enjoys filling the Tierbuch
+    // Strongly favor undiscovered animals so hitting a high streak rewards a new Tierbuch entry!
     const undiscovered = pool.filter(a => !discoveredSet.has(a.id));
-    if (undiscovered.length > 0 && Math.random() < 0.75) {
+    if (undiscovered.length > 0 && Math.random() < 0.85) {
       pool = undiscovered;
     }
 
@@ -191,13 +220,18 @@ export class SavannaEngine {
 
     this._updateCounter(true);
 
-    const isBigStreak = streak >= 5 && streak % 5 === 0;
-    if (animal.rarity === 'rare' || isBigStreak) {
+    if (animal.rarity === 'legendary') {
+      this._triggerRareShimmer();
+      const msg = customToast || `👑 Sehr selten! ${animal.article} ${animal.name} besucht deine Savanne!`;
+      this.showToast(msg, 'rare', 4800);
+    } else if (animal.rarity === 'rare') {
       this._triggerRareShimmer();
       const msg = customToast || `✨ Selten! ${animal.article} ${animal.name} besucht deine Savanne!`;
-      this.showToast(msg, 'rare', 4500);
+      this.showToast(msg, 'rare', 4400);
     } else if (customToast) {
       this.showToast(customToast, 'rare', 3800);
+    } else if (animal.rarity === 'uncommon') {
+      this.showToast(`🌾 Ungewöhnlich! ${animal.article} ${animal.name} traut sich hervor!`, 'normal', 3300);
     } else {
       this.showToast(`${animal.article} ${animal.name} traut sich hervor!`, 'normal', 3000);
     }
@@ -231,9 +265,16 @@ export class SavannaEngine {
       return { fledAnimal: null };
     }
 
-    // Pick one animal to flee (prefer non-rare first so losing a rare elephant feels fairer)
-    const nonRare = available.filter(a => a.animal.rarity !== 'rare');
-    const candidates = nonRare.length > 0 ? nonRare : available;
+    // Pick one animal to flee, preferring lower rarity tiers first so rare/legendary animals feel precious
+    const tierOrder = ['common', 'uncommon', 'rare', 'legendary'];
+    let candidates = available;
+    for (const tier of tierOrder) {
+      const inTier = available.filter(a => a.animal.rarity === tier);
+      if (inTier.length > 0) {
+        candidates = inTier;
+        break;
+      }
+    }
     const victim = candidates[candidates.length - 1];
 
     victim.fleeing = true;

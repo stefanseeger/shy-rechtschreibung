@@ -4,7 +4,7 @@
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
-import { SAVANNA_ANIMALS, WORD_PRESETS } from './data.js';
+import { SAVANNA_ANIMALS, WORD_PRESETS } from './data.js?v=3';
 import { ANIMAL_SVGS } from './animals-svg.js';
 import {
   loadState,
@@ -15,7 +15,7 @@ import {
   bulkTextToWords
 } from './storage.js';
 import { audio } from './audio.js';
-import { SavannaEngine } from './savanna.js';
+import { SavannaEngine } from './savanna.js?v=3';
 
 // ============================================================================
 // UTILITY HELPERS (Escaping, German Syllables, Constructive Diff)
@@ -467,14 +467,18 @@ function showHint() {
 function updateStreakDisplay({ animate = false, isNewRecord = false } = {}) {
   const best = appState.bestStreak || 0;
 
-  // Determine tier class, icon, and label
+  // Determine tier class, icon, and label matching our 4 rarity unlock tiers (1, 3, 5, 8)
   let tierClass = 'streak-idle';
   let icon = '🌿';
   let label = 'Serie: 0';
 
-  if (streak >= 5) {
+  if (streak >= 8) {
+    tierClass = 'streak-legendary';
+    icon = '👑';
+    label = `${streak}er-Serie!`;
+  } else if (streak >= 5) {
     tierClass = 'streak-super';
-    icon = streak % 5 === 0 ? '🌟' : '🔥';
+    icon = '✨';
     label = `${streak}er-Serie!`;
   } else if (streak >= 3) {
     tierClass = 'streak-hot';
@@ -490,8 +494,8 @@ function updateStreakDisplay({ animate = false, isNewRecord = false } = {}) {
   dom.streakLeaves.textContent = icon;
   dom.streakText.textContent = label;
 
-  // Fill 5 milestone dots (cycles 1..5 so every 5th answer lights up the golden star!)
-  const dotsFilled = streak === 0 ? 0 : (streak % 5 === 0 ? 5 : streak % 5);
+  // Fill 8 milestone dots (3 = Ungewöhnlich, 5 = Selten, 8 = Sehr selten 👑)
+  const dotsFilled = Math.min(streak, 8);
   dom.streakDots.forEach((dot, idx) => {
     dot.classList.toggle('filled', idx < dotsFilled);
   });
@@ -504,7 +508,7 @@ function updateStreakDisplay({ animate = false, isNewRecord = false } = {}) {
 
   // Top savanna bar streak pill (visible once streak >= 2)
   if (streak >= 2) {
-    dom.topStreakIcon.textContent = streak >= 5 && streak % 5 === 0 ? '🌟' : (streak >= 3 ? '🔥' : '✨');
+    dom.topStreakIcon.textContent = streak >= 8 ? '👑' : (streak >= 5 ? '✨' : (streak >= 3 ? '🔥' : '🌱'));
     dom.topStreakText.textContent = `${streak}er-Serie`;
     dom.topStreakPill.classList.remove('hidden');
     if (animate) {
@@ -569,8 +573,9 @@ function handleSuccess({ exactMatch, expected }) {
     saveState(appState);
   }
 
-  const isBigMilestone = streak >= 5 && streak % 5 === 0;
-  const isMidMilestone = streak === 3;
+  const isLegendaryMilestone = streak === 8 || (streak > 8 && streak % 4 === 0);
+  const isRareMilestone = streak === 5;
+  const isUncommonMilestone = streak === 3;
 
   updateStreakDisplay({ animate: true, isNewRecord });
 
@@ -588,13 +593,15 @@ function handleSuccess({ exactMatch, expected }) {
     `;
   }
 
-  // Spawn a new shy animal in the savanna (with guaranteed rare animal on every 5-streak!)
+  // Spawn a new shy animal strictly gated by streak rarity tier!
   const animal = savanna.spawnAnimal(streak, appState.discoveredAnimals);
 
-  if (isBigMilestone) {
-    savanna.showToast(`🌟 ${streak}er-Serie! Selten: ${animal.article} ${animal.name} besucht deine Savanne!`, 'rare', 4800);
-  } else if (isMidMilestone && animal.rarity !== 'rare') {
-    savanna.showToast(`🔥 3er-Serie! ${animal.article} ${animal.name} traut sich hervor!`, 'rare', 3800);
+  if (isLegendaryMilestone) {
+    savanna.showToast(`👑 ${streak}er-Serie! Sehr selten: ${animal.article} ${animal.name} besucht deine Savanne!`, 'rare', 5200);
+  } else if (isRareMilestone) {
+    savanna.showToast(`✨ 5er-Serie! Selten: ${animal.article} ${animal.name} besucht deine Savanne!`, 'rare', 4600);
+  } else if (isUncommonMilestone) {
+    savanna.showToast(`🔥 3er-Serie! Ungewöhnlich: ${animal.article} ${animal.name} traut sich hervor!`, 'rare', 4000);
   }
 
   // Record discovery in Tierbuch (localStorage)
@@ -605,11 +612,11 @@ function handleSuccess({ exactMatch, expected }) {
     updateTierbuchBadge();
   }
 
-  if (isBigMilestone) {
+  if (isLegendaryMilestone || animal.rarity === 'legendary') {
     audio.playStreakMilestone(true);
-  } else if (animal.rarity === 'rare') {
+  } else if (isRareMilestone || animal.rarity === 'rare') {
     audio.playRareSuccess();
-  } else if (isMidMilestone) {
+  } else if (isUncommonMilestone) {
     audio.playStreakMilestone(false);
   } else {
     audio.playSuccess();
@@ -623,13 +630,19 @@ function handleSuccess({ exactMatch, expected }) {
     'Bravo! Ganz ruhig und richtig geschrieben!'
   ];
   let praise = praises[Math.floor(Math.random() * praises.length)];
-  if (isBigMilestone) {
-    praise = `Fantastische ${streak}er-Serie! Ein seltenes Tier kommt!`;
-  } else if (isMidMilestone) {
-    praise = 'Starke 3er-Serie! Weiter so!';
+  if (isLegendaryMilestone) {
+    praise = `Unglaubliche ${streak}er-Serie! Ein sehr seltener Savannen-König kommt!`;
+  } else if (isRareMilestone) {
+    praise = 'Fantastische 5er-Serie! Seltene Tiere sind jetzt freigeschaltet!';
+  } else if (isUncommonMilestone) {
+    praise = 'Starke 3er-Serie! Ungewöhnliche Tiere trauen sich jetzt heraus!';
   }
 
-  let detailHtml = `${animal.article} <strong>${escapeHtml(animal.name)}</strong> ist in deine Savanne gekommen.`;
+  const rarityPrefix = animal.rarity === 'legendary'
+    ? '👑 Sehr selten: '
+    : (animal.rarity === 'rare' ? '✨ Selten: ' : (animal.rarity === 'uncommon' ? '🌾 Ungewöhnlich: ' : ''));
+
+  let detailHtml = `${rarityPrefix}${animal.article} <strong>${escapeHtml(animal.name)}</strong> ist in deine Savanne gekommen.`;
   if (isNewDiscovery) {
     detailHtml += ` <strong>Neu im Tierbuch!</strong>`;
   }
@@ -717,18 +730,37 @@ function renderTierbuch() {
 
   dom.guideSubtitle.textContent = count === total
     ? `Fantastisch! Du hast alle ${total} Savannen-Tiere entdeckt!`
-    : `Du hast schon ${count} von ${total} scheuen Savannen-Tieren entdeckt.`;
+    : `Du hast schon ${count} von ${total} Tieren entdeckt — längere Serien locken seltenere Tiere an!`;
 
   dom.guideGrid.innerHTML = SAVANNA_ANIMALS.map(animal => {
     const found = discoveredSet.has(animal.id);
     const rarityClass = `rarity-${animal.rarity}`;
+    const cardExtra = animal.rarity === 'legendary' ? 'rarity-card-legendary' : '';
     const svg = ANIMAL_SVGS[animal.id] || '';
+    const minStreak = animal.minStreak || 1;
+
+    let badgeText = animal.rarityLabel;
+    if (animal.rarity === 'legendary') {
+      badgeText = `👑 ${animal.rarityLabel} · ab ${minStreak}er-Serie`;
+    } else if (minStreak > 1) {
+      badgeText = `${animal.rarityLabel} · ab ${minStreak}er-Serie`;
+    }
+
+    let lockedHint = 'Schreibe ein Wort richtig, um dieses Tier anzulocken.';
+    if (minStreak >= 8) {
+      lockedHint = `Schaffe eine ${minStreak}er-Serie, um diesen sehr seltenen Savannen-König zu treffen!`;
+    } else if (minStreak >= 5) {
+      lockedHint = `Schaffe eine ${minStreak}er-Serie, um dieses seltene Tier anzulocken!`;
+    } else if (minStreak >= 3) {
+      lockedHint = `Schaffe eine ${minStreak}er-Serie, um dieses ungewöhnliche Tier freizuschalten!`;
+    }
+
     return `
-      <article class="guide-card ${found ? 'discovered' : 'undiscovered'}">
+      <article class="guide-card ${found ? 'discovered' : 'undiscovered'} ${cardExtra}">
         <div class="guide-art">${svg}</div>
         <div class="guide-name">${found ? escapeHtml(animal.name) : '???'}</div>
-        <span class="guide-rarity ${rarityClass}">${escapeHtml(animal.rarityLabel)}</span>
-        <p class="guide-fact">${found ? escapeHtml(animal.fact) : 'Übe ruhig weiter, um dieses scheue Tier anzulocken.'}</p>
+        <span class="guide-rarity ${rarityClass}">${escapeHtml(badgeText)}</span>
+        <p class="guide-fact">${found ? escapeHtml(animal.fact) : escapeHtml(lockedHint)}</p>
       </article>
     `;
   }).join('');

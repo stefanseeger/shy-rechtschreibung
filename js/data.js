@@ -3,8 +3,15 @@
  * and metadata for all 17 Shy Safari savanna animals.
  */
 
+export const RARITY_TIERS = {
+  common:    { id: 'common',    label: 'Häufig',       icon: '🌿', minStreak: 1 },
+  uncommon:  { id: 'uncommon',  label: 'Ungewöhnlich', icon: '🌾', minStreak: 3 },
+  rare:      { id: 'rare',      label: 'Selten',       icon: '✨', minStreak: 5 },
+  legendary: { id: 'legendary', label: 'Sehr selten',  icon: '👑', minStreak: 8 }
+};
+
 export const SAVANNA_ANIMALS = [
-  // Common (8)
+  // Häufig (7) — ab 1. richtigem Wort
   {
     id: 'meerkat',
     name: 'Erdmännchen',
@@ -12,6 +19,7 @@ export const SAVANNA_ANIMALS = [
     defArticle: 'Das',
     rarity: 'common',
     rarityLabel: 'Häufig',
+    minStreak: 1,
     habitat: 'burrowFront',
     entrance: 'pop',
     canWander: false,
@@ -25,6 +33,7 @@ export const SAVANNA_ANIMALS = [
     defArticle: 'Die',
     rarity: 'common',
     rarityLabel: 'Häufig',
+    minStreak: 1,
     habitat: 'plainsMid',
     entrance: 'walk',
     canWander: true,
@@ -38,6 +47,7 @@ export const SAVANNA_ANIMALS = [
     defArticle: 'Das',
     rarity: 'common',
     rarityLabel: 'Häufig',
+    minStreak: 1,
     habitat: 'plainsMid',
     entrance: 'walk',
     canWander: true,
@@ -51,6 +61,7 @@ export const SAVANNA_ANIMALS = [
     defArticle: 'Das',
     rarity: 'common',
     rarityLabel: 'Häufig',
+    minStreak: 1,
     habitat: 'plainsFront',
     entrance: 'walk',
     canWander: true,
@@ -64,6 +75,7 @@ export const SAVANNA_ANIMALS = [
     defArticle: 'Der',
     rarity: 'common',
     rarityLabel: 'Häufig',
+    minStreak: 1,
     habitat: 'plainsFar',
     entrance: 'walk',
     canWander: true,
@@ -77,6 +89,7 @@ export const SAVANNA_ANIMALS = [
     defArticle: 'Der',
     rarity: 'common',
     rarityLabel: 'Häufig',
+    minStreak: 1,
     habitat: 'wateringHole',
     entrance: 'pop',
     canWander: false,
@@ -90,39 +103,56 @@ export const SAVANNA_ANIMALS = [
     defArticle: 'Der',
     rarity: 'common',
     rarityLabel: 'Häufig',
+    minStreak: 1,
     habitat: 'plainsFront',
     entrance: 'walk',
     canWander: true,
     scale: 0.88,
     fact: 'Paviane leben in großen Gruppen und putzen sich gegenseitig das Fell.'
   },
+
+  // Ungewöhnlich (5) — erst ab 3er-Serie!
   {
     id: 'wildebeest',
     name: 'Gnu',
     article: 'Ein',
     defArticle: 'Das',
-    rarity: 'common',
-    rarityLabel: 'Häufig',
+    rarity: 'uncommon',
+    rarityLabel: 'Ungewöhnlich',
+    minStreak: 3,
     habitat: 'plainsFar',
     entrance: 'walk',
     canWander: true,
     scale: 1.02,
     fact: 'Gnus wandern jedes Jahr in riesigen Herden auf der Suche nach frischem Gras.'
   },
-
-  // Uncommon (6)
   {
-    id: 'giraffe',
-    name: 'Giraffe',
-    article: 'Eine',
-    defArticle: 'Die',
+    id: 'porcupine',
+    name: 'Stachelschwein',
+    article: 'Ein',
+    defArticle: 'Das',
     rarity: 'uncommon',
     rarityLabel: 'Ungewöhnlich',
-    habitat: 'acaciaTree',
+    minStreak: 3,
+    habitat: 'burrowFront',
     entrance: 'walk',
     canWander: true,
-    scale: 1.15,
-    fact: 'Giraffen haben eine fast 50 Zentimeter lange Zunge, um Blätter von den Akazien zu zupfen.'
+    scale: 0.86,
+    fact: 'Wenn ein Stachelschwein erschrickt, rasselt es laut mit seinen gestreiften Stacheln.'
+  },
+  {
+    id: 'crocodile',
+    name: 'Krokodil',
+    article: 'Ein',
+    defArticle: 'Das',
+    rarity: 'uncommon',
+    rarityLabel: 'Ungewöhnlich',
+    minStreak: 3,
+    habitat: 'wateringHole',
+    entrance: 'pop',
+    canWander: false,
+    scale: 0.94,
+    fact: 'Krokodile lassen sich gern stundenlang am Ufer von der Sonne aufwärmen.'
   },
   {
     id: 'hippo',
@@ -131,6 +161,7 @@ export const SAVANNA_ANIMALS = [
     defArticle: 'Das',
     rarity: 'uncommon',
     rarityLabel: 'Ungewöhnlich',
+    minStreak: 3,
     habitat: 'wateringHole',
     entrance: 'pop',
     canWander: false,
@@ -138,12 +169,29 @@ export const SAVANNA_ANIMALS = [
     fact: 'Flusspferde verbringen den heißen Tag am liebsten abgekühlt im Wasser.'
   },
   {
+    id: 'giraffe',
+    name: 'Giraffe',
+    article: 'Eine',
+    defArticle: 'Die',
+    rarity: 'uncommon',
+    rarityLabel: 'Ungewöhnlich',
+    minStreak: 3,
+    habitat: 'acaciaTree',
+    entrance: 'walk',
+    canWander: true,
+    scale: 1.15,
+    fact: 'Giraffen haben eine fast 50 Zentimeter lange Zunge, um Blätter von den Akazien zu zupfen.'
+  },
+
+  // Selten (3) — erst ab 5er-Serie!
+  {
     id: 'rhino',
     name: 'Nashorn',
     article: 'Ein',
     defArticle: 'Das',
-    rarity: 'uncommon',
-    rarityLabel: 'Ungewöhnlich',
+    rarity: 'rare',
+    rarityLabel: 'Selten',
+    minStreak: 5,
     habitat: 'plainsMid',
     entrance: 'walk',
     canWander: true,
@@ -155,54 +203,14 @@ export const SAVANNA_ANIMALS = [
     name: 'Gepard',
     article: 'Ein',
     defArticle: 'Der',
-    rarity: 'uncommon',
-    rarityLabel: 'Ungewöhnlich',
+    rarity: 'rare',
+    rarityLabel: 'Selten',
+    minStreak: 5,
     habitat: 'plainsMid',
     entrance: 'walk',
     canWander: true,
     scale: 0.98,
     fact: 'Der Gepard ist das schnellste Landtier der Welt – und kann schnurren wie eine Hauskatze!'
-  },
-  {
-    id: 'crocodile',
-    name: 'Krokodil',
-    article: 'Ein',
-    defArticle: 'Das',
-    rarity: 'uncommon',
-    rarityLabel: 'Ungewöhnlich',
-    habitat: 'wateringHole',
-    entrance: 'pop',
-    canWander: false,
-    scale: 0.94,
-    fact: 'Krokodile lassen sich gern stundenlang am Ufer von der Sonne aufwärmen.'
-  },
-  {
-    id: 'porcupine',
-    name: 'Stachelschwein',
-    article: 'Ein',
-    defArticle: 'Das',
-    rarity: 'uncommon',
-    rarityLabel: 'Ungewöhnlich',
-    habitat: 'burrowFront',
-    entrance: 'walk',
-    canWander: true,
-    scale: 0.86,
-    fact: 'Wenn ein Stachelschwein erschrickt, rasselt es laut mit seinen gestreiften Stacheln.'
-  },
-
-  // Rare (3)
-  {
-    id: 'lion',
-    name: 'Löwe',
-    article: 'Ein',
-    defArticle: 'Der',
-    rarity: 'rare',
-    rarityLabel: 'Selten',
-    habitat: 'plainsFront',
-    entrance: 'walk',
-    canWander: true,
-    scale: 1.08,
-    fact: 'Das Brüllen eines Löwen kann man in der ruhigen Savanne bis zu acht Kilometer weit hören!'
   },
   {
     id: 'leopard',
@@ -211,19 +219,37 @@ export const SAVANNA_ANIMALS = [
     defArticle: 'Der',
     rarity: 'rare',
     rarityLabel: 'Selten',
+    minStreak: 5,
     habitat: 'acaciaTree',
     entrance: 'walk',
     canWander: true,
     scale: 1.0,
     fact: 'Leoparden sind echte Kletterkünstler und ruhen sich gern hoch oben auf Akazienästen aus.'
   },
+
+  // Sehr selten (2) — nur ab einer hohen 8er-Serie!
+  {
+    id: 'lion',
+    name: 'Löwe',
+    article: 'Ein',
+    defArticle: 'Der',
+    rarity: 'legendary',
+    rarityLabel: 'Sehr selten',
+    minStreak: 8,
+    habitat: 'plainsFront',
+    entrance: 'walk',
+    canWander: true,
+    scale: 1.08,
+    fact: 'Das Brüllen eines Löwen kann man in der ruhigen Savanne bis zu acht Kilometer weit hören!'
+  },
   {
     id: 'elephant',
     name: 'Elefant',
     article: 'Ein',
     defArticle: 'Der',
-    rarity: 'rare',
-    rarityLabel: 'Selten',
+    rarity: 'legendary',
+    rarityLabel: 'Sehr selten',
+    minStreak: 8,
     habitat: 'plainsMid',
     entrance: 'walk',
     canWander: true,

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=3">
 </head>
 <body>
   <div class="app-shell">
@@ -282,15 +282,18 @@
           </div>
 
           <div class="streak-panel" id="streak-panel" aria-live="polite">
-            <div class="streak-indicator streak-idle" id="streak-indicator" title="5 richtige Antworten in Folge locken garantiert ein seltenes Tier an!">
+            <div class="streak-indicator streak-idle" id="streak-indicator" title="Höhere Serien schalten seltenere Tiere frei: ab 3 Ungewöhnlich, ab 5 Selten, ab 8 Sehr selten!">
               <span class="streak-leaves" id="streak-leaves" aria-hidden="true">🌿</span>
               <span class="streak-text" id="streak-text">Serie: 0</span>
-              <span class="streak-dots" id="streak-dots" aria-label="Fortschritt zum nächsten seltenen Tier">
+              <span class="streak-dots" id="streak-dots" aria-label="Fortschritt zu selteneren Tieren (Stufen 3, 5 und 8)">
                 <span class="streak-dot" data-dot="1"></span>
                 <span class="streak-dot" data-dot="2"></span>
-                <span class="streak-dot" data-dot="3"></span>
+                <span class="streak-dot streak-dot-milestone" data-dot="3" title="Ab 3er-Serie: Ungewöhnliche Tiere (z. B. Giraffe, Flusspferd)">3</span>
                 <span class="streak-dot" data-dot="4"></span>
-                <span class="streak-dot streak-dot-star" data-dot="5" title="Bei 5 in Folge kommt ein seltenes Tier!">★</span>
+                <span class="streak-dot streak-dot-milestone streak-dot-rare" data-dot="5" title="Ab 5er-Serie: Seltene Tiere (Nashorn, Gepard, Leopard)">5</span>
+                <span class="streak-dot" data-dot="6"></span>
+                <span class="streak-dot" data-dot="7"></span>
+                <span class="streak-dot streak-dot-crown" data-dot="8" title="Ab 8er-Serie: Sehr seltene Savannen-Könige (Löwe &amp; Elefant)!">👑</span>
               </span>
             </div>
             <div class="streak-best hidden" id="streak-best" title="Deine längste Serie bisher">
@@ -617,6 +620,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>
