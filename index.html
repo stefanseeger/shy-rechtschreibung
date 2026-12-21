@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=4">
+  <link rel="stylesheet" href="css/styles.css?v=5">
 </head>
 <body>
   <div class="app-shell">
@@ -34,6 +34,12 @@
             <span class="pill-dot" aria-hidden="true"></span>
             <span id="active-animals-count">0 Tiere in der Savanne</span>
           </div>
+          <button type="button" class="points-top-pill" id="top-points-pill" title="Deine gesammelten Savannen-Punkte — klicken für Scoreboard">
+            <span class="points-star" aria-hidden="true">⭐</span>
+            <span id="top-points-count">0</span>
+            <span class="points-unit">Punkte</span>
+            <span class="points-float" id="points-float" aria-hidden="true"></span>
+          </button>
           <div class="streak-top-pill hidden" id="top-streak-pill" title="Deine aktuelle richtige Serie">
             <span id="top-streak-icon" aria-hidden="true">🔥</span>
             <span id="top-streak-text">0er-Serie</span>
@@ -416,6 +422,22 @@
           </div>
         </div>
 
+        <div class="rank-banner" id="rank-banner" aria-label="Dein Savannen-Rang">
+          <div class="rank-info">
+            <span class="rank-badge-icon" id="rank-icon" aria-hidden="true">🧭</span>
+            <div>
+              <div class="rank-title" id="rank-title">Rang: Savannen-Neuling</div>
+              <div class="rank-next" id="rank-next">Noch 50 Punkte bis „Spurenleser“</div>
+            </div>
+          </div>
+          <div class="rank-meter-wrap">
+            <span class="rank-session-pill" id="rank-session-points">Heute: +0 ⭐</span>
+            <div class="rank-meter-track" aria-hidden="true">
+              <div class="rank-meter-fill" id="rank-meter-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
         <div class="scoreboard-stats" aria-label="Deine Erfolge">
           <div class="stat-tile">
             <span class="stat-icon" aria-hidden="true">🐾</span>
@@ -424,7 +446,7 @@
               <span class="stat-label">Freigeschaltet</span>
             </div>
           </div>
-          <div class="stat-tile">
+          <div class="stat-tile stat-tile-points">
             <span class="stat-icon" aria-hidden="true">⭐</span>
             <div class="stat-content">
               <span class="stat-value" id="sb-points">0</span>
@@ -676,6 +698,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=4"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

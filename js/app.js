@@ -160,14 +160,44 @@ function shuffleArray(arr) {
 // APPLICATION STATE & DOM REFERENCES
 // ============================================================================
 
+const SAVANNA_RANKS = [
+  { minPoints: 0,   icon: '🧭', title: 'Savannen-Neuling' },
+  { minPoints: 50,  icon: '👣', title: 'Spurenleser' },
+  { minPoints: 150, icon: '🌿', title: 'Tier-Freund' },
+  { minPoints: 300, icon: '🔭', title: 'Savannen-Entdecker' },
+  { minPoints: 500, icon: '🦁', title: 'Safari-Profi' },
+  { minPoints: 800, icon: '👑', title: 'Savannen-Meister' }
+];
+
+function getRankInfo(points) {
+  const pts = Math.max(0, Number(points) || 0);
+  let idx = 0;
+  for (let i = 0; i < SAVANNA_RANKS.length; i++) {
+    if (pts >= SAVANNA_RANKS[i].minPoints) idx = i;
+  }
+  const current = SAVANNA_RANKS[idx];
+  const next = SAVANNA_RANKS[idx + 1] || null;
+  let progressPct = 100;
+  let remaining = 0;
+  if (next) {
+    const span = next.minPoints - current.minPoints;
+    progressPct = Math.min(100, Math.max(0, Math.round(((pts - current.minPoints) / span) * 100)));
+    remaining = next.minPoints - pts;
+  }
+  return { idx, current, next, progressPct, remaining };
+}
+
 let appState = loadState();
 let currentMode = 'words'; // 'words' | 'cloze' | 'sentences'
 let taskQueue = [];
 let currentTask = null;
 let awaitingNext = false;
 let streak = 0;
+let sessionPoints = 0;
+let usedHelperOnCurrentTask = false;
 let consecutiveMistakes = 0;
 let peekTimer = null;
+let pointsFloatTimer = null;
 let hasUserInteracted = false;
 let editingWordIndex = -1;
 let editingSentenceIndex = -1;
@@ -181,6 +211,9 @@ const dom = {
   sceneToast: document.getElementById('scene-toast'),
   activeAnimalsCount: document.getElementById('active-animals-count'),
   activeAnimalsPill: document.getElementById('active-animals-pill'),
+  topPointsPill: document.getElementById('top-points-pill'),
+  topPointsCount: document.getElementById('top-points-count'),
+  pointsFloat: document.getElementById('points-float'),
   topStreakPill: document.getElementById('top-streak-pill'),
   topStreakIcon: document.getElementById('top-streak-icon'),
   topStreakText: document.getElementById('top-streak-text'),
@@ -224,9 +257,15 @@ const dom = {
   btnNextTask: document.getElementById('btn-next-task'),
 
   // Scoreboard
+  scoreboardSection: document.getElementById('scoreboard-section'),
   scoreboardSubtitle: document.getElementById('scoreboard-subtitle'),
   scoreboardProgressLabel: document.getElementById('scoreboard-progress-label'),
   scoreboardProgressFill: document.getElementById('scoreboard-progress-fill'),
+  rankIcon: document.getElementById('rank-icon'),
+  rankTitle: document.getElementById('rank-title'),
+  rankNext: document.getElementById('rank-next'),
+  rankSessionPoints: document.getElementById('rank-session-points'),
+  rankMeterFill: document.getElementById('rank-meter-fill'),
   sbDiscovered: document.getElementById('sb-discovered'),
   sbPoints: document.getElementById('sb-points'),
   sbCorrect: document.getElementById('sb-correct'),
@@ -311,6 +350,7 @@ function refillQueue() {
 
 function nextTask({ shouldSpeak = true } = {}) {
   awaitingNext = false;
+  usedHelperOnCurrentTask = false;
   hidePeek();
   dom.hintBanner.classList.add('hidden');
   dom.feedbackBox.classList.add('hidden');
@@ -415,6 +455,7 @@ function speakCurrentTask(slow = false) {
 
 function showPeek() {
   if (!currentTask) return;
+  usedHelperOnCurrentTask = true;
   hidePeek();
 
   const durationMs = currentTask.mode === 'sentences' ? 4800 : 3200;
@@ -445,6 +486,7 @@ function hidePeek() {
 
 function showHint() {
   if (!currentTask) return;
+  usedHelperOnCurrentTask = true;
   const expected = currentTask.expected;
   const parts = [];
 
@@ -614,11 +656,28 @@ function handleSuccess({ exactMatch, expected }) {
     savanna.showToast(`🔥 3er-Serie! Ungewöhnlich: ${animal.article} ${animal.name} traut sich hervor!`, 'rare', 4000);
   }
 
-  // Record discovery, sighting count, and encouraging Savanna points in localStorage
-  const pointsByRarity = { common: 10, uncommon: 20, rare: 35, legendary: 50 };
-  const streakBonus = streak >= 3 ? Math.min(streak * 2, 20) : 0;
-  const earnedPoints = (pointsByRarity[animal.rarity] || 10) + streakBonus;
+  // Calculate encouraging Savanna points (points only ever go up!)
+  const prevRank = getRankInfo(appState.totalPoints || 0);
+  const isNewDiscovery = !appState.discoveredAnimals.includes(animal.id);
 
+  const pointsByRarity = { common: 10, uncommon: 20, rare: 35, legendary: 50 };
+  const basePoints = pointsByRarity[animal.rarity] || 10;
+  const streakBonus = streak >= 8 ? 15 : (streak >= 5 ? 10 : (streak >= 3 ? 5 : 0));
+  const discoveryBonus = isNewDiscovery ? 25 : 0;
+  const sentenceBonus = currentTask.mode === 'sentences' ? 10 : 0;
+  const noHintBonus = !usedHelperOnCurrentTask ? 5 : 0;
+  const earnedPoints = basePoints + streakBonus + discoveryBonus + sentenceBonus + noHintBonus;
+
+  const breakdownChips = [
+    `<span class="points-chip total">+${earnedPoints} ⭐</span>`,
+    `<span class="points-chip">${escapeHtml(animal.rarityLabel)} +${basePoints}</span>`
+  ];
+  if (streakBonus > 0) breakdownChips.push(`<span class="points-chip">Serie +${streakBonus}</span>`);
+  if (discoveryBonus > 0) breakdownChips.push(`<span class="points-chip">Neues Tier +${discoveryBonus}</span>`);
+  if (sentenceBonus > 0) breakdownChips.push(`<span class="points-chip">Ganzer Satz +${sentenceBonus}</span>`);
+  if (noHintBonus > 0) breakdownChips.push(`<span class="points-chip">Ohne Hilfe +${noHintBonus}</span>`);
+
+  sessionPoints += earnedPoints;
   appState.totalCorrect = (appState.totalCorrect || 0) + 1;
   appState.totalPoints = (appState.totalPoints || 0) + earnedPoints;
   if (!appState.animalCounts || typeof appState.animalCounts !== 'object') {
@@ -626,15 +685,19 @@ function handleSuccess({ exactMatch, expected }) {
   }
   appState.animalCounts[animal.id] = (appState.animalCounts[animal.id] || 0) + 1;
 
-  const isNewDiscovery = !appState.discoveredAnimals.includes(animal.id);
   if (isNewDiscovery) {
     appState.discoveredAnimals.push(animal.id);
     updateTierbuchBadge();
   }
   saveState(appState);
+
+  const nextRank = getRankInfo(appState.totalPoints);
+  const rankedUp = nextRank.idx > prevRank.idx;
+
+  updatePointsDisplay({ gained: earnedPoints });
   renderScoreboard({ justUnlockedId: isNewDiscovery ? animal.id : null });
 
-  if (isLegendaryMilestone || animal.rarity === 'legendary') {
+  if (isLegendaryMilestone || animal.rarity === 'legendary' || rankedUp) {
     audio.playStreakMilestone(true);
   } else if (isRareMilestone || animal.rarity === 'rare') {
     audio.playRareSuccess();
@@ -652,7 +715,9 @@ function handleSuccess({ exactMatch, expected }) {
     'Bravo! Ganz ruhig und richtig geschrieben!'
   ];
   let praise = praises[Math.floor(Math.random() * praises.length)];
-  if (isLegendaryMilestone) {
+  if (rankedUp) {
+    praise = `Neuer Rang erreicht: ${nextRank.current.icon} ${nextRank.current.title}!`;
+  } else if (isLegendaryMilestone) {
     praise = `Unglaubliche ${streak}er-Serie! Ein sehr seltener Savannen-König kommt!`;
   } else if (isRareMilestone) {
     praise = 'Fantastische 5er-Serie! Seltene Tiere sind jetzt freigeschaltet!';
@@ -664,13 +729,14 @@ function handleSuccess({ exactMatch, expected }) {
     ? '👑 Sehr selten: '
     : (animal.rarity === 'rare' ? '✨ Selten: ' : (animal.rarity === 'uncommon' ? '🌾 Ungewöhnlich: ' : ''));
 
-  let detailHtml = `${rarityPrefix}${animal.article} <strong>${escapeHtml(animal.name)}</strong> ist in deine Savanne gekommen (+${earnedPoints} Punkte).`;
+  let detailHtml = `${rarityPrefix}${animal.article} <strong>${escapeHtml(animal.name)}</strong> ist in deine Savanne gekommen.`;
   if (isNewDiscovery) {
     detailHtml += ` <strong>Neu freigeschaltet!</strong>`;
   }
   if (isNewRecord) {
     detailHtml += ` <strong>🏆 Neuer Rekord: ${streak} in Folge!</strong>`;
   }
+  detailHtml += `<div class="points-breakdown">${breakdownChips.join('')}</div>`;
   if (!exactMatch && appState.options.caseMode === 'lenient') {
     detailHtml += `<div class="diff-row"><span class="diff-label">Groß/Klein-Tipp:</span><span class="diff-letters">${renderSyllableHtml(expected, currentTask.syllables, appState.options.syllableColors)}</span></div>`;
   }
@@ -745,6 +811,27 @@ function updateTierbuchBadge() {
   dom.guideCountBadge.textContent = `${count}/${SAVANNA_ANIMALS.length}`;
 }
 
+function updatePointsDisplay({ gained = 0 } = {}) {
+  const total = appState.totalPoints || 0;
+  if (dom.topPointsCount) {
+    dom.topPointsCount.textContent = String(total);
+  }
+  if (gained > 0 && dom.topPointsPill && dom.pointsFloat) {
+    dom.topPointsPill.classList.remove('pop');
+    void dom.topPointsPill.offsetWidth;
+    dom.topPointsPill.classList.add('pop');
+
+    window.clearTimeout(pointsFloatTimer);
+    dom.pointsFloat.textContent = `+${gained} ⭐`;
+    dom.pointsFloat.classList.remove('show');
+    void dom.pointsFloat.offsetWidth;
+    dom.pointsFloat.classList.add('show');
+    pointsFloatTimer = window.setTimeout(() => {
+      dom.pointsFloat.classList.remove('show');
+    }, 1400);
+  }
+}
+
 function renderScoreboard({ justUnlockedId = null } = {}) {
   if (!dom.scoreboardTiers) return;
 
@@ -753,13 +840,30 @@ function renderScoreboard({ justUnlockedId = null } = {}) {
   const total = SAVANNA_ANIMALS.length;
   const discoveredCount = discoveredSet.size;
   const percent = total > 0 ? Math.round((discoveredCount / total) * 100) : 0;
+  const totalPoints = appState.totalPoints || 0;
 
   dom.scoreboardProgressLabel.textContent = `${discoveredCount} / ${total} freigeschaltet (${percent} %)`;
   dom.scoreboardProgressFill.style.width = `${percent}%`;
   dom.sbDiscovered.textContent = `${discoveredCount} / ${total}`;
-  dom.sbPoints.textContent = String(appState.totalPoints || 0);
+  dom.sbPoints.textContent = String(totalPoints);
   dom.sbCorrect.textContent = String(appState.totalCorrect || 0);
   dom.sbBestStreak.textContent = String(appState.bestStreak || 0);
+
+  // Explorer Rank progress bar & today's session points
+  const rank = getRankInfo(totalPoints);
+  if (dom.rankIcon) dom.rankIcon.textContent = rank.current.icon;
+  if (dom.rankTitle) dom.rankTitle.textContent = `Rang: ${rank.current.title}`;
+  if (dom.rankNext) {
+    dom.rankNext.textContent = rank.next
+      ? `Noch ${rank.remaining} Punkte bis „${rank.next.title}“`
+      : 'Höchster Savannen-Rang erreicht! Fantastisch!';
+  }
+  if (dom.rankSessionPoints) {
+    dom.rankSessionPoints.textContent = `Heute: +${sessionPoints} ⭐`;
+  }
+  if (dom.rankMeterFill) {
+    dom.rankMeterFill.style.width = `${rank.progressPct}%`;
+  }
 
   if (discoveredCount === total) {
     dom.scoreboardSubtitle.textContent = `Unglaublich! Du hast alle ${total} Savannen-Tiere freigeschaltet!`;
@@ -1453,6 +1557,7 @@ function bindEvents() {
         renderSettingsOptions();
         updateTierbuchBadge();
         updateStreakDisplay();
+        updatePointsDisplay();
         renderScoreboard();
         nextTask({ shouldSpeak: false });
       } catch (_) {
@@ -1486,8 +1591,14 @@ function bindEvents() {
     renderSettingsSentencesList();
     renderSettingsOptions();
     updateStreakDisplay();
+    updatePointsDisplay();
     renderScoreboard();
     nextTask({ shouldSpeak: false });
+  });
+
+  // Click top-bar Points Pill to jump smoothly to the Savannen-Scoreboard
+  dom.topPointsPill?.addEventListener('click', () => {
+    dom.scoreboardSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   // Interactive animal stickers on the Scoreboard
@@ -1526,6 +1637,7 @@ function init() {
   updateSoundToggleIcon();
   updateTierbuchBadge();
   updateStreakDisplay();
+  updatePointsDisplay();
   renderScoreboard();
   bindEvents();
   nextTask({ shouldSpeak: false });
