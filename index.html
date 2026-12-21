@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=6">
+  <link rel="stylesheet" href="css/styles.css?v=7">
 </head>
 <body>
   <div class="app-shell">
@@ -466,7 +466,7 @@
               <span class="stat-label">Freigeschaltet</span>
             </div>
           </div>
-          <div class="stat-tile stat-tile-points">
+          <div class="stat-tile stat-tile-points" id="stat-tile-points">
             <span class="stat-icon" aria-hidden="true">⭐</span>
             <div class="stat-content">
               <span class="stat-value" id="sb-points">0</span>
@@ -480,7 +480,7 @@
               <span class="stat-label">Richtige Wörter</span>
             </div>
           </div>
-          <div class="stat-tile">
+          <div class="stat-tile" id="stat-tile-streak">
             <span class="stat-icon" aria-hidden="true">🏆</span>
             <div class="stat-content">
               <span class="stat-value" id="sb-best-streak">0</span>
@@ -539,6 +539,9 @@
         </button>
         <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="sentences">
           Lernsätze (<span id="settings-sentences-count">0</span>)
+        </button>
+        <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="gamification">
+          Gamification (<span id="settings-gamification-count">7/7</span>)
         </button>
         <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="options">
           Savanne &amp; LRS-Hilfen
@@ -627,7 +630,103 @@
           <ul class="editable-list" id="settings-sentences-list" aria-label="Gespeicherte Lernsätze"></ul>
         </div>
 
-        <!-- TAB 3: SAVANNE & LRS-HILFEN -->
+        <!-- TAB 3: GAMIFICATION -->
+        <div class="settings-panel hidden" id="panel-gamification">
+          <div class="gamification-preset-bar">
+            <div class="panel-intro" style="margin-bottom: 0;">
+              <p>Schalte einzelne spielerische Elemente ein oder aus — perfekt, um zwischen <strong>vollem Safari-Abenteuer</strong> und <strong>ruhigem Fokus</strong> zu wechseln.</p>
+            </div>
+            <div class="gamification-preset-actions">
+              <button type="button" class="btn-primary-small" id="btn-gamification-all-on">Alle einschalten</button>
+              <button type="button" class="btn-ghost-small" id="btn-gamification-calm">Ruhiger Fokus (nur Tiere)</button>
+            </div>
+          </div>
+
+          <div class="options-grid">
+            <div class="option-card toggle-card">
+              <div>
+                <div class="option-title">🔥 Wort-Serie (Streak)</div>
+                <p class="option-desc">Zeigt die 8-Stufen-Serienleiste, den Serien-Rekord und Meilenstein-Lob.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-enable-word-streak">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="option-card toggle-card">
+              <div>
+                <div class="option-title">👑 Tier-Seltenheiten nach Serie</div>
+                <p class="option-desc">Seltene Tiere (z. B. Löwe, Elefant) kommen erst bei hohen Serien. Aus = alle 17 Tiere jederzeit möglich.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-enable-rarity-gating">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="option-card toggle-card">
+              <div>
+                <div class="option-title">⭐ Savannen-Punkte &amp; Bonus-Chips</div>
+                <p class="option-desc">Sammelt Punkte bei jeder richtigen Antwort inkl. schwebender +⭐-Animation.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-enable-points">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="option-card toggle-card" id="card-opt-ranks">
+              <div>
+                <div class="option-title">🧭 Savannen-Ränge (Level)</div>
+                <p class="option-desc">Entdecker-Ränge im Scoreboard (Spurenleser bis Savannen-Meister; benötigt Punkte).</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-enable-ranks">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="option-card toggle-card">
+              <div>
+                <div class="option-title">📅 Tage-Serie (Daily Streak)</div>
+                <p class="option-desc">Zählt tägliches Üben mit 7-Tage-Kalender, Pille in der Top-Leiste und Tages-Bonus.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-enable-daily-streak">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="option-card toggle-card">
+              <div>
+                <div class="option-title">📊 Savannen-Scoreboard</div>
+                <p class="option-desc">Zeigt unter der Übungskarte alle 17 freigeschalteten Tiere und Statistiken.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-enable-scoreboard">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="option-card toggle-card">
+              <div>
+                <div class="option-title">📖 Tierbuch-Sammlung</div>
+                <p class="option-desc">Zeigt den Tierbuch-Button (0/17) oben in der Savannen-Leiste.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-enable-tierbuch">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <p class="gamification-note">
+            Hinweis: Beim Ausschalten gehen keine Punkte, Serien oder entdeckten Tiere verloren — alles bleibt sicher im Browser (<code>localStorage</code>) gespeichert.
+          </p>
+        </div>
+
+        <!-- TAB 4: SAVANNE & LRS-HILFEN -->
         <div class="settings-panel hidden" id="panel-options">
           <div class="options-grid">
             <div class="option-card">
@@ -718,6 +817,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=6"></script>
+  <script type="module" src="js/app.js?v=7"></script>
 </body>
 </html>

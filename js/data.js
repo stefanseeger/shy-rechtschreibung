@@ -387,5 +387,13 @@ export const DEFAULT_OPTIONS = {
   syllableColors: true,
   autoSpeak: true,
   speechRate: 0.86,
-  soundEnabled: true
+  soundEnabled: true,
+  // Individual Gamification toggles
+  enableWordStreak: true,
+  enableRarityGating: true,
+  enablePoints: true,
+  enableRanks: true,
+  enableDailyStreak: true,
+  enableScoreboard: true,
+  enableTierbuch: true
 };

@@ -4,7 +4,7 @@
  * dusty haze on mistakes, and startled fleeing animations.
  */
 
-import { SAVANNA_ANIMALS } from './data.js?v=3';
+import { SAVANNA_ANIMALS } from './data.js?v=7';
 import { ANIMAL_SVGS } from './animals-svg.js';
 
 const MAX_VISIBLE_ANIMALS = 15;
@@ -49,59 +49,62 @@ export class SavannaEngine {
   }
 
   /**
-   * Strictly streak-gated animal selection:
-   * - Streak 1–2: Häufig (common) only
-   * - Streak 3–4: Ungewöhnlich unlocked (guaranteed at streak 3)
-   * - Streak 5–7: Selten unlocked (guaranteed at streak 5)
-   * - Streak 8+:  Sehr selten (Löwe & Elefant) unlocked (guaranteed at streak 8 & every +4 thereafter)
+   * Animal selection with optional strict streak-gating:
+   * - When rarityGating === true: Streak 1–2 Häufig, 3–4 Ungewöhnlich, 5–7 Selten, 8+ Sehr selten.
+   * - When rarityGating === false: All 17 animals can appear freely at any time!
    */
-  pickAnimalForStreak(streak, discoveredIds = []) {
+  pickAnimalForStreak(streak, discoveredIds = [], { rarityGating = true } = {}) {
     const effectiveStreak = Math.max(1, Number(streak) || 1);
     const discoveredSet = new Set(discoveredIds);
     const activeIds = new Set(this.activeAnimals.map(a => a.animal.id));
 
-    // Only animals whose minStreak requirement is met can ever appear
-    const eligible = SAVANNA_ANIMALS.filter(a => (a.minStreak || 1) <= effectiveStreak);
+    let pool;
+    if (!rarityGating) {
+      pool = [...SAVANNA_ANIMALS];
+    } else {
+      // Only animals whose minStreak requirement is met can ever appear
+      const eligible = SAVANNA_ANIMALS.filter(a => (a.minStreak || 1) <= effectiveStreak);
 
-    // Choose target rarity tier based strictly on streak
-    let tier = 'common';
-    const roll = Math.random();
+      // Choose target rarity tier based strictly on streak
+      let tier = 'common';
+      const roll = Math.random();
 
-    if (effectiveStreak >= 8) {
-      if (effectiveStreak === 8 || (effectiveStreak > 8 && effectiveStreak % 4 === 0)) {
-        tier = 'legendary';
-      } else if (roll < 0.42) {
-        tier = 'legendary';
-      } else if (roll < 0.78) {
-        tier = 'rare';
-      } else if (roll < 0.95) {
-        tier = 'uncommon';
-      } else {
-        tier = 'common';
+      if (effectiveStreak >= 8) {
+        if (effectiveStreak === 8 || (effectiveStreak > 8 && effectiveStreak % 4 === 0)) {
+          tier = 'legendary';
+        } else if (roll < 0.42) {
+          tier = 'legendary';
+        } else if (roll < 0.78) {
+          tier = 'rare';
+        } else if (roll < 0.95) {
+          tier = 'uncommon';
+        } else {
+          tier = 'common';
+        }
+      } else if (effectiveStreak >= 5) {
+        if (effectiveStreak === 5) {
+          tier = 'rare';
+        } else if (roll < 0.48) {
+          tier = 'rare';
+        } else if (roll < 0.85) {
+          tier = 'uncommon';
+        } else {
+          tier = 'common';
+        }
+      } else if (effectiveStreak >= 3) {
+        if (effectiveStreak === 3) {
+          tier = 'uncommon';
+        } else if (roll < 0.68) {
+          tier = 'uncommon';
+        } else {
+          tier = 'common';
+        }
       }
-    } else if (effectiveStreak >= 5) {
-      if (effectiveStreak === 5) {
-        tier = 'rare';
-      } else if (roll < 0.48) {
-        tier = 'rare';
-      } else if (roll < 0.85) {
-        tier = 'uncommon';
-      } else {
-        tier = 'common';
-      }
-    } else if (effectiveStreak >= 3) {
-      if (effectiveStreak === 3) {
-        tier = 'uncommon';
-      } else if (roll < 0.68) {
-        tier = 'uncommon';
-      } else {
-        tier = 'common';
-      }
-    }
 
-    let pool = eligible.filter(a => a.rarity === tier);
-    if (pool.length === 0) {
-      pool = eligible;
+      pool = eligible.filter(a => a.rarity === tier);
+      if (pool.length === 0) {
+        pool = eligible;
+      }
     }
 
     // Prefer animals not currently visible in the savanna
@@ -110,7 +113,7 @@ export class SavannaEngine {
       pool = notVisible;
     }
 
-    // Strongly favor undiscovered animals so hitting a high streak rewards a new Tierbuch entry!
+    // Strongly favor undiscovered animals so the child enjoys discovering new ones!
     const undiscovered = pool.filter(a => !discoveredSet.has(a.id));
     if (undiscovered.length > 0 && Math.random() < 0.85) {
       pool = undiscovered;
@@ -122,8 +125,8 @@ export class SavannaEngine {
   /**
    * Spawn a new shy animal into the savanna!
    */
-  spawnAnimal(streak, discoveredIds = [], { customToast = null } = {}) {
-    const animal = this.pickAnimalForStreak(streak, discoveredIds);
+  spawnAnimal(streak, discoveredIds = [], { customToast = null, rarityGating = true } = {}) {
+    const animal = this.pickAnimalForStreak(streak, discoveredIds, { rarityGating });
 
     // Keep scene calm and uncluttered if full by gently retiring the oldest common animal
     if (this.activeAnimals.length >= MAX_VISIBLE_ANIMALS) {
