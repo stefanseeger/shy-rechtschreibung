@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=13">
+  <link rel="stylesheet" href="css/styles.css?v=14">
 </head>
 <body>
   <div class="app-shell">
@@ -828,10 +828,23 @@
               </label>
             </div>
 
-            <div class="option-card toggle-card">
-              <div>
+            <div class="option-card toggle-card daily-goal-option-card">
+              <div class="daily-goal-option-main">
                 <div class="option-title">📅 Tage-Serie (Daily Streak)</div>
                 <p class="option-desc">Zählt tägliches Üben mit 7-Tage-Kalender, Pille in der Top-Leiste und Tages-Bonus.</p>
+                <div class="daily-goal-inputs" id="daily-goal-inputs">
+                  <label class="daily-goal-field" for="opt-daily-goal-words">
+                    <span>Mind.</span>
+                    <input type="number" id="opt-daily-goal-words" min="1" max="50" step="1" value="10">
+                    <span>Wörter</span>
+                  </label>
+                  <span class="daily-goal-or">oder</span>
+                  <label class="daily-goal-field" for="opt-daily-goal-sentences">
+                    <span>Mind.</span>
+                    <input type="number" id="opt-daily-goal-sentences" min="1" max="30" step="1" value="5">
+                    <span>Sätze / Tag</span>
+                  </label>
+                </div>
               </div>
               <label class="switch">
                 <input type="checkbox" id="opt-enable-daily-streak">
@@ -1047,6 +1060,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=15"></script>
+  <script type="module" src="js/app.js?v=16"></script>
 </body>
 </html>

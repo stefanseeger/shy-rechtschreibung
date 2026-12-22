@@ -4,7 +4,7 @@
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
-import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=11';
+import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=12';
 import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=2';
 import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=2';
 import {
@@ -18,15 +18,17 @@ import {
   getLocalDateKey,
   getOffsetDateKey,
   getEffectiveDailyStreak,
+  getTodayDailyProgress,
+  evaluateDailyGoal,
   recordDailyPractice
-} from './storage.js?v=12';
+} from './storage.js?v=13';
 import { audio } from './audio.js?v=8';
 import { SavannaEngine } from './savanna.js?v=10';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=4';
+} from './share.js?v=5';
 
 // ============================================================================
 // UTILITY HELPERS (Escaping, German Syllables, Constructive Diff)
@@ -374,6 +376,9 @@ const dom = {
   optEnablePoints: document.getElementById('opt-enable-points'),
   optEnableRanks: document.getElementById('opt-enable-ranks'),
   optEnableDailyStreak: document.getElementById('opt-enable-daily-streak'),
+  dailyGoalInputs: document.getElementById('daily-goal-inputs'),
+  optDailyGoalWords: document.getElementById('opt-daily-goal-words'),
+  optDailyGoalSentences: document.getElementById('opt-daily-goal-sentences'),
   optEnableScoreboard: document.getElementById('opt-enable-scoreboard'),
   optEnableTierbuch: document.getElementById('opt-enable-tierbuch'),
 
@@ -1255,7 +1260,8 @@ function handleSuccess({ exactMatch, expected }) {
 
   // Record daily practice & calculate encouraging Savanna points (saved in background even when hidden!)
   const prevRank = getRankInfo(appState.totalPoints || 0);
-  const dailyResult = recordDailyPractice(appState);
+  const dailyKind = (currentTask.mode === 'sentences' || currentTask.mode === 'dictation') ? 'sentence' : 'word';
+  const dailyResult = recordDailyPractice(appState, { kind: dailyKind });
 
   const pointsByRarity = { common: 10, uncommon: 20, rare: 35, legendary: 50 };
   const basePoints = animal ? (pointsByRarity[animal.rarity] || 10) : 10;
@@ -1309,9 +1315,12 @@ function handleSuccess({ exactMatch, expected }) {
   renderDailyStreak({ justStamped: dailyStreakOn && dailyResult.isFirstToday });
   renderScoreboard({ justUnlockedId: isNewDiscovery && animal ? animal.id : null });
 
-  if (dailyStreakOn && dailyResult.isFirstToday && dailyResult.dailyStreak >= 2 && !isLegendaryMilestone && !isRareMilestone && !isUncommonMilestone) {
+  if (dailyStreakOn && dailyResult.justCompletedGoal && !isLegendaryMilestone && !isRareMilestone && !isUncommonMilestone) {
     const bonusNote = pointsOn ? ` (+${dailyBonus} ⭐ Tages-Bonus)` : '';
-    savanna.showToast(`🔥 ${dailyResult.dailyStreak} Tage in Folge geübt!${bonusNote}`, 'rare', 4200);
+    const streakMsg = dailyResult.dailyStreak >= 2
+      ? `🔥 Tagesziel geschafft! ${dailyResult.dailyStreak} Tage in Folge!${bonusNote}`
+      : `📅 Tagesziel geschafft! Tage-Serie gestartet!${bonusNote}`;
+    savanna.showToast(streakMsg, 'rare', 4200);
   }
 
   if (isLegendaryMilestone || animal?.rarity === 'legendary' || rankedUp || dictationFinishedNow) {
@@ -1472,11 +1481,10 @@ function updatePointsDisplay({ gained = 0 } = {}) {
 
 function renderDailyStreak({ justStamped = false } = {}) {
   const now = new Date();
-  const todayKey = getLocalDateKey(now);
   const status = getEffectiveDailyStreak(appState, now);
+  const prog = getTodayDailyProgress(appState, now);
   const bestDaily = Math.max(appState.bestDailyStreak || 0, status.count);
   const history = appState.practiceHistory || {};
-  const todayWords = history[todayKey] || 0;
 
   // Top-bar Daily Streak Pill
   if (dom.topDailyPill && dom.topDailyIcon && dom.topDailyText) {
@@ -1488,10 +1496,20 @@ function renderDailyStreak({ justStamped = false } = {}) {
     } else if (status.canExtendToday) {
       dom.topDailyPill.classList.add('can-extend');
       dom.topDailyIcon.textContent = '🔥';
-      dom.topDailyText.textContent = status.count === 1 ? '1 Tag · heute!' : `${status.count} Tage · heute!`;
+      const progressTag = prog.sentences > 0 && (prog.sentences / prog.goalSentences) >= (prog.words / prog.goalWords)
+        ? `${prog.sentences}/${prog.goalSentences} S`
+        : `${prog.words}/${prog.goalWords} W`;
+      dom.topDailyText.textContent = `${status.count}T · ${progressTag}`;
     } else {
       dom.topDailyIcon.textContent = '📅';
-      dom.topDailyText.textContent = '0 Tage';
+      if (prog.words > 0 || prog.sentences > 0) {
+        const progressTag = prog.sentences > 0 && (prog.sentences / prog.goalSentences) >= (prog.words / prog.goalWords)
+          ? `${prog.sentences}/${prog.goalSentences} Sätze`
+          : `${prog.words}/${prog.goalWords} Wörter`;
+        dom.topDailyText.textContent = progressTag;
+      } else {
+        dom.topDailyText.textContent = `0/${prog.goalWords} W`;
+      }
     }
 
     if (justStamped) {
@@ -1522,13 +1540,20 @@ function renderDailyStreak({ justStamped = false } = {}) {
     }
   }
   if (dom.dailySubtitle) {
+    const wWord = prog.goalWords === 1 ? 'Wort' : 'Wörter';
+    const sWord = prog.goalSentences === 1 ? 'Satz' : 'Sätze';
     if (status.practicedToday) {
-      const wordLabel = todayWords === 1 ? '1 Wort' : `${todayWords} Wörter`;
-      dom.dailySubtitle.textContent = `Super! Heute schon ${wordLabel} richtig geschrieben ✓ — morgen geht die Serie weiter!`;
-    } else if (status.canExtendToday) {
-      dom.dailySubtitle.textContent = `Schreibe heute 1 Wort richtig, um deine ${status.count}-Tage-Serie fortzusetzen (+Tages-Bonus)!`;
+      const doneSummary = prog.words > 0 || prog.sentences > 0
+        ? ` (${prog.words} ${prog.words === 1 ? 'Wort' : 'Wörter'}, ${prog.sentences} ${prog.sentences === 1 ? 'Satz' : 'Sätze'} heute)`
+        : '';
+      dom.dailySubtitle.textContent = `Tagesziel geschafft ✓${doneSummary} — morgen geht die Serie weiter!`;
     } else {
-      dom.dailySubtitle.textContent = 'Schreibe heute 1 Wort richtig, um deine tägliche Serie zu starten (+15 ⭐ Tages-Bonus)!';
+      const remW = Math.max(0, prog.goalWords - prog.words);
+      const remS = Math.max(0, prog.goalSentences - prog.sentences);
+      const actionHint = status.canExtendToday
+        ? `um deine ${status.count}-Tage-Serie fortzusetzen`
+        : 'für die heutige Tage-Serie (+15 ⭐)';
+      dom.dailySubtitle.textContent = `Tagesziel: ${prog.words}/${prog.goalWords} ${wWord} oder ${prog.sentences}/${prog.goalSentences} ${sWord} — noch ${remW} ${remW === 1 ? 'Wort' : 'Wörter'} oder ${remS} ${remS === 1 ? 'Satz' : 'Sätze'} ${actionHint}!`;
     }
   }
 
@@ -1540,13 +1565,17 @@ function renderDailyStreak({ justStamped = false } = {}) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
       const key = getLocalDateKey(d);
       const count = history[key] || 0;
-      const practiced = count > 0;
       const isToday = offset === 0;
+      const practiced = isToday ? status.practicedToday : count > 0;
       const label = isToday ? 'Heute' : dayNames[d.getDay()];
       const dateStr = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`;
-      const tooltip = practiced
-        ? `${label} (${dateStr}): ${count} ${count === 1 ? 'Wort' : 'Wörter'} geübt`
-        : `${label} (${dateStr}): noch nicht geübt`;
+      const tooltip = isToday
+        ? (practiced
+          ? `Heute (${dateStr}): Tagesziel erreicht ✓ (${prog.words} W / ${prog.sentences} S)`
+          : `Heute (${dateStr}): ${prog.words}/${prog.goalWords} Wörter oder ${prog.sentences}/${prog.goalSentences} Sätze`)
+        : (practiced
+          ? `${label} (${dateStr}): Tagesziel geschafft ✓`
+          : `${label} (${dateStr}): noch nicht geübt`);
 
       pills.push(`
         <div class="day-pill ${practiced ? 'practiced' : ''} ${isToday ? 'is-today' : ''} ${isToday && justStamped ? 'just-stamped' : ''}" title="${escapeHtml(tooltip)}">
@@ -1892,6 +1921,9 @@ function renderSettingsOptions() {
   if (dom.optEnablePoints) dom.optEnablePoints.checked = isGamificationEnabled('enablePoints');
   if (dom.optEnableRanks) dom.optEnableRanks.checked = isGamificationEnabled('enableRanks');
   if (dom.optEnableDailyStreak) dom.optEnableDailyStreak.checked = isGamificationEnabled('enableDailyStreak');
+  if (dom.optDailyGoalWords) dom.optDailyGoalWords.value = String(appState.options.dailyGoalWords ?? 10);
+  if (dom.optDailyGoalSentences) dom.optDailyGoalSentences.value = String(appState.options.dailyGoalSentences ?? 5);
+  if (dom.dailyGoalInputs) dom.dailyGoalInputs.classList.toggle('is-muted', !isGamificationEnabled('enableDailyStreak'));
   if (dom.optEnableScoreboard) dom.optEnableScoreboard.checked = isGamificationEnabled('enableScoreboard');
   if (dom.optEnableTierbuch) dom.optEnableTierbuch.checked = isGamificationEnabled('enableTierbuch');
 
@@ -2598,6 +2630,27 @@ function bindEvents() {
       syncAfterGamificationChange('✓ Gamification-Einstellung gespeichert (localStorage)');
     });
   });
+
+  const handleDailyGoalChange = () => {
+    const rawW = Math.round(Number(dom.optDailyGoalWords?.value));
+    const rawS = Math.round(Number(dom.optDailyGoalSentences?.value));
+    appState.options.dailyGoalWords = Number.isFinite(rawW) ? Math.min(50, Math.max(1, rawW)) : 10;
+    appState.options.dailyGoalSentences = Number.isFinite(rawS) ? Math.min(30, Math.max(1, rawS)) : 5;
+    if (dom.optDailyGoalWords) dom.optDailyGoalWords.value = String(appState.options.dailyGoalWords);
+    if (dom.optDailyGoalSentences) dom.optDailyGoalSentences.value = String(appState.options.dailyGoalSentences);
+    const evalRes = evaluateDailyGoal(appState);
+    if (evalRes.justCompletedGoal && isGamificationEnabled('enablePoints') && evalRes.dailyBonusPoints > 0) {
+      appState.totalPoints = (appState.totalPoints || 0) + evalRes.dailyBonusPoints;
+      sessionPoints += evalRes.dailyBonusPoints;
+      updatePointsDisplay({ gained: evalRes.dailyBonusPoints });
+    }
+    saveState(appState);
+    renderDailyStreak({ justStamped: evalRes.justCompletedGoal });
+    renderScoreboard();
+    flashSaveStatus(`✓ Tagesziel gespeichert (${appState.options.dailyGoalWords} Wörter oder ${appState.options.dailyGoalSentences} Sätze)`);
+  };
+  dom.optDailyGoalWords?.addEventListener('change', handleDailyGoalChange);
+  dom.optDailyGoalSentences?.addEventListener('change', handleDailyGoalChange);
 
   dom.btnGamificationAllOn?.addEventListener('click', () => {
     GAMIFICATION_KEYS.forEach(key => {

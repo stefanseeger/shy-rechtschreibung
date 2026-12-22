@@ -3,7 +3,7 @@
  * Keeps custom words, sentences, LRS/savanna options, and discovered Tierbuch animals.
  */
 
-import { DEFAULT_WORDS, WORD_PRESETS, DEFAULT_SENTENCES, DEFAULT_DICTATION, DEFAULT_OPTIONS } from './data.js?v=11';
+import { DEFAULT_WORDS, WORD_PRESETS, DEFAULT_SENTENCES, DEFAULT_DICTATION, DEFAULT_OPTIONS } from './data.js?v=12';
 
 const STORAGE_KEY = 'savannen_woerter_data_v1';
 
@@ -42,11 +42,116 @@ export function getEffectiveDailyStreak(state, now = new Date()) {
 }
 
 /**
- * Record a correct answer for today and advance the daily streak on the first practice of the day.
+ * Return normalized daily progress for today along with the configured word/sentence goals.
  */
-export function recordDailyPractice(state, now = new Date()) {
+export function getTodayDailyProgress(state, now = new Date()) {
+  const today = getLocalDateKey(now);
+  const goalWords = Math.min(50, Math.max(1, Math.round(Number(state?.options?.dailyGoalWords) || 10)));
+  const goalSentences = Math.min(30, Math.max(1, Math.round(Number(state?.options?.dailyGoalSentences) || 5)));
+
+  const raw = state?.dailyProgress && typeof state.dailyProgress === 'object' ? state.dailyProgress : null;
+  const isToday = raw && raw.date === today;
+
+  const words = isToday ? Math.max(0, Math.floor(Number(raw.words) || 0)) : 0;
+  const sentences = isToday ? Math.max(0, Math.floor(Number(raw.sentences) || 0)) : 0;
+  const completed = state?.lastPracticeDate === today || (isToday && Boolean(raw.completed));
+
+  return {
+    date: today,
+    words,
+    sentences,
+    completed,
+    goalWords,
+    goalSentences
+  };
+}
+
+/**
+ * Evaluate whether today's accumulated progress satisfies the configured daily goal
+ * (at least dailyGoalWords correct words OR dailyGoalSentences correct sentences).
+ * Advances dailyStreak once per calendar day when the goal is first met.
+ */
+export function evaluateDailyGoal(state, now = new Date()) {
   const today = getLocalDateKey(now);
   const yesterday = getOffsetDateKey(-1, now);
+  const prog = getTodayDailyProgress(state, now);
+
+  state.dailyProgress = {
+    date: today,
+    words: prog.words,
+    sentences: prog.sentences,
+    completed: prog.completed
+  };
+
+  if (prog.completed) {
+    const count = Math.max(1, Number(state.dailyStreak) || 1);
+    state.dailyStreak = count;
+    return {
+      isFirstToday: false,
+      justCompletedGoal: false,
+      dailyStreak: count,
+      isNewDailyRecord: false,
+      dailyBonusPoints: 0,
+      todayWords: prog.words,
+      todaySentences: prog.sentences,
+      goalWords: prog.goalWords,
+      goalSentences: prog.goalSentences,
+      completed: true
+    };
+  }
+
+  const metGoal = prog.words >= prog.goalWords || prog.sentences >= prog.goalSentences;
+  if (!metGoal) {
+    return {
+      isFirstToday: false,
+      justCompletedGoal: false,
+      dailyStreak: getEffectiveDailyStreak(state, now).count,
+      isNewDailyRecord: false,
+      dailyBonusPoints: 0,
+      todayWords: prog.words,
+      todaySentences: prog.sentences,
+      goalWords: prog.goalWords,
+      goalSentences: prog.goalSentences,
+      completed: false
+    };
+  }
+
+  // Daily goal reached for the first time today!
+  const nextStreak = state.lastPracticeDate === yesterday
+    ? Math.max(1, Number(state.dailyStreak) || 0) + 1
+    : 1;
+
+  const prevBest = Math.max(0, Number(state.bestDailyStreak) || 0);
+  const isNewDailyRecord = nextStreak > prevBest && nextStreak >= 2;
+
+  state.dailyStreak = nextStreak;
+  state.lastPracticeDate = today;
+  state.bestDailyStreak = Math.max(prevBest, nextStreak);
+  state.dailyProgress.completed = true;
+
+  // Friendly daily practice bonus (15 pts Day 1, 20 pts Day 2, 25 pts Day 3+)
+  const dailyBonusPoints = nextStreak >= 3 ? 25 : (nextStreak === 2 ? 20 : 15);
+
+  return {
+    isFirstToday: true,
+    justCompletedGoal: true,
+    dailyStreak: nextStreak,
+    isNewDailyRecord,
+    dailyBonusPoints,
+    todayWords: prog.words,
+    todaySentences: prog.sentences,
+    goalWords: prog.goalWords,
+    goalSentences: prog.goalSentences,
+    completed: true
+  };
+}
+
+/**
+ * Record a correct answer ('word' or 'sentence') for today and advance the daily streak
+ * once today's configurable goal (e.g. 10 words OR 5 sentences) is reached.
+ */
+export function recordDailyPractice(state, { kind = 'word', now = new Date() } = {}) {
+  const today = getLocalDateKey(now);
 
   if (!state.practiceHistory || typeof state.practiceHistory !== 'object') {
     state.practiceHistory = {};
@@ -62,39 +167,15 @@ export function recordDailyPractice(state, now = new Date()) {
     }
   }
 
-  if (state.lastPracticeDate === today) {
-    const count = Math.max(1, Number(state.dailyStreak) || 1);
-    state.dailyStreak = count;
-    return {
-      isFirstToday: false,
-      dailyStreak: count,
-      isNewDailyRecord: false,
-      dailyBonusPoints: 0,
-      todayCount: state.practiceHistory[today]
-    };
-  }
-
-  const nextStreak = state.lastPracticeDate === yesterday
-    ? Math.max(1, Number(state.dailyStreak) || 0) + 1
-    : 1;
-
-  const prevBest = Math.max(0, Number(state.bestDailyStreak) || 0);
-  const isNewDailyRecord = nextStreak > prevBest && nextStreak >= 2;
-
-  state.dailyStreak = nextStreak;
-  state.lastPracticeDate = today;
-  state.bestDailyStreak = Math.max(prevBest, nextStreak);
-
-  // Friendly daily practice bonus (15 pts Day 1, 20 pts Day 2, 25 pts Day 3+)
-  const dailyBonusPoints = nextStreak >= 3 ? 25 : (nextStreak === 2 ? 20 : 15);
-
-  return {
-    isFirstToday: true,
-    dailyStreak: nextStreak,
-    isNewDailyRecord,
-    dailyBonusPoints,
-    todayCount: state.practiceHistory[today]
+  const prog = getTodayDailyProgress(state, now);
+  state.dailyProgress = {
+    date: today,
+    words: prog.words + (kind === 'sentence' ? 0 : 1),
+    sentences: prog.sentences + (kind === 'sentence' ? 1 : 0),
+    completed: prog.completed
   };
+
+  return evaluateDailyGoal(state, now);
 }
 
 /**
@@ -197,6 +278,7 @@ export function getDefaultState() {
     dailyStreak: 0,
     bestDailyStreak: 0,
     lastPracticeDate: null,
+    dailyProgress: null,
     practiceHistory: {}
   };
 }
@@ -242,6 +324,10 @@ export function loadState() {
     options.dictationRate = Number.isFinite(dRate) ? Math.min(1.2, Math.max(0.45, dRate)) : base.options.dictationRate;
     const dPause = Number(options.dictationPauseSec);
     options.dictationPauseSec = Number.isFinite(dPause) ? Math.min(30, Math.max(1, Math.round(dPause))) : base.options.dictationPauseSec;
+    const gWords = Number(options.dailyGoalWords);
+    options.dailyGoalWords = Number.isFinite(gWords) ? Math.min(50, Math.max(1, Math.round(gWords))) : base.options.dailyGoalWords;
+    const gSentences = Number(options.dailyGoalSentences);
+    options.dailyGoalSentences = Number.isFinite(gSentences) ? Math.min(30, Math.max(1, Math.round(gSentences))) : base.options.dailyGoalSentences;
 
     const discoveredAnimals = Array.isArray(parsed.discoveredAnimals)
       ? [...new Set(parsed.discoveredAnimals.map(String))]
@@ -292,6 +378,16 @@ export function loadState() {
       ? parsed.lastPracticeDate
       : null;
 
+    let dailyProgress = null;
+    if (parsed.dailyProgress && typeof parsed.dailyProgress === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.dailyProgress.date || '')) {
+      dailyProgress = {
+        date: parsed.dailyProgress.date,
+        words: Math.max(0, Math.floor(Number(parsed.dailyProgress.words) || 0)),
+        sentences: Math.max(0, Math.floor(Number(parsed.dailyProgress.sentences) || 0)),
+        completed: Boolean(parsed.dailyProgress.completed)
+      };
+    }
+
     const practiceHistory = {};
     if (parsed.practiceHistory && typeof parsed.practiceHistory === 'object') {
       for (const [dateKey, count] of Object.entries(parsed.practiceHistory)) {
@@ -317,6 +413,7 @@ export function loadState() {
       dailyStreak,
       bestDailyStreak,
       lastPracticeDate,
+      dailyProgress,
       practiceHistory
     };
 

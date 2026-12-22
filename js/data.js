@@ -673,6 +673,8 @@ export const DEFAULT_OPTIONS = {
   enablePoints: true,
   enableRanks: true,
   enableDailyStreak: true,
+  dailyGoalWords: 10,     // Minimum correct words per day for daily streak
+  dailyGoalSentences: 5,  // OR minimum correct sentences per day for daily streak
   enableScoreboard: true,
   enableTierbuch: true
 };
