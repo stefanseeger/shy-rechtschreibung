@@ -1,5 +1,5 @@
 /**
- * 17 handcrafted storybook-style SVG illustrations for the Shy Safari savanna.
+ * 30 handcrafted storybook-style SVG illustrations for the Shy Safari savanna.
  * All animals face RIGHT by default so horizontal mirroring (.facing-left) works naturally.
  */
 
@@ -522,6 +522,381 @@ export const ANIMAL_SVGS = {
       <!-- Kind eye -->
       <circle cx="126" cy="47" r="2.8" fill="#1F2226"/>
       <circle cx="127" cy="46.2" r="1" fill="#FFFFFF"/>
+    </svg>
+  `,
+
+  // ---------------------------------------------------------------------------
+  // ADDITIONAL COMMON ANIMALS (Häufig)
+  // ---------------------------------------------------------------------------
+
+  impala: `
+    <svg viewBox="0 0 124 112" width="100" height="90" aria-hidden="true">
+      <!-- Tail -->
+      <path d="M23 58 Q16 66 19 76" stroke="#F8F1E1" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M20 62 Q17 69 19 75" stroke="#2D2218" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <!-- Far legs -->
+      <path d="M35 70 L32 104 M78 70 L82 104" stroke="#A66A36" stroke-width="4.2" stroke-linecap="round"/>
+      <!-- Near legs -->
+      <path d="M42 70 L40 105 M72 70 L75 105" stroke="#C98344" stroke-width="4.8" stroke-linecap="round"/>
+      <path d="M31 104 H34 M39 105 H42 M74 105 H77 M81 104 H84" stroke="#2D2218" stroke-width="3.6" stroke-linecap="round"/>
+      <!-- Sleek body -->
+      <ellipse cx="56" cy="60" rx="30" ry="15" fill="#C98344"/>
+      <ellipse cx="56" cy="54" rx="26" ry="8" fill="#B56E32"/>
+      <path d="M34 68 Q56 76 77 67 Q56 70 34 68Z" fill="#FFF7E8"/>
+      <!-- Neck -->
+      <path d="M75 56 Q85 41 90 29" stroke="#C98344" stroke-width="11.5" stroke-linecap="round" fill="none"/>
+      <!-- Lyre-shaped curved horns -->
+      <path d="M88 23 C81 11 76 9 84 4" stroke="#473322" stroke-width="3.1" stroke-linecap="round" fill="none"/>
+      <path d="M93 22 C88 10 86 8 96 5" stroke="#5A422D" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <!-- Ear -->
+      <ellipse cx="84" cy="26" rx="6.5" ry="3.2" transform="rotate(-24 84 26)" fill="#C98344"/>
+      <!-- Head -->
+      <ellipse cx="97" cy="31" rx="11.5" ry="7" fill="#D59050"/>
+      <ellipse cx="104" cy="33" rx="5" ry="3.8" fill="#FFF3DE"/>
+      <!-- Eye & nose -->
+      <circle cx="97" cy="29.5" r="2.2" fill="#23160C"/>
+      <circle cx="97.8" cy="28.8" r="0.8" fill="#FFFFFF"/>
+      <circle cx="108" cy="32.5" r="2" fill="#3B2818"/>
+    </svg>
+  `,
+
+  mongoose: `
+    <svg viewBox="0 0 112 72" width="90" height="58" aria-hidden="true">
+      <!-- Bushy tapering tail -->
+      <path d="M28 45 Q12 42 7 32" stroke="#8C6D4C" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M12 37 Q7 34 6 30" stroke="#4F3923" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <!-- Quick little legs -->
+      <path d="M38 52 L36 65 M47 52 L46 66 M68 52 L70 66 M76 52 L79 65" stroke="#7A5C3D" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- Long agile body -->
+      <ellipse cx="56" cy="44" rx="28" ry="12" fill="#A6855E"/>
+      <ellipse cx="56" cy="49" rx="21" ry="6" fill="#C9AE8A"/>
+      <!-- Subtle banded back stripes -->
+      <path d="M40 34 Q42 42 40 48 M48 33 Q50 42 48 49 M56 33 Q58 42 56 49 M64 34 Q66 42 64 48" stroke="#6E5133" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.7"/>
+      <!-- Curious head -->
+      <ellipse cx="86" cy="34" rx="13" ry="9" fill="#B5936B"/>
+      <ellipse cx="96" cy="36" rx="7" ry="4.5" fill="#D5BA96"/>
+      <!-- Small round ear -->
+      <circle cx="77" cy="28" r="4" fill="#7D5E3E"/>
+      <!-- Bright eye & nose -->
+      <circle cx="89" cy="32.5" r="2.2" fill="#1F150C"/>
+      <circle cx="89.8" cy="31.8" r="0.8" fill="#FFFFFF"/>
+      <ellipse cx="102" cy="35.5" rx="2.4" ry="1.8" fill="#3B2818"/>
+    </svg>
+  `,
+
+  guineafowl: `
+    <svg viewBox="0 0 100 88" width="80" height="70" aria-hidden="true">
+      <!-- Legs -->
+      <path d="M44 63 L42 80 M54 63 L56 80" stroke="#5A4B42" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M38 80 H46 M52 80 H60" stroke="#5A4B42" stroke-width="2.8" stroke-linecap="round"/>
+      <!-- Plump dark speckled body -->
+      <path d="M16 48 C18 28 42 22 64 32 C76 38 78 55 64 63 C46 70 22 64 16 48Z" fill="#3B424E"/>
+      <!-- Pearly white polka dots -->
+      <g fill="#F4F6F9" opacity="0.9">
+        <circle cx="28" cy="46" r="1.8"/><circle cx="35" cy="40" r="1.8"/><circle cx="43" cy="36" r="1.8"/>
+        <circle cx="51" cy="38" r="1.8"/><circle cx="59" cy="42" r="1.8"/><circle cx="33" cy="51" r="1.8"/>
+        <circle cx="41" cy="47" r="1.8"/><circle cx="49" cy="48" r="1.8"/><circle cx="57" cy="51" r="1.8"/>
+        <circle cx="45" cy="56" r="1.8"/><circle cx="53" cy="57" r="1.8"/><circle cx="64" cy="49" r="1.8"/>
+      </g>
+      <!-- Neck & blue-white head -->
+      <path d="M64 38 Q74 28 77 20" stroke="#5A7EA3" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <circle cx="79" cy="18" r="8.5" fill="#7BA6CC"/>
+      <!-- Helmet crest -->
+      <path d="M74 11 Q79 3 85 11Z" fill="#C98A42"/>
+      <!-- Red wattle & beak -->
+      <ellipse cx="83" cy="24" rx="3.2" ry="4.5" fill="#D44D45"/>
+      <path d="M86 17 L95 20 L86 22Z" fill="#E3A84B"/>
+      <!-- Eye -->
+      <circle cx="81.5" cy="17" r="2" fill="#1A1D24"/>
+      <circle cx="82.2" cy="16.3" r="0.7" fill="#FFFFFF"/>
+    </svg>
+  `,
+
+  tortoise: `
+    <svg viewBox="0 0 112 72" width="90" height="58" aria-hidden="true">
+      <!-- Tiny tail -->
+      <path d="M19 52 L11 55" stroke="#8C7B5A" stroke-width="4" stroke-linecap="round"/>
+      <!-- Sturdy textured legs -->
+      <rect x="24" y="48" width="13" height="17" rx="5" fill="#8C7B5A"/>
+      <rect x="64" y="48" width="13" height="17" rx="5" fill="#9E8C68"/>
+      <!-- Head & neck extending right -->
+      <path d="M76 46 Q88 45 94 39" stroke="#9E8C68" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <ellipse cx="97" cy="38" rx="10" ry="7.5" fill="#A89672"/>
+      <circle cx="100" cy="36.5" r="2.1" fill="#1F1810"/>
+      <circle cx="100.7" cy="35.8" r="0.75" fill="#FFFFFF"/>
+      <path d="M97 42 Q102 43 105 41" stroke="#6B5B40" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      <!-- Domed leopard tortoise shell -->
+      <path d="M18 52 C18 22 40 12 56 14 C74 16 84 32 84 52 Z" fill="#C9984A"/>
+      <!-- Shell rim -->
+      <rect x="15" y="48" width="71" height="8" rx="4" fill="#825E2C"/>
+      <!-- Geometric shell scutes -->
+      <g fill="#6B4A22" opacity="0.82">
+        <polygon points="36,24 48,20 52,32 38,34"/>
+        <polygon points="52,20 66,24 64,34 54,32"/>
+        <polygon points="26,37 38,36 40,46 24,46"/>
+        <polygon points="42,36 58,36 58,46 42,46"/>
+        <polygon points="60,36 74,37 76,46 60,46"/>
+      </g>
+    </svg>
+  `,
+
+  // ---------------------------------------------------------------------------
+  // ADDITIONAL UNCOMMON ANIMALS (Ungewöhnlich — ab 3er-Serie)
+  // ---------------------------------------------------------------------------
+
+  hyena: `
+    <svg viewBox="0 0 126 98" width="102" height="80" aria-hidden="true">
+      <!-- Bushy tail -->
+      <path d="M24 54 Q14 63 17 74" stroke="#634B36" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <!-- Sloping hyena legs (shorter back, taller front) -->
+      <path d="M35 62 L33 90 M44 62 L43 91 M74 56 L75 91 M83 56 L86 90" stroke="#9E825E" stroke-width="6.5" stroke-linecap="round"/>
+      <!-- Shaggy neck mane -->
+      <path d="M52 34 L62 24 L74 23 L84 28 L80 42 L54 44Z" fill="#6E5239"/>
+      <!-- Sloping body -->
+      <path d="M24 52 C26 38 48 30 74 32 C88 33 94 45 86 58 C74 68 34 68 24 52Z" fill="#BA9A6E"/>
+      <!-- Dark hyena spots -->
+      <g fill="#4E3824" opacity="0.8">
+        <circle cx="38" cy="48" r="3.4"/><circle cx="49" cy="43" r="3.8"/><circle cx="60" cy="47" r="3.5"/>
+        <circle cx="46" cy="56" r="3"/><circle cx="58" cy="57" r="3.2"/><circle cx="71" cy="46" r="3.4"/>
+        <circle cx="72" cy="56" r="2.8"/>
+      </g>
+      <!-- Rounded ears -->
+      <circle cx="88" cy="24" r="6.5" fill="#9E8058"/>
+      <circle cx="96" cy="23" r="6.5" fill="#B5956B"/>
+      <circle cx="96" cy="23" r="3.5" fill="#6B4D35"/>
+      <!-- Head & dark muzzle -->
+      <ellipse cx="99" cy="36" rx="14" ry="11" fill="#C4A478"/>
+      <ellipse cx="110" cy="39" rx="7.5" ry="6" fill="#4B3726"/>
+      <!-- Friendly eye & grin -->
+      <circle cx="100" cy="33.5" r="2.4" fill="#1F150C"/>
+      <circle cx="100.8" cy="32.7" r="0.85" fill="#FFFFFF"/>
+      <circle cx="115.5" cy="38" r="2.2" fill="#21160E"/>
+    </svg>
+  `,
+
+  jackal: `
+    <svg viewBox="0 0 120 92" width="96" height="74" aria-hidden="true">
+      <!-- Fluffy dark-tipped tail -->
+      <path d="M25 50 Q10 56 12 72" stroke="#C99452" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M13 62 Q10 68 12 73" stroke="#2D2724" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+      <!-- Slender legs -->
+      <path d="M35 60 L33 85 M43 60 L42 86 M72 60 L73 86 M80 60 L82 85" stroke="#BA8443" stroke-width="4.8" stroke-linecap="round"/>
+      <!-- Body with silver-black saddle -->
+      <ellipse cx="56" cy="52" rx="28" ry="14" fill="#D49D5A"/>
+      <path d="M32 45 C42 36 68 36 78 44 C70 51 42 52 32 45Z" fill="#464A52"/>
+      <path d="M36 45 Q56 41 74 44" stroke="#B6BCC6" stroke-width="2" stroke-dasharray="3 3" fill="none"/>
+      <!-- Neck & head -->
+      <path d="M74 47 L88 30" stroke="#D49D5A" stroke-width="12" stroke-linecap="round"/>
+      <!-- Tall pointed fox-like ears -->
+      <polygon points="82,25 85,9 92,22" fill="#C48C48"/>
+      <polygon points="90,23 95,8 100,23" fill="#D49D5A"/>
+      <polygon points="92,21 95,12 98,21" fill="#F2D4B0"/>
+      <!-- Pointed snout -->
+      <ellipse cx="95" cy="31" rx="12" ry="8.5" fill="#DCA562"/>
+      <path d="M101 29 L115 33 L101 37Z" fill="#E8B97E"/>
+      <!-- Eye & nose -->
+      <circle cx="96" cy="29.5" r="2.2" fill="#1F150C"/>
+      <circle cx="96.8" cy="28.8" r="0.8" fill="#FFFFFF"/>
+      <circle cx="115" cy="33" r="2.1" fill="#231914"/>
+    </svg>
+  `,
+
+  pelican: `
+    <svg viewBox="0 0 120 100" width="96" height="80" aria-hidden="true">
+      <!-- Webbed orange feet -->
+      <path d="M44 72 L42 90 M56 72 L58 90" stroke="#E08B35" stroke-width="4" stroke-linecap="round"/>
+      <path d="M36 90 L48 90 M52 90 L64 90" stroke="#E08B35" stroke-width="4" stroke-linecap="round"/>
+      <!-- Plump creamy-white body -->
+      <ellipse cx="48" cy="58" rx="31" ry="20" fill="#FAF6EE"/>
+      <!-- Soft folded wing -->
+      <path d="M22 54 C30 42 58 42 68 56 C56 66 32 66 22 54Z" fill="#E8DFCE"/>
+      <path d="M26 56 C36 52 54 52 64 58" stroke="#CFC4B0" stroke-width="2" fill="none"/>
+      <!-- Graceful S-curve neck -->
+      <path d="M68 50 C78 42 74 24 82 18" stroke="#FAF6EE" stroke-width="12" stroke-linecap="round" fill="none"/>
+      <!-- Head -->
+      <circle cx="84" cy="19" r="9.5" fill="#FAF6EE"/>
+      <!-- Iconic big yellow pelican pouch & long beak -->
+      <path d="M90 16 L116 20 L114 23 L90 21Z" fill="#E69B38"/>
+      <path d="M90 21 L114 23 C112 36 96 38 88 26Z" fill="#F7C957"/>
+      <!-- Eye -->
+      <circle cx="86" cy="17.5" r="2.2" fill="#1E1A16"/>
+      <circle cx="86.7" cy="16.8" r="0.8" fill="#FFFFFF"/>
+    </svg>
+  `,
+
+  buffalo: `
+    <svg viewBox="0 0 144 106" width="118" height="86" aria-hidden="true">
+      <!-- Tail -->
+      <path d="M20 56 Q11 66 14 78" stroke="#3B332E" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <ellipse cx="14" cy="80" rx="3.5" ry="5" fill="#231E1B"/>
+      <!-- Heavy legs -->
+      <rect x="30" y="68" width="12" height="30" rx="5" fill="#3B332E"/>
+      <rect x="46" y="69" width="12" height="30" rx="5" fill="#4A403A"/>
+      <rect x="78" y="68" width="12" height="30" rx="5" fill="#3B332E"/>
+      <rect x="92" y="69" width="12" height="30" rx="5" fill="#4A403A"/>
+      <!-- Massive muscular body -->
+      <ellipse cx="64" cy="54" rx="44" ry="26" fill="#453C37"/>
+      <ellipse cx="74" cy="43" rx="28" ry="18" fill="#3B332E"/>
+      <!-- Ear -->
+      <ellipse cx="100" cy="40" rx="7" ry="4" transform="rotate(-15 100 40)" fill="#3B332E"/>
+      <!-- Strong head -->
+      <ellipse cx="114" cy="48" rx="17" ry="14" fill="#4A403A"/>
+      <ellipse cx="126" cy="52" rx="8" ry="7" fill="#332C28"/>
+      <!-- Iconic sweeping Cape buffalo horns (boss + upward tips) -->
+      <path d="M104 34 C94 26 90 38 96 44 M114 34 C124 22 134 30 130 40" stroke="#7A7065" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M102 33 Q111 29 120 33" stroke="#635A50" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <!-- Eye & nostrils -->
+      <circle cx="116" cy="45" r="2.5" fill="#171310"/>
+      <circle cx="116.8" cy="44.2" r="0.85" fill="#FFFFFF"/>
+      <circle cx="130" cy="52" r="1.8" fill="#1F1916"/>
+    </svg>
+  `,
+
+  // ---------------------------------------------------------------------------
+  // ADDITIONAL RARE ANIMALS (Selten — ab 5er-Serie)
+  // ---------------------------------------------------------------------------
+
+  serval: `
+    <svg viewBox="0 0 124 106" width="100" height="86" aria-hidden="true">
+      <!-- Short banded tail -->
+      <path d="M26 56 Q16 64 19 74" stroke="#E0AC52" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <path d="M18 66 L22 68 M17 72 L21 73" stroke="#2D2218" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- Extra-long elegant legs -->
+      <path d="M36 66 L34 99 M44 66 L43 100 M74 64 L75 100 M82 64 L84 99" stroke="#D9A348" stroke-width="5.2" stroke-linecap="round"/>
+      <!-- Slender golden body -->
+      <ellipse cx="58" cy="56" rx="28" ry="13" fill="#E6B35A"/>
+      <path d="M38 64 Q58 70 76 64" stroke="#FAF0D4" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <!-- Spots & neck stripes -->
+      <g fill="#362618">
+        <circle cx="40" cy="53" r="2.6"/><circle cx="49" cy="50" r="2.8"/><circle cx="58" cy="54" r="2.7"/>
+        <circle cx="67" cy="50" r="2.6"/><circle cx="51" cy="59" r="2.3"/><circle cx="63" cy="60" r="2.4"/>
+      </g>
+      <!-- Graceful long neck -->
+      <path d="M76 50 L89 31" stroke="#E6B35A" stroke-width="11" stroke-linecap="round"/>
+      <!-- Signature HUGE serval ears -->
+      <ellipse cx="85" cy="15" rx="5.5" ry="11" transform="rotate(-12 85 15)" fill="#D9A348" stroke="#362618" stroke-width="1.5"/>
+      <ellipse cx="94" cy="14" rx="5.8" ry="11.5" transform="rotate(8 94 14)" fill="#E6B35A" stroke="#362618" stroke-width="1.5"/>
+      <ellipse cx="94" cy="15" rx="3" ry="7" transform="rotate(8 94 15)" fill="#F7D9B4"/>
+      <!-- Small cat head -->
+      <ellipse cx="96" cy="30" rx="11" ry="8" fill="#EBB962"/>
+      <ellipse cx="104" cy="32" rx="4.5" ry="3.6" fill="#FFF3D9"/>
+      <!-- Eye & pink-brown nose -->
+      <circle cx="98" cy="28.5" r="2.2" fill="#21150C"/>
+      <circle cx="98.8" cy="27.8" r="0.8" fill="#FFFFFF"/>
+      <circle cx="107" cy="31.5" r="1.8" fill="#7D4A36"/>
+    </svg>
+  `,
+
+  secretarybird: `
+    <svg viewBox="0 0 116 122" width="94" height="98" aria-hidden="true">
+      <!-- Long crane-like legs with black "shorts" feathers -->
+      <path d="M48 76 L46 114 M58 76 L62 114" stroke="#D9A86C" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M41 114 H51 M57 114 H67" stroke="#C49256" stroke-width="3" stroke-linecap="round"/>
+      <path d="M44 66 L52 66 L50 82 L44 82Z M54 66 L62 66 L62 82 L56 82Z" fill="#2A2D34"/>
+      <!-- Long graceful tail feathers -->
+      <path d="M32 62 L8 82 M34 65 L14 88" stroke="#2A2D34" stroke-width="3.8" stroke-linecap="round"/>
+      <!-- Pale grey-white body -->
+      <ellipse cx="52" cy="56" rx="22" ry="15" fill="#E8ECEF"/>
+      <!-- Black wingtips -->
+      <path d="M32 54 C42 48 60 50 68 60 C56 66 38 64 32 54Z" fill="#323640"/>
+      <!-- Tall neck -->
+      <path d="M64 47 Q72 34 74 22" stroke="#E8ECEF" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <!-- Iconic quill-pen crest feathers behind head! -->
+      <path d="M70 18 L54 8 M69 21 L52 16 M70 23 L56 23" stroke="#2A2D34" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- Head with bright orange-red face patch -->
+      <circle cx="77" cy="20" r="8.5" fill="#E8ECEF"/>
+      <ellipse cx="81" cy="20" rx="5.5" ry="4" fill="#E86A33"/>
+      <!-- Hooked raptor beak -->
+      <path d="M85 18 Q94 18 93 24 L85 22Z" fill="#4A4E57"/>
+      <!-- Eye -->
+      <circle cx="80.5" cy="19.5" r="2" fill="#1A1C22"/>
+      <circle cx="81.2" cy="18.8" r="0.7" fill="#FFFFFF"/>
+    </svg>
+  `,
+
+  aardvark: `
+    <svg viewBox="0 0 132 88" width="106" height="70" aria-hidden="true">
+      <!-- Thick tapering kangaroo-like tail -->
+      <path d="M28 54 Q10 62 6 76" stroke="#B59582" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <!-- Digging legs -->
+      <rect x="34" y="56" width="11" height="23" rx="5" fill="#9E7E6C"/>
+      <rect x="74" y="56" width="11" height="23" rx="5" fill="#9E7E6C"/>
+      <!-- Arched dusty-pink/tan body -->
+      <ellipse cx="58" cy="48" rx="34" ry="20" fill="#C4A491"/>
+      <ellipse cx="58" cy="40" rx="26" ry="11" fill="#D1B3A1" opacity="0.5"/>
+      <!-- Long rabbit-like ears! -->
+      <ellipse cx="86" cy="18" rx="4.8" ry="13" transform="rotate(-18 86 18)" fill="#B59582"/>
+      <ellipse cx="94" cy="16" rx="5" ry="13.5" transform="rotate(6 94 16)" fill="#C4A491"/>
+      <ellipse cx="94" cy="17" rx="2.6" ry="9" transform="rotate(6 94 17)" fill="#E3B8A8"/>
+      <!-- Long tubular pig-like snout -->
+      <path d="M84 36 C96 34 114 40 124 46 C125 51 118 55 110 53 C98 51 86 50 82 46Z" fill="#CCAFA0"/>
+      <ellipse cx="123" cy="49" rx="3.5" ry="5" fill="#D99B8C"/>
+      <!-- Cute eye -->
+      <circle cx="96" cy="40" r="2.3" fill="#231914"/>
+      <circle cx="96.8" cy="39.3" r="0.8" fill="#FFFFFF"/>
+    </svg>
+  `,
+
+  // ---------------------------------------------------------------------------
+  // ADDITIONAL LEGENDARY ANIMALS (Sehr selten — ab 8er-Serie)
+  // ---------------------------------------------------------------------------
+
+  pangolin: `
+    <svg viewBox="0 0 138 78" width="112" height="64" aria-hidden="true">
+      <!-- Long armored scale tail -->
+      <path d="M40 50 C24 54 12 60 6 66 C18 67 34 62 46 58Z" fill="#B8833D"/>
+      <!-- Front & back legs -->
+      <rect x="48" y="54" width="10" height="16" rx="4" fill="#8C5F28"/>
+      <rect x="82" y="54" width="10" height="16" rx="4" fill="#8C5F28"/>
+      <!-- Arched golden-bronze scaly body -->
+      <path d="M32 54 C36 24 68 18 96 34 C104 40 104 54 94 58 C74 62 44 62 32 54Z" fill="#C99242"/>
+      <!-- Overlapping diamond scales -->
+      <g fill="#E3B25C" stroke="#8C5E22" stroke-width="1.3">
+        <path d="M44 42 Q50 36 56 42 Q50 48 44 42Z"/>
+        <path d="M56 38 Q62 32 68 38 Q62 44 56 38Z"/>
+        <path d="M68 38 Q74 32 80 38 Q74 44 68 38Z"/>
+        <path d="M80 42 Q86 36 92 42 Q86 48 80 42Z"/>
+        <path d="M50 50 Q56 44 62 50 Q56 56 50 50Z"/>
+        <path d="M62 49 Q68 43 74 49 Q68 55 62 49Z"/>
+        <path d="M74 50 Q80 44 86 50 Q80 56 74 50Z"/>
+      </g>
+      <!-- Tapered shy head & snout -->
+      <path d="M94 42 C106 42 120 48 128 54 C122 58 106 58 94 54Z" fill="#D9A85B"/>
+      <circle cx="107" cy="48" r="2.2" fill="#23160A"/>
+      <circle cx="107.7" cy="47.3" r="0.75" fill="#FFFFFF"/>
+      <circle cx="127" cy="54" r="1.9" fill="#4A2F12"/>
+    </svg>
+  `,
+
+  blackpanther: `
+    <svg viewBox="0 0 138 96" width="114" height="80" aria-hidden="true">
+      <!-- Sleek curving midnight tail -->
+      <path d="M26 52 Q10 42 12 26 Q14 18 20 20" stroke="#232229" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <!-- Far legs -->
+      <path d="M38 62 L35 89 M84 62 L87 89" stroke="#18171D" stroke-width="6.5" stroke-linecap="round"/>
+      <!-- Near legs -->
+      <path d="M46 62 L44 90 M76 62 L79 90" stroke="#26252D" stroke-width="7.2" stroke-linecap="round"/>
+      <!-- Lithe muscular panther body -->
+      <ellipse cx="62" cy="52" rx="34" ry="16" fill="#26252D"/>
+      <!-- Subtle shimmering ghost rosettes (visible in sunlight!) -->
+      <g fill="#3B3946" opacity="0.65">
+        <circle cx="44" cy="48" r="3.4"/><circle cx="56" cy="45" r="3.8"/><circle cx="68" cy="48" r="3.5"/>
+        <circle cx="50" cy="57" r="3"/><circle cx="64" cy="57" r="3.2"/><circle cx="77" cy="52" r="3"/>
+      </g>
+      <!-- Neck & head -->
+      <path d="M84 46 L99 34" stroke="#26252D" stroke-width="15" stroke-linecap="round"/>
+      <!-- Ears -->
+      <circle cx="94" cy="24" r="5" fill="#1C1B22"/>
+      <circle cx="104" cy="23" r="5" fill="#2C2B34"/>
+      <!-- Head -->
+      <ellipse cx="106" cy="34" rx="14" ry="11" fill="#2A2932"/>
+      <ellipse cx="116" cy="37" rx="6" ry="4.5" fill="#393744"/>
+      <!-- Glowing golden-emerald panther eye -->
+      <ellipse cx="108" cy="32" rx="3" ry="2.4" fill="#F7C948"/>
+      <circle cx="108.5" cy="32" r="1.4" fill="#141218"/>
+      <circle cx="109.2" cy="31.2" r="0.7" fill="#FFFFFF"/>
+      <!-- Nose -->
+      <ellipse cx="121" cy="36" rx="2.2" ry="1.6" fill="#141218"/>
     </svg>
   `
 };

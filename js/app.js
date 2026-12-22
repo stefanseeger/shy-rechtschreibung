@@ -4,8 +4,8 @@
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
-import { SAVANNA_ANIMALS, WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=10';
-import { ANIMAL_SVGS } from './animals-svg.js';
+import { SAVANNA_ANIMALS, WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=11';
+import { ANIMAL_SVGS } from './animals-svg.js?v=2';
 import {
   loadState,
   saveState,
@@ -18,14 +18,14 @@ import {
   getOffsetDateKey,
   getEffectiveDailyStreak,
   recordDailyPractice
-} from './storage.js?v=11';
+} from './storage.js?v=12';
 import { audio } from './audio.js?v=8';
-import { SavannaEngine } from './savanna.js?v=7';
+import { SavannaEngine } from './savanna.js?v=8';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=1';
+} from './share.js?v=2';
 
 // ============================================================================
 // UTILITY HELPERS (Escaping, German Syllables, Constructive Diff)
@@ -1517,7 +1517,7 @@ function renderScoreboard({ justUnlockedId = null } = {}) {
   if (discoveredCount === total) {
     dom.scoreboardSubtitle.textContent = `Unglaublich! Du hast alle ${total} Savannen-Tiere freigeschaltet!`;
   } else if (discoveredCount === 0) {
-    dom.scoreboardSubtitle.textContent = 'Schreibe Wörter richtig, um die 17 Savannen-Tiere Stück für Stück freizuschalten!';
+    dom.scoreboardSubtitle.textContent = `Schreibe Wörter richtig, um die ${total} Savannen-Tiere Stück für Stück freizuschalten!`;
   } else {
     dom.scoreboardSubtitle.textContent = `Schon ${discoveredCount} von ${total} Tieren freigeschaltet — tippe ein Tier an, um mehr zu erfahren!`;
   }

@@ -58,7 +58,7 @@
               <path d="M9 8h6M9 12h4"/>
             </svg>
             <span>Tierbuch</span>
-            <span class="badge-count" id="guide-count-badge">0/17</span>
+            <span class="badge-count" id="guide-count-badge">0/30</span>
           </button>
 
           <button type="button" class="icon-circle-btn" id="btn-sound-toggle" aria-label="Töne an- oder ausschalten" title="Töne an/aus">
@@ -490,12 +490,12 @@
           <div class="scoreboard-heading">
             <h2 id="scoreboard-title">Savannen-Scoreboard</h2>
             <p class="scoreboard-subtitle" id="scoreboard-subtitle">
-              Sammle alle 17 scheuen Savannen-Tiere — längere Serien schalten seltenere Tiere frei!
+              Sammle alle 30 scheuen Savannen-Tiere — längere Serien schalten seltenere Tiere frei!
             </p>
           </div>
           <div class="scoreboard-header-right">
             <div class="scoreboard-progress-wrap">
-              <span class="scoreboard-progress-label" id="scoreboard-progress-label">0 / 17 freigeschaltet</span>
+              <span class="scoreboard-progress-label" id="scoreboard-progress-label">0 / 30 freigeschaltet</span>
               <div class="scoreboard-progress-track" aria-hidden="true">
                 <div class="scoreboard-progress-fill" id="scoreboard-progress-fill" style="width: 0%;"></div>
               </div>
@@ -543,7 +543,7 @@
           <div class="stat-tile">
             <span class="stat-icon" aria-hidden="true">🐾</span>
             <div class="stat-content">
-              <span class="stat-value" id="sb-discovered">0 / 17</span>
+              <span class="stat-value" id="sb-discovered">0 / 30</span>
               <span class="stat-label">Freigeschaltet</span>
             </div>
           </div>
@@ -570,7 +570,7 @@
           </div>
         </div>
 
-        <!-- All 17 Animals grouped by rarity tier -->
+        <!-- All 30 Animals grouped by rarity tier -->
         <div class="scoreboard-tiers" id="scoreboard-tiers" aria-label="Freigeschaltete Tiere nach Seltenheit">
           <!-- Populated dynamically by JS -->
         </div>
@@ -586,7 +586,7 @@
       <div class="modal-header">
         <div>
           <h2 id="guide-modal-title">Mein Savannen-Tierbuch</h2>
-          <p class="modal-subtitle" id="guide-subtitle">Entdecke alle 17 scheuen Tiere der Savanne!</p>
+          <p class="modal-subtitle" id="guide-subtitle">Entdecke alle 30 scheuen Tiere der Savanne!</p>
         </div>
         <button type="button" class="modal-close-btn" data-close-modal="modal-guide" aria-label="Tierbuch schließen">✕</button>
       </div>
@@ -793,7 +793,7 @@
             <div class="option-card toggle-card">
               <div>
                 <div class="option-title">👑 Tier-Seltenheiten nach Serie</div>
-                <p class="option-desc">Seltene Tiere (z. B. Löwe, Elefant) kommen erst bei hohen Serien. Aus = alle 17 Tiere jederzeit möglich.</p>
+                <p class="option-desc">Seltene Tiere (z. B. Löwe, Elefant) kommen erst bei hohen Serien. Aus = alle 30 Tiere jederzeit möglich.</p>
               </div>
               <label class="switch">
                 <input type="checkbox" id="opt-enable-rarity-gating">
@@ -837,7 +837,7 @@
             <div class="option-card toggle-card">
               <div>
                 <div class="option-title">📊 Savannen-Scoreboard</div>
-                <p class="option-desc">Zeigt unter der Übungskarte alle 17 freigeschalteten Tiere und Statistiken.</p>
+                <p class="option-desc">Zeigt unter der Übungskarte alle 30 freigeschalteten Tiere und Statistiken.</p>
               </div>
               <label class="switch">
                 <input type="checkbox" id="opt-enable-scoreboard">
@@ -848,7 +848,7 @@
             <div class="option-card toggle-card">
               <div>
                 <div class="option-title">📖 Tierbuch-Sammlung</div>
-                <p class="option-desc">Zeigt den Tierbuch-Button (0/17) oben in der Savannen-Leiste.</p>
+                <p class="option-desc">Zeigt den Tierbuch-Button (0/30) oben in der Savannen-Leiste.</p>
               </div>
               <label class="switch">
                 <input type="checkbox" id="opt-enable-tierbuch">
@@ -1042,6 +1042,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=12"></script>
+  <script type="module" src="js/app.js?v=13"></script>
 </body>
 </html>

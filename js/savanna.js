@@ -4,8 +4,8 @@
  * dusty haze on mistakes, and startled fleeing animations.
  */
 
-import { SAVANNA_ANIMALS } from './data.js?v=7';
-import { ANIMAL_SVGS } from './animals-svg.js';
+import { SAVANNA_ANIMALS } from './data.js?v=11';
+import { ANIMAL_SVGS } from './animals-svg.js?v=2';
 
 const MAX_VISIBLE_ANIMALS = 15;
 
@@ -51,7 +51,7 @@ export class SavannaEngine {
   /**
    * Animal selection with optional strict streak-gating:
    * - When rarityGating === true: Streak 1–2 Häufig, 3–4 Ungewöhnlich, 5–7 Selten, 8+ Sehr selten.
-   * - When rarityGating === false: All 17 animals can appear freely at any time!
+   * - When rarityGating === false: All 30 animals can appear freely at any time!
    */
   pickAnimalForStreak(streak, discoveredIds = [], { rarityGating = true } = {}) {
     const effectiveStreak = Math.max(1, Number(streak) || 1);

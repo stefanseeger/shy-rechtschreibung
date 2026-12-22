@@ -1,6 +1,6 @@
 /**
  * Curated 2nd-grade German spelling curriculum data (LRS-friendly)
- * and metadata for all 17 Shy Safari savanna animals.
+ * and metadata for all 30 Shy Safari savanna animals.
  */
 
 export const RARITY_TIERS = {
@@ -11,7 +11,7 @@ export const RARITY_TIERS = {
 };
 
 export const SAVANNA_ANIMALS = [
-  // Häufig (7) — ab 1. richtigem Wort
+  // Häufig (11) — ab 1. richtigem Wort
   {
     id: 'meerkat',
     name: 'Erdmännchen',
@@ -110,8 +110,64 @@ export const SAVANNA_ANIMALS = [
     scale: 0.88,
     fact: 'Paviane leben in großen Gruppen und putzen sich gegenseitig das Fell.'
   },
+  {
+    id: 'impala',
+    name: 'Impala',
+    article: 'Eine',
+    defArticle: 'Die',
+    rarity: 'common',
+    rarityLabel: 'Häufig',
+    minStreak: 1,
+    habitat: 'plainsMid',
+    entrance: 'walk',
+    canWander: true,
+    scale: 0.96,
+    fact: 'Impalas können bis zu drei Meter hoch und zehn Meter weit durch die Luft springen!'
+  },
+  {
+    id: 'mongoose',
+    name: 'Mungo',
+    article: 'Ein',
+    defArticle: 'Der',
+    rarity: 'common',
+    rarityLabel: 'Häufig',
+    minStreak: 1,
+    habitat: 'burrowFront',
+    entrance: 'pop',
+    canWander: true,
+    scale: 0.84,
+    fact: 'Mungos sind blitzschnell, sehr mutig und wohnen gern in alten Termitenhügeln.'
+  },
+  {
+    id: 'guineafowl',
+    name: 'Perlhuhn',
+    article: 'Ein',
+    defArticle: 'Das',
+    rarity: 'common',
+    rarityLabel: 'Häufig',
+    minStreak: 1,
+    habitat: 'plainsFront',
+    entrance: 'walk',
+    canWander: true,
+    scale: 0.84,
+    fact: 'Das Gefieder des Perlhuhns sieht aus, als wäre es mit hunderten kleinen weißen Perlen bestickt.'
+  },
+  {
+    id: 'tortoise',
+    name: 'Landschildkröte',
+    article: 'Eine',
+    defArticle: 'Die',
+    rarity: 'common',
+    rarityLabel: 'Häufig',
+    minStreak: 1,
+    habitat: 'plainsFront',
+    entrance: 'walk',
+    canWander: true,
+    scale: 0.86,
+    fact: 'Savannen-Landschildkröten tragen ihr gemustertes Haus immer dabei und werden über 80 Jahre alt!'
+  },
 
-  // Ungewöhnlich (5) — erst ab 3er-Serie!
+  // Ungewöhnlich (9) — erst ab 3er-Serie!
   {
     id: 'wildebeest',
     name: 'Gnu',
@@ -182,8 +238,64 @@ export const SAVANNA_ANIMALS = [
     scale: 1.15,
     fact: 'Giraffen haben eine fast 50 Zentimeter lange Zunge, um Blätter von den Akazien zu zupfen.'
   },
+  {
+    id: 'hyena',
+    name: 'Hyäne',
+    article: 'Eine',
+    defArticle: 'Die',
+    rarity: 'uncommon',
+    rarityLabel: 'Ungewöhnlich',
+    minStreak: 3,
+    habitat: 'plainsMid',
+    entrance: 'walk',
+    canWander: true,
+    scale: 0.94,
+    fact: 'Tüpfelhyänen rufen sich mit lustigen Lauten, die klingen, als würden sie kichern.'
+  },
+  {
+    id: 'jackal',
+    name: 'Schakal',
+    article: 'Ein',
+    defArticle: 'Der',
+    rarity: 'uncommon',
+    rarityLabel: 'Ungewöhnlich',
+    minStreak: 3,
+    habitat: 'plainsFar',
+    entrance: 'walk',
+    canWander: true,
+    scale: 0.9,
+    fact: 'Schakale sind schlaue Savannen-Spürnasen und bleiben oft ihr ganzes Leben lang als Paar zusammen.'
+  },
+  {
+    id: 'pelican',
+    name: 'Pelikan',
+    article: 'Ein',
+    defArticle: 'Der',
+    rarity: 'uncommon',
+    rarityLabel: 'Ungewöhnlich',
+    minStreak: 3,
+    habitat: 'wateringHole',
+    entrance: 'pop',
+    canWander: false,
+    scale: 0.95,
+    fact: 'In den großen gelben Schnabelbeutel eines Pelikans passen mehr als zehn Liter Wasser!'
+  },
+  {
+    id: 'buffalo',
+    name: 'Büffel',
+    article: 'Ein',
+    defArticle: 'Der',
+    rarity: 'uncommon',
+    rarityLabel: 'Ungewöhnlich',
+    minStreak: 3,
+    habitat: 'plainsFar',
+    entrance: 'walk',
+    canWander: true,
+    scale: 1.06,
+    fact: 'Kaffernbüffel halten in ihrer Herde immer fest zusammen und beschützen ihre Kälber gemeinsam.'
+  },
 
-  // Selten (3) — erst ab 5er-Serie!
+  // Selten (6) — erst ab 5er-Serie!
   {
     id: 'rhino',
     name: 'Nashorn',
@@ -226,8 +338,50 @@ export const SAVANNA_ANIMALS = [
     scale: 1.0,
     fact: 'Leoparden sind echte Kletterkünstler und ruhen sich gern hoch oben auf Akazienästen aus.'
   },
+  {
+    id: 'serval',
+    name: 'Serval',
+    article: 'Ein',
+    defArticle: 'Der',
+    rarity: 'rare',
+    rarityLabel: 'Selten',
+    minStreak: 5,
+    habitat: 'plainsMid',
+    entrance: 'walk',
+    canWander: true,
+    scale: 0.94,
+    fact: 'Der Serval hat riesige Ohren, mit denen er selbst das leiseste Rascheln im hohen Gras hört.'
+  },
+  {
+    id: 'secretarybird',
+    name: 'Sekretär',
+    article: 'Ein',
+    defArticle: 'Der',
+    rarity: 'rare',
+    rarityLabel: 'Selten',
+    minStreak: 5,
+    habitat: 'plainsFar',
+    entrance: 'walk',
+    canWander: true,
+    scale: 1.02,
+    fact: 'Der Sekretär trägt eine stolze Federkrone auf dem Kopf und marschiert kilometerweit durch die Savanne.'
+  },
+  {
+    id: 'aardvark',
+    name: 'Erdferkel',
+    article: 'Ein',
+    defArticle: 'Das',
+    rarity: 'rare',
+    rarityLabel: 'Selten',
+    minStreak: 5,
+    habitat: 'burrowFront',
+    entrance: 'pop',
+    canWander: false,
+    scale: 0.95,
+    fact: 'Erdferkel sind wahre Grab-Weltmeister und lieben es, mit ihrer langen Zunge Termiten zu naschen.'
+  },
 
-  // Sehr selten (2) — nur ab einer hohen 8er-Serie!
+  // Sehr selten (4) — nur ab einer hohen 8er-Serie!
   {
     id: 'lion',
     name: 'Löwe',
@@ -255,6 +409,34 @@ export const SAVANNA_ANIMALS = [
     canWander: true,
     scale: 1.24,
     fact: 'Elefanten fächeln sich mit ihren großen Ohren kühle Luft zu und vergessen fast nie einen Freund.'
+  },
+  {
+    id: 'pangolin',
+    name: 'Schuppentier',
+    article: 'Ein',
+    defArticle: 'Das',
+    rarity: 'legendary',
+    rarityLabel: 'Sehr selten',
+    minStreak: 8,
+    habitat: 'plainsFront',
+    entrance: 'walk',
+    canWander: true,
+    scale: 0.94,
+    fact: 'Das scheue Schuppentier trägt einen goldenen Schuppenpanzer und rollt sich bei Gefahr zu einer Kugel ein!'
+  },
+  {
+    id: 'blackpanther',
+    name: 'Schwarzer Panther',
+    article: 'Ein',
+    defArticle: 'Der',
+    rarity: 'legendary',
+    rarityLabel: 'Sehr selten',
+    minStreak: 8,
+    habitat: 'acaciaTree',
+    entrance: 'walk',
+    canWander: true,
+    scale: 1.04,
+    fact: 'Der geheimnisvolle Schwarze Panther ist ein besonders seltener Leopard – im Sonnenlicht schimmern seine Flecken!'
   }
 ];
 

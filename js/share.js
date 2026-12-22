@@ -11,8 +11,8 @@ import {
   DEFAULT_SENTENCES,
   DEFAULT_DICTATION,
   DEFAULT_OPTIONS
-} from './data.js?v=10';
-import { getLocalDateKey, normalizeWordItem } from './storage.js?v=11';
+} from './data.js?v=11';
+import { getLocalDateKey, normalizeWordItem } from './storage.js?v=12';
 
 const VALID_ANIMAL_IDS = new Set(SAVANNA_ANIMALS.map(a => a.id));
 
