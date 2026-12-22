@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=7">
+  <link rel="stylesheet" href="css/styles.css?v=8">
 </head>
 <body>
   <div class="app-shell">
@@ -780,6 +780,17 @@
               </select>
             </div>
 
+            <div class="option-card">
+              <label for="opt-voice-select" class="option-title">Vorlese-Stimme</label>
+              <p class="option-desc">Wähle eine deutsche Stimme deines Geräts oder Browsers aus.</p>
+              <div class="voice-select-row">
+                <select id="opt-voice-select" class="option-select">
+                  <option value="">Automatisch (beste deutsche Stimme)</option>
+                </select>
+                <button type="button" class="btn-ghost-small" id="btn-test-voice" title="Ausgewählte Stimme anhören">🔊 Testen</button>
+              </div>
+            </div>
+
             <div class="option-card toggle-card">
               <div>
                 <div class="option-title">Sanfte Natur- &amp; Erfolgs-Klänge</div>
@@ -817,6 +828,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=7"></script>
+  <script type="module" src="js/app.js?v=8"></script>
 </body>
 </html>

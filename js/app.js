@@ -4,7 +4,7 @@
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
-import { SAVANNA_ANIMALS, WORD_PRESETS, RARITY_TIERS } from './data.js?v=7';
+import { SAVANNA_ANIMALS, WORD_PRESETS, RARITY_TIERS } from './data.js?v=8';
 import { ANIMAL_SVGS } from './animals-svg.js';
 import {
   loadState,
@@ -17,8 +17,8 @@ import {
   getOffsetDateKey,
   getEffectiveDailyStreak,
   recordDailyPractice
-} from './storage.js?v=7';
-import { audio } from './audio.js';
+} from './storage.js?v=8';
+import { audio } from './audio.js?v=8';
 import { SavannaEngine } from './savanna.js?v=7';
 
 // ============================================================================
@@ -343,6 +343,8 @@ const dom = {
   optSyllableColors: document.getElementById('opt-syllable-colors'),
   optAutoSpeak: document.getElementById('opt-auto-speak'),
   optSpeechRate: document.getElementById('opt-speech-rate'),
+  optVoiceSelect: document.getElementById('opt-voice-select'),
+  btnTestVoice: document.getElementById('btn-test-voice'),
   optSoundEnabled: document.getElementById('opt-sound-enabled'),
   btnExportJson: document.getElementById('btn-export-json'),
   inputImportJson: document.getElementById('input-import-json'),
@@ -1187,6 +1189,7 @@ function flashSaveStatus(message = '✓ Im Browser gespeichert (localStorage)') 
 function persistAndSyncSettings(statusMessage) {
   saveState(appState);
   audio.setSoundEnabled(appState.options.soundEnabled);
+  audio.setPreferredVoice(appState.options.voiceName || '');
   updateSoundToggleIcon();
   updateSettingsCounts();
   flashSaveStatus(statusMessage);
@@ -1282,6 +1285,30 @@ function renderSettingsSentencesList() {
   }).join('');
 }
 
+function populateVoiceOptions() {
+  if (!dom.optVoiceSelect) return;
+  const voices = audio.getGermanVoices();
+  const savedVoice = appState.options.voiceName || '';
+
+  const optionsHtml = ['<option value="">Automatisch (beste deutsche Stimme)</option>'];
+  for (const v of voices) {
+    const value = v.voiceURI || v.name;
+    const langTag = v.lang ? ` (${v.lang})` : '';
+    const label = `${v.name}${langTag}`;
+    optionsHtml.push(`<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`);
+  }
+
+  dom.optVoiceSelect.innerHTML = optionsHtml.join('');
+
+  // Keep saved voice selected if present on this device; otherwise show Automatic
+  const hasSaved = savedVoice && voices.some(v => (v.voiceURI || v.name) === savedVoice);
+  dom.optVoiceSelect.value = hasSaved ? savedVoice : '';
+
+  if (dom.btnTestVoice) {
+    dom.btnTestVoice.disabled = !audio.isSpeechSupported();
+  }
+}
+
 function renderSettingsOptions() {
   dom.optScareMode.value = appState.options.scareMode;
   dom.optCaseMode.value = appState.options.caseMode;
@@ -1289,6 +1316,7 @@ function renderSettingsOptions() {
   dom.optAutoSpeak.checked = Boolean(appState.options.autoSpeak);
   dom.optSpeechRate.value = String(appState.options.speechRate);
   dom.optSoundEnabled.checked = Boolean(appState.options.soundEnabled);
+  populateVoiceOptions();
 
   // Sync individual gamification switches
   if (dom.optEnableWordStreak) dom.optEnableWordStreak.checked = isGamificationEnabled('enableWordStreak');
@@ -1716,6 +1744,18 @@ function bindEvents() {
     persistAndSyncSettings();
   });
 
+  dom.optVoiceSelect?.addEventListener('change', () => {
+    appState.options.voiceName = dom.optVoiceSelect.value;
+    audio.setPreferredVoice(appState.options.voiceName);
+    persistAndSyncSettings('✓ Vorlese-Stimme gespeichert (localStorage)');
+  });
+
+  dom.btnTestVoice?.addEventListener('click', () => {
+    audio.setPreferredVoice(appState.options.voiceName || '');
+    const rate = Number(appState.options.speechRate || 0.86);
+    audio.speak('Hallo! Die scheuen Tiere warten in der Savanne.', { rate });
+  });
+
   dom.optSoundEnabled.addEventListener('change', () => {
     appState.options.soundEnabled = dom.optSoundEnabled.checked;
     persistAndSyncSettings();
@@ -1928,6 +1968,10 @@ function bindEvents() {
 
 function init() {
   audio.setSoundEnabled(appState.options.soundEnabled);
+  audio.setPreferredVoice(appState.options.voiceName || '');
+  audio.onVoicesChanged(() => {
+    populateVoiceOptions();
+  });
   updateSoundToggleIcon();
   updateTierbuchBadge();
   updateStreakDisplay();

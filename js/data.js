@@ -387,6 +387,7 @@ export const DEFAULT_OPTIONS = {
   syllableColors: true,
   autoSpeak: true,
   speechRate: 0.86,
+  voiceName: '',          // '' = automatic best German voice, or exact SpeechSynthesisVoice.voiceURI/name
   soundEnabled: true,
   // Individual Gamification toggles
   enableWordStreak: true,

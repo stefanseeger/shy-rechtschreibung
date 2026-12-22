@@ -2390,6 +2390,22 @@ html, body {
   opacity: 0.56;
 }
 
+.voice-select-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.voice-select-row .option-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.voice-select-row .btn-ghost-small {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .stat-tile {
   background: var(--surface-warm);
   border: 1px solid var(--surface-border);

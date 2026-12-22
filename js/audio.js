@@ -168,20 +168,78 @@ class AudioManager {
   // -------------------------------------------------------------------------
 
   _initVoices() {
+    this.preferredVoiceName = '';
+    this.voiceListeners = new Set();
+    this.availableGermanVoices = [];
+
     if (!('speechSynthesis' in window)) return;
-    const pickVoice = () => {
-      const voices = window.speechSynthesis.getVoices();
-      if (!voices || voices.length === 0) return;
-      // Prefer a natural German (de-DE) voice
-      this.germanVoice =
-        voices.find(v => v.lang === 'de-DE' && /google|anna|helena|katja|petra|natural/i.test(v.name)) ||
-        voices.find(v => v.lang === 'de-DE') ||
-        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('de')) ||
-        null;
+
+    const refreshVoices = () => {
+      const voices = window.speechSynthesis.getVoices() || [];
+      const german = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('de'));
+
+      // Sort German voices: de-DE first, then natural/Google/Apple names, then alphabetical
+      german.sort((a, b) => {
+        const aDE = a.lang.toLowerCase() === 'de-de' ? 0 : 1;
+        const bDE = b.lang.toLowerCase() === 'de-de' ? 0 : 1;
+        if (aDE !== bDE) return aDE - bDE;
+        const aGood = /natural|online|google|anna|helena|katja|petra|conrad|amala/i.test(a.name) ? 0 : 1;
+        const bGood = /natural|online|google|anna|helena|katja|petra|conrad|amala/i.test(b.name) ? 0 : 1;
+        if (aGood !== bGood) return aGood - bGood;
+        return a.name.localeCompare(b.name, 'de');
+      });
+
+      this.availableGermanVoices = german;
+      this._resolveActiveVoice();
+      this.voiceListeners.forEach(cb => {
+        try { cb(this.availableGermanVoices); } catch (_) {}
+      });
     };
 
-    pickVoice();
-    window.speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
+    refreshVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
+  }
+
+  _resolveActiveVoice() {
+    const german = this.availableGermanVoices || [];
+    if (this.preferredVoiceName) {
+      const matched = german.find(
+        v => v.voiceURI === this.preferredVoiceName || v.name === this.preferredVoiceName
+      );
+      if (matched) {
+        this.germanVoice = matched;
+        return;
+      }
+    }
+
+    // Automatic fallback: best natural de-DE voice
+    this.germanVoice =
+      german.find(v => v.lang.toLowerCase() === 'de-de' && /natural|online|google|anna|helena|katja|petra/i.test(v.name)) ||
+      german.find(v => v.lang.toLowerCase() === 'de-de') ||
+      german[0] ||
+      null;
+  }
+
+  setPreferredVoice(voiceId = '') {
+    this.preferredVoiceName = String(voiceId || '');
+    this._resolveActiveVoice();
+  }
+
+  getGermanVoices() {
+    if (this.isSpeechSupported() && (!this.availableGermanVoices || this.availableGermanVoices.length === 0)) {
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (voices.length > 0) {
+        this.availableGermanVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('de'));
+        this._resolveActiveVoice();
+      }
+    }
+    return this.availableGermanVoices || [];
+  }
+
+  onVoicesChanged(callback) {
+    if (typeof callback === 'function') {
+      this.voiceListeners.add(callback);
+    }
   }
 
   isSpeechSupported() {
@@ -204,8 +262,9 @@ class AudioManager {
 
     try {
       window.speechSynthesis.cancel();
+      this._resolveActiveVoice();
       const utterance = new window.SpeechSynthesisUtterance(text);
-      utterance.lang = 'de-DE';
+      utterance.lang = this.germanVoice?.lang || 'de-DE';
       utterance.rate = rate;
       utterance.pitch = 1.02;
       if (this.germanVoice) {
