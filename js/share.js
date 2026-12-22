@@ -10,9 +10,9 @@ import {
   DEFAULT_SENTENCES,
   DEFAULT_DICTATION,
   DEFAULT_OPTIONS
-} from './data.js?v=14';
+} from './data.js?v=15';
 import { ALL_ANIMALS } from './themes.js?v=2';
-import { getLocalDateKey, normalizeWordItem } from './storage.js?v=15';
+import { getLocalDateKey, normalizeWordItem } from './storage.js?v=17';
 
 const VALID_ANIMAL_IDS = new Set(ALL_ANIMALS.map(a => a.id));
 
@@ -278,6 +278,11 @@ export async function parseShareFromHash(rawHash) {
       options.dictationRate = Number.isFinite(dRate) ? Math.min(1.2, Math.max(0.45, dRate)) : DEFAULT_OPTIONS.dictationRate;
       const dPause = Number(options.dictationPauseSec);
       options.dictationPauseSec = Number.isFinite(dPause) ? Math.min(30, Math.max(1, Math.round(dPause))) : DEFAULT_OPTIONS.dictationPauseSec;
+      const mFlee = Number(options.mistakesBeforeFlee);
+      options.mistakesBeforeFlee = Number.isFinite(mFlee) ? Math.min(10, Math.max(1, Math.round(mFlee))) : DEFAULT_OPTIONS.mistakesBeforeFlee;
+      if (options.scareMode !== 'pause' && options.scareMode !== 'threshold') {
+        options.scareMode = 'threshold';
+      }
 
       return {
         type: 'cfg',

@@ -4,7 +4,7 @@
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
-import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=14';
+import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=15';
 import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=2';
 import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=2';
 import {
@@ -21,14 +21,14 @@ import {
   getTodayDailyProgress,
   evaluateDailyGoal,
   recordDailyPractice
-} from './storage.js?v=16';
+} from './storage.js?v=17';
 import { audio } from './audio.js?v=9';
 import { SavannaEngine } from './savanna.js?v=11';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=7';
+} from './share.js?v=8';
 import { MiniGameController } from './minigames.js?v=2';
 
 // ============================================================================
@@ -207,6 +207,11 @@ function getRankInfo(points) {
 function getAnswersPerAnimal() {
   const n = Math.round(Number(appState?.options?.answersPerAnimal));
   return Number.isFinite(n) ? Math.min(20, Math.max(1, n)) : 5;
+}
+
+function getMistakesBeforeFlee() {
+  const n = Math.round(Number(appState?.options?.mistakesBeforeFlee));
+  return Number.isFinite(n) ? Math.min(10, Math.max(1, n)) : 3;
 }
 
 let appState = loadState();
@@ -410,6 +415,8 @@ const dom = {
   settingsSentencesList: document.getElementById('settings-sentences-list'),
 
   optScareMode: document.getElementById('opt-scare-mode'),
+  mistakesFleeInputs: document.getElementById('mistakes-flee-inputs'),
+  optMistakesBeforeFlee: document.getElementById('opt-mistakes-before-flee'),
   optCaseMode: document.getElementById('opt-case-mode'),
   optSyllableColors: document.getElementById('opt-syllable-colors'),
   optAutoSpeak: document.getElementById('opt-auto-speak'),
@@ -1491,24 +1498,30 @@ function handleMistake({ rawTyped, expected }) {
   audio.playStartle();
 
   // Decide Shy Safari scare behavior from parent settings
-  let scareAction = 'flee';
-  if (appState.options.scareMode === 'pause') {
-    scareAction = 'startle-only';
-  } else if (appState.options.scareMode === 'gentle' && consecutiveMistakes < 2) {
-    scareAction = 'startle-only';
+  const threshold = getMistakesBeforeFlee();
+  const canFlee = appState.options.scareMode !== 'pause';
+  let scareAction = 'startle-only';
+  if (canFlee && consecutiveMistakes >= threshold) {
+    scareAction = 'flee';
   }
 
   const { fledAnimal } = savanna.reactToMistake(scareAction);
   if (fledAnimal) {
+    consecutiveMistakes = 0;
     persistActiveSceneAnimals();
   }
 
   // Friendly, non-shaming LRS feedback (animalProgress stays preserved!)
   let headline = 'Fast! Schau dir das Wort genau an und probier es noch einmal:';
   if (fledAnimal) {
-    headline = `Ups, ${fledAnimal.defArticle.toLowerCase()} ${fledAnimal.name} hat sich erschreckt! Schreib es noch einmal richtig — dein Tier-Fortschritt bleibt erhalten:`;
-  } else if (appState.options.scareMode === 'gentle' && savanna.getActiveCount() > 0) {
-    headline = 'Die Tiere horchen kurz auf! Schau genau hin und probier es noch einmal:';
+    const mistakeWord = threshold === 1 ? '1 Fehler' : `${threshold} Fehlern`;
+    headline = `Ups, nach ${mistakeWord} hat sich ${fledAnimal.defArticle.toLowerCase()} ${fledAnimal.name} erschreckt und ist verschwunden! Schreib es richtig — dein Tier-Fortschritt bleibt erhalten:`;
+  } else if (canFlee && savanna.getActiveCount() > 0) {
+    const remaining = Math.max(1, threshold - consecutiveMistakes);
+    const remLabel = remaining === 1 ? 'noch 1 Fehler' : `noch ${remaining} Fehler`;
+    headline = `Die Tiere horchen kurz auf (${consecutiveMistakes}/${threshold} Fehler — bei ${remLabel} verschwindet ein Tier)! Schau genau hin:`;
+  } else if (!canFlee && savanna.getActiveCount() > 0) {
+    headline = 'Die Tiere horchen kurz auf, aber alle bleiben da! Schau genau hin und probier es noch einmal:';
   }
 
   const diffHtml = buildDiffHtml(rawTyped, expected);
@@ -1993,7 +2006,10 @@ function populateVoiceOptions() {
 }
 
 function renderSettingsOptions() {
-  dom.optScareMode.value = appState.options.scareMode;
+  const normalizedScareMode = appState.options.scareMode === 'pause' ? 'pause' : 'threshold';
+  dom.optScareMode.value = normalizedScareMode;
+  if (dom.optMistakesBeforeFlee) dom.optMistakesBeforeFlee.value = String(getMistakesBeforeFlee());
+  if (dom.mistakesFleeInputs) dom.mistakesFleeInputs.classList.toggle('is-muted', normalizedScareMode === 'pause');
   dom.optCaseMode.value = appState.options.caseMode;
   dom.optSyllableColors.checked = Boolean(appState.options.syllableColors);
   dom.optAutoSpeak.checked = Boolean(appState.options.autoSpeak);
@@ -2522,8 +2538,21 @@ function bindEvents() {
 
   // ---- SETTINGS: OPTIONS ----
   dom.optScareMode.addEventListener('change', () => {
-    appState.options.scareMode = dom.optScareMode.value;
+    appState.options.scareMode = dom.optScareMode.value === 'pause' ? 'pause' : 'threshold';
+    if (dom.mistakesFleeInputs) {
+      dom.mistakesFleeInputs.classList.toggle('is-muted', appState.options.scareMode === 'pause');
+    }
+    consecutiveMistakes = 0;
     persistAndSyncSettings();
+  });
+
+  dom.optMistakesBeforeFlee?.addEventListener('change', () => {
+    const val = Math.min(10, Math.max(1, Math.round(Number(dom.optMistakesBeforeFlee.value) || 3)));
+    dom.optMistakesBeforeFlee.value = String(val);
+    appState.options.mistakesBeforeFlee = val;
+    consecutiveMistakes = 0;
+    const label = val === 1 ? '1 Fehler' : `${val} Fehlern`;
+    persistAndSyncSettings(`✓ Nach ${label} verschwindet 1 Tier gespeichert`);
   });
 
   dom.optCaseMode.addEventListener('change', () => {
@@ -3024,7 +3053,10 @@ async function checkIncomingShareLink() {
     const cfg = parsed.data;
     const dictCount = splitDictationSentences(cfg.dictation?.text || '').length;
     const activeGamifications = GAMIFICATION_KEYS.filter(k => cfg.options[k] !== false).length;
-    const scareLabels = { classic: 'Klassisch', gentle: 'Sanft (ab 2. Fehler)', pause: 'Nur Aufhorchen' };
+    const mFlee = Math.min(10, Math.max(1, Math.round(Number(cfg.options.mistakesBeforeFlee) || 3)));
+    const scareLabel = cfg.options.scareMode === 'pause'
+      ? 'Nur Aufhorchen'
+      : `Tier weg ab ${mFlee} ${mFlee === 1 ? 'Fehler' : 'Fehlern'}`;
 
     dom.incomingShareTitle.textContent = '🔗 Geteilte Konfiguration erhalten';
     dom.incomingShareSubtitle.textContent = 'Möchtest du diese Lernlisten und Einstellungen in deinem Browser übernehmen?';
@@ -3044,7 +3076,7 @@ async function checkIncomingShareLink() {
         </div>
         <div class="share-preview-stat">
           <strong>🎮 ${activeGamifications}/${GAMIFICATION_KEYS.length}</strong>
-          <span>Gamifications · ${escapeHtml(scareLabels[cfg.options.scareMode] || 'Klassisch')}</span>
+          <span>Gamifications · ${escapeHtml(scareLabel)}</span>
         </div>
       </div>
       <div class="share-note-box">

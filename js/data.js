@@ -657,8 +657,9 @@ export const DICTATION_PRESETS = [
 ];
 
 export const DEFAULT_OPTIONS = {
-  theme: 'savanna',       // 'savanna' | 'arctic' | 'rainforest' | 'forest' | 'desert' | 'ocean'
-  scareMode: 'classic',   // 'classic' | 'gentle' | 'pause'
+  theme: 'savanna',       // 'savanna' | 'arctic' | 'rainforest' | 'forest' | 'desert' | 'ocean' | 'underwater'
+  scareMode: 'threshold', // 'threshold' | 'pause' (legacy 'classic'/'gentle' auto-mapped)
+  mistakesBeforeFlee: 3,  // Number of mistakes before an animal disappears (1 - 10)
   caseMode: 'strict',     // 'strict' | 'lenient'
   syllableColors: true,
   autoSpeak: true,

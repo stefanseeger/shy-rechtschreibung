@@ -907,13 +907,19 @@
         <div class="settings-panel hidden" id="panel-options">
           <div class="options-grid">
             <div class="option-card">
-              <label for="opt-scare-mode" class="option-title">Verhalten bei einem Fehler</label>
-              <p class="option-desc">Wie reagieren die scheuen Tiere, wenn ein Fehler passiert?</p>
+              <label for="opt-scare-mode" class="option-title">Verhalten bei zu vielen Fehlern</label>
+              <p class="option-desc">Nach wie vielen Fehlern hintereinander soll ein Tier erschrecken und verschwinden?</p>
               <select id="opt-scare-mode" class="option-select">
-                <option value="classic">Klassisch — 1 Tier läuft weg</option>
-                <option value="gentle">Sanft (LRS) — ab 2. Fehler läuft 1 Tier weg</option>
-                <option value="pause">Nur Staubwolke — Tiere bleiben da</option>
+                <option value="threshold">Tiere verschwinden nach zu vielen Fehlern</option>
+                <option value="pause">Nur Aufhorchen — Tiere bleiben immer da</option>
               </select>
+              <div class="daily-goal-inputs" id="mistakes-flee-inputs">
+                <label class="daily-goal-field" for="opt-mistakes-before-flee">
+                  <span>Nach</span>
+                  <input type="number" id="opt-mistakes-before-flee" min="1" max="10" step="1" value="3">
+                  <span>Fehlern verschwindet 1 Tier</span>
+                </label>
+              </div>
             </div>
 
             <div class="option-card">
@@ -1111,6 +1117,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=20"></script>
+  <script type="module" src="js/app.js?v=21"></script>
 </body>
 </html>
