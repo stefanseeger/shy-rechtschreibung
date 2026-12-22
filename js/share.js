@@ -11,7 +11,7 @@ import {
   DEFAULT_DICTATION,
   DEFAULT_OPTIONS
 } from './data.js?v=11';
-import { ALL_ANIMALS } from './themes.js?v=1';
+import { ALL_ANIMALS } from './themes.js?v=2';
 import { getLocalDateKey, normalizeWordItem } from './storage.js?v=12';
 
 const VALID_ANIMAL_IDS = new Set(ALL_ANIMALS.map(a => a.id));

@@ -4,8 +4,8 @@
  * dusty haze on mistakes, and startled fleeing animations.
  */
 
-import { getThemeById } from './themes.js?v=1';
-import { ALL_ANIMAL_SVGS } from './theme-animals-svg.js?v=1';
+import { getThemeById } from './themes.js?v=2';
+import { ALL_ANIMAL_SVGS } from './theme-animals-svg.js?v=2';
 
 const MAX_VISIBLE_ANIMALS = 15;
 

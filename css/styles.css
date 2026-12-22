@@ -3270,6 +3270,17 @@ html, body {
   --accent-amber-soft: #FCEAE4;
 }
 
+:root[data-theme="underwater"] {
+  --bg-page: #E9F4FA;
+  --surface-warm: #DBEBF6;
+  --surface-border: #B3D7EC;
+  --accent-acacia: #136F9E;
+  --accent-acacia-hover: #0C547A;
+  --accent-acacia-soft: #D2EAF8;
+  --accent-amber: #F08A2B;
+  --accent-amber-soft: #FDECD8;
+}
+
 .theme-switcher-bar {
   display: flex;
   align-items: center;

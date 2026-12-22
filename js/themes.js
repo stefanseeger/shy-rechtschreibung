@@ -245,11 +245,109 @@ const OCEAN_ANIMALS = [
 ];
 
 // ============================================================================
-// ILLUSTRATED BACKDROP SVGs FOR THE 5 NEW CLIMATE ZONES
+// 7. UNTERWASSERWELT — 30 FISCHE (11 Häufig, 9 Ungewöhnlich, 6 Selten, 4 Sehr selten)
+// ============================================================================
+const UNDERWATER_FISH = [
+  // Häufig (11)
+  makeAnimal('uw_clownfish', 'Clownfisch', 'Ein', 'Der', 'common', 'plainsFront', 'walk', true, 0.86, 'Clownfische kuscheln sich sicher zwischen die bunten Arme von Seeanemonen!'),
+  makeAnimal('uw_goldfish', 'Goldfisch', 'Ein', 'Der', 'common', 'plainsMid', 'walk', true, 0.88, 'Goldfische haben ein erstaunlich gutes Gedächtnis und merken sich sogar kleine Tricks!'),
+  makeAnimal('uw_guppy', 'Guppy', 'Ein', 'Der', 'common', 'plainsFront', 'walk', true, 0.82, 'Guppys tragen prächtige bunte Schwanzflossen in allen Regenbogenfarben.'),
+  makeAnimal('uw_neon', 'Neonsalmler', 'Ein', 'Der', 'common', 'acaciaTree', 'walk', true, 0.8, 'Der kleine Neonsalmler leuchtet blau und rot wie ein winziger Unterwasser-Stern!'),
+  makeAnimal('uw_bluetang', 'Doktorfisch', 'Ein', 'Der', 'common', 'plainsMid', 'walk', true, 0.9, 'Der blaue Doktorfisch knabbert Algen von den Korallen und hält das Riff blitzsauber.'),
+  makeAnimal('uw_trout', 'Regenbogenforelle', 'Eine', 'Die', 'common', 'plainsFar', 'walk', true, 0.94, 'Regenbogenforellen lieben kühles, glasklares Wasser und schimmern rosa an den Seiten.'),
+  makeAnimal('uw_carp', 'Karpfen', 'Ein', 'Der', 'common', 'burrowFront', 'walk', true, 0.94, 'Karpfen sind friedliche, schlaue Fische und können über 40 Jahre alt werden!'),
+  makeAnimal('uw_butterflyfish', 'Falterfisch', 'Ein', 'Der', 'common', 'plainsMid', 'walk', true, 0.88, 'Der gelbe Falterfisch trägt eine dunkle Augenbinde und schwimmt oft zu zweit.'),
+  makeAnimal('uw_puffer', 'Kugelfisch', 'Ein', 'Der', 'common', 'plainsFront', 'walk', true, 0.88, 'Bei Gefahr schluckt der Kugelfisch Wasser und wird blitzschnell kugelrund!'),
+  makeAnimal('uw_seahorse', 'Seepferdchen', 'Ein', 'Das', 'common', 'acaciaTree', 'pop', false, 0.86, 'Seepferdchen sind echte Fische – sie halten sich mit ihrem Ringelschwanz an Seegras fest.'),
+  makeAnimal('uw_herring', 'Hering', 'Ein', 'Der', 'common', 'plainsFar', 'walk', true, 0.86, 'Heringe schwimmen in riesigen, silbern glitzernden Schwärmen eng zusammen.'),
+
+  // Ungewöhnlich (9)
+  makeAnimal('uw_angelfish', 'Skalar', 'Ein', 'Der', 'uncommon', 'acaciaTree', 'walk', true, 0.94, 'Der elegante Skalar hat hohe dreieckige Flossen wie kleine Segel!'),
+  makeAnimal('uw_betta', 'Kampffisch', 'Ein', 'Der', 'uncommon', 'plainsFront', 'walk', true, 0.92, 'Der bunte Kampffisch baut ein kleines Schaumnest aus winzigen Luftblasen für seine Eier.'),
+  makeAnimal('uw_lionfish', 'Rotfeuerfisch', 'Ein', 'Der', 'uncommon', 'plainsMid', 'walk', true, 0.94, 'Mit seinen gestreiften Fächerflossen schwebt der Rotfeuerfisch majestätisch durchs Wasser.'),
+  makeAnimal('uw_parrotfish', 'Papageifisch', 'Ein', 'Der', 'uncommon', 'plainsMid', 'walk', true, 0.94, 'Nachts hüllt sich der bunte Papageifisch in eine durchsichtige Schlafblase!'),
+  makeAnimal('uw_triggerfish', 'Drückerfisch', 'Ein', 'Der', 'uncommon', 'plainsFront', 'walk', true, 0.92, 'Der bunte Drückerfisch pustet Wasserstrahlen in den Sand, um verstecktes Futter zu finden.'),
+  makeAnimal('uw_salmon', 'Lachs', 'Ein', 'Der', 'uncommon', 'plainsFar', 'walk', true, 0.98, 'Lachse schwimmen tausende Kilometer zurück in genau den Fluss, in dem sie geboren wurden!'),
+  makeAnimal('uw_pike', 'Hecht', 'Ein', 'Der', 'uncommon', 'plainsFar', 'walk', true, 1.0, 'Der lange Hecht steht regungslos zwischen Wasserpflanzen und schießt blitzschnell los.'),
+  makeAnimal('uw_catfish', 'Wels', 'Ein', 'Der', 'uncommon', 'burrowFront', 'walk', true, 0.98, 'Mit seinen langen Barteln schmeckt und tastet der gemütliche Wels am dunklen Grund.'),
+  makeAnimal('uw_moray', 'Muräne', 'Eine', 'Die', 'uncommon', 'burrowFront', 'pop', false, 0.92, 'Die grüne Muräne ist ein langer Knochenfisch und lugt neugierig aus ihrer Felshöhle.'),
+
+  // Selten (6)
+  makeAnimal('uw_swordfish', 'Schwertfisch', 'Ein', 'Der', 'rare', 'plainsFar', 'walk', true, 1.06, 'Der Schwertfisch kann fast 100 km/h schnell schwimmen – schneller als die meisten Fische!'),
+  makeAnimal('uw_flyingfish', 'Fliegender Fisch', 'Ein', 'Der', 'rare', 'plainsFar', 'walk', true, 0.96, 'Mit seinen großen Flügelflossen kann der Fliegende Fisch über 100 Meter über die Wellen gleiten!'),
+  makeAnimal('uw_discus', 'Diskusfisch', 'Ein', 'Der', 'rare', 'plainsMid', 'walk', true, 0.94, 'Der scheibenrunde Diskusfisch leuchtet in Türkis und Orange wie ein gemaltes Kunstwerk.'),
+  makeAnimal('uw_sunfish', 'Mondfisch', 'Ein', 'Der', 'rare', 'plainsFar', 'walk', true, 1.08, 'Der riesige, runde Mondfisch lässt sich an der Meeresoberfläche gern von der Sonne wärmen!'),
+  makeAnimal('uw_anglerfish', 'Anglerfisch', 'Ein', 'Der', 'rare', 'wateringHole', 'pop', false, 0.96, 'In der dunklen Tiefsee trägt der Anglerfisch seine eigene kleine leuchtende Laterne am Kopf!'),
+  makeAnimal('uw_barracuda', 'Barrakuda', 'Ein', 'Der', 'rare', 'plainsFar', 'walk', true, 1.04, 'Der silberne Barrakuda ist schlank wie ein Pfeil und blitzt blitzschnell durchs blaue Meer.'),
+
+  // Sehr selten (4)
+  makeAnimal('uw_whaleshark', 'Walhai', 'Ein', 'Der', 'legendary', 'plainsFar', 'walk', true, 1.24, 'Der Walhai ist der größte Fisch der ganzen Erde – völlig friedlich und mit weißen Sternenpunkten!'),
+  makeAnimal('uw_manta', 'Mantarochen', 'Ein', 'Der', 'legendary', 'plainsFar', 'walk', true, 1.16, 'Der riesige Mantarochen ist ein eleganter Knorpelfisch, der wie ein Vogel durchs Wasser fliegt.'),
+  makeAnimal('uw_koi', 'Goldener Koi', 'Ein', 'Der', 'legendary', 'plainsMid', 'walk', true, 1.06, 'Der edle Goldene Koi gilt in vielen Ländern als Zeichen für Glück, Mut und Ausdauer!'),
+  makeAnimal('uw_oarfish', 'Riemenfisch', 'Ein', 'Der', 'legendary', 'plainsMid', 'walk', true, 1.18, 'Der sagenhafte silberne Riemenfisch mit roter Krone ist der längste Knochenfisch der Welt!')
+];
+
+// ============================================================================
+// ILLUSTRATED BACKDROP SVGs FOR THE NEW CLIMATE ZONES
 // (Savanna uses its existing handcrafted SVG in index.html)
 // ============================================================================
 
 export const THEME_BACKDROPS = {
+  underwater: `
+    <defs>
+      <linearGradient id="uw-water" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2BB5D6"/>
+        <stop offset="35%" stop-color="#1782B0"/>
+        <stop offset="72%" stop-color="#0E5685"/>
+        <stop offset="100%" stop-color="#08365C"/>
+      </linearGradient>
+      <linearGradient id="uw-sand" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E6CE9E"/>
+        <stop offset="60%" stop-color="#D1B47E"/>
+        <stop offset="100%" stop-color="#B8965E"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="540" fill="url(#uw-water)"/>
+    <!-- Rippling sunlit surface & underwater god rays -->
+    <path d="M0 24 Q180 6 360 24 T720 24 T1080 24 T1440 24 L1440 0 L0 0Z" fill="#9CF2FC" opacity="0.48"/>
+    <polygon points="240,0 380,0 560,440 340,440" fill="#8AEBF8" opacity="0.14"/>
+    <polygon points="740,0 890,0 1070,440 840,440" fill="#8AEBF8" opacity="0.16"/>
+    <polygon points="1120,0 1240,0 1360,440 1190,440" fill="#8AEBF8" opacity="0.11"/>
+    <!-- Distant silhouette school of tiny fish -->
+    <g fill="#5CD2E8" opacity="0.32" class="cloud-drift-slow">
+      <ellipse cx="520" cy="180" rx="12" ry="5"/><polygon points="508,180 500,174 500,186"/>
+      <ellipse cx="552" cy="166" rx="10" ry="4"/><polygon points="542,166 535,161 535,171"/>
+      <ellipse cx="568" cy="192" rx="11" ry="4.5"/><polygon points="557,192 550,187 550,197"/>
+      <ellipse cx="600" cy="176" rx="9" ry="3.8"/><polygon points="591,176 585,172 585,180"/>
+    </g>
+    <!-- Rising sparkling bubbles -->
+    <g fill="#D8FAFF" opacity="0.52">
+      <circle cx="190" cy="280" r="7"/><circle cx="206" cy="232" r="4.5"/><circle cx="182" cy="184" r="9"/>
+      <circle cx="1180" cy="296" r="8"/><circle cx="1198" cy="244" r="5"/><circle cx="1172" cy="192" r="6.5"/>
+      <circle cx="720" cy="220" r="5.5"/><circle cx="736" cy="172" r="3.5"/>
+    </g>
+    <!-- Underwater rock arches & seagrass meadows -->
+    <path d="M0 370 Q280 318 580 358 T1160 338 T1440 364 L1440 465 L0 465Z" fill="#0E4A73" opacity="0.72"/>
+    <path d="M0 408 Q360 378 720 404 T1440 392 L1440 540 L0 540Z" fill="url(#uw-sand)"/>
+    <!-- Left lush kelp forest & sea anemones -->
+    <g>
+      <path d="M96 420 Q80 342 104 268 Q120 218 98 172" stroke="#1F8A68" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <path d="M132 422 Q152 348 128 278 Q112 228 138 188" stroke="#2CA67D" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <path d="M168 420 Q154 360 172 302" stroke="#39BA8E" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <ellipse cx="222" cy="406" rx="34" ry="16" fill="#F27A68"/>
+      <ellipse cx="268" cy="414" rx="24" ry="12" fill="#F7B844"/>
+    </g>
+    <!-- Right cozy sunken treasure chest & glowing pearl shells -->
+    <g>
+      <rect x="1116" y="388" width="76" height="44" rx="8" fill="#8C582B" stroke="#5A3616" stroke-width="3"/>
+      <path d="M1112 392 Q1154 366 1196 392Z" fill="#A66A36" stroke="#5A3616" stroke-width="3"/>
+      <rect x="1146" y="392" width="16" height="14" rx="3" fill="#FFD24C"/>
+      <circle cx="1154" cy="399" r="2.6" fill="#5A3616"/>
+      <ellipse cx="1264" cy="420" rx="26" ry="12" fill="#8D6ED6"/>
+      <circle cx="1264" cy="415" r="5" fill="#FFFDF5"/>
+    </g>
+  `,
+
   arctic: `
     <defs>
       <linearGradient id="arc-sky" x1="0" y1="0" x2="0" y2="1">
@@ -575,6 +673,17 @@ export const THEMES = [
     scoreboardTitle: 'Ozean-Scoreboard',
     guideTitle: 'Mein Ozean-Tierbuch',
     animals: OCEAN_ANIMALS
+  },
+  {
+    id: 'underwater',
+    name: 'Unterwasserwelt (30 Fische)',
+    shortName: 'Unterwasser',
+    icon: '🐠',
+    locationLabel: 'in der Unterwasserwelt',
+    destinationLabel: 'in deine Unterwasserwelt',
+    scoreboardTitle: 'Unterwasser-Scoreboard (30 Fische)',
+    guideTitle: 'Mein Fisch-Tierbuch',
+    animals: UNDERWATER_FISH
   }
 ];
 

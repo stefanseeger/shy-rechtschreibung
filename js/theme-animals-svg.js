@@ -601,7 +601,132 @@ const EXTRA_ANIMAL_SVGS = {
   oc_goldenturtle: svgTurtle({ shell: '#E8A82C', skin: '#F5C852', pattern: '#AD7212', glow: '#FFE066' })
 };
 
+// Specialized Fish Archetype Renderers for Unterwasserwelt (30 Fish)
+function svgFlowFish({ body, fin, accent = '', spots = '', glow = '' }) {
+  return `<svg viewBox="0 0 132 90" width="104" height="72" aria-hidden="true">
+    ${glow ? `<ellipse cx="66" cy="45" rx="54" ry="34" fill="${glow}" opacity="0.25"/>` : ''}
+    <path d="M36 44 C14 14 4 28 16 44 C4 60 14 74 36 44Z" fill="${fin}" opacity="0.92"/>
+    <path d="M46 26 C58 6 82 10 86 28Z" fill="${fin}" opacity="0.88"/>
+    <path d="M52 60 C62 78 80 76 82 60Z" fill="${fin}" opacity="0.88"/>
+    <ellipse cx="70" cy="45" rx="33" ry="19" fill="${body}"/>
+    ${accent ? `<ellipse cx="72" cy="45" rx="18" ry="12" fill="${accent}" opacity="0.82"/>` : ''}
+    ${spots ? `<g fill="${spots}"><circle cx="58" cy="40" r="5"/><circle cx="76" cy="46" r="4.5"/><circle cx="66" cy="52" r="3.8"/></g>` : ''}
+    <circle cx="92" cy="40" r="2.8" fill="#181C24"/><circle cx="92.8" cy="39.2" r="0.95" fill="#FFF"/>
+  </svg>`;
+}
+
+function svgAngelFish({ body, fin, stripe = '#242A33', round = false }) {
+  return `<svg viewBox="0 0 112 110" width="90" height="88" aria-hidden="true">
+    <path d="M30 55 L10 38 L18 55 L10 72 Z" fill="${fin}"/>
+    ${round
+      ? `<circle cx="62" cy="55" r="34" fill="${body}" stroke="${fin}" stroke-width="5"/>`
+      : `<polygon points="30,55 64,8 96,55 64,102" fill="${body}"/>`}
+    <path d="M48 30 Q52 55 48 80 M66 22 Q70 55 66 88 M80 34 Q83 55 80 76" stroke="${stripe}" stroke-width="4.5" fill="none" opacity="0.78"/>
+    <circle cx="84" cy="50" r="2.8" fill="#161C22"/><circle cx="84.8" cy="49.2" r="0.9" fill="#FFF"/>
+  </svg>`;
+}
+
+function svgSleekFish({ body, fin, belly = '#EAF4FA', stripe = '', whiskers = false, spots = '' }) {
+  return `<svg viewBox="0 0 144 74" width="114" height="58" aria-hidden="true">
+    <path d="M26 38 L6 20 L14 38 L6 56 Z" fill="${fin}"/>
+    <path d="M56 22 Q74 8 90 22Z" fill="${fin}"/>
+    <path d="M62 50 Q74 64 84 50Z" fill="${fin}"/>
+    <ellipse cx="76" cy="38" rx="48" ry="15" fill="${body}"/>
+    <path d="M38 45 Q76 54 114 44 Q80 48 38 45Z" fill="${belly}" opacity="0.8"/>
+    ${stripe ? `<path d="M42 36 Q78 33 114 36" stroke="${stripe}" stroke-width="4.5" stroke-linecap="round" fill="none"/>` : ''}
+    ${spots ? `<g fill="${spots}" opacity="0.75"><circle cx="54" cy="34" r="2.2"/><circle cx="68" cy="31" r="2.2"/><circle cx="82" cy="35" r="2.2"/><circle cx="96" cy="32" r="2.2"/></g>` : ''}
+    ${whiskers ? `<path d="M120 42 Q132 48 138 56 M120 44 Q130 54 134 62" stroke="${fin}" stroke-width="2.4" stroke-linecap="round" fill="none"/>` : ''}
+    <circle cx="110" cy="34" r="2.6" fill="#161C22"/><circle cx="110.8" cy="33.2" r="0.85" fill="#FFF"/>
+  </svg>`;
+}
+
+function svgFlyingFish() {
+  return `<svg viewBox="0 0 140 88" width="112" height="70" aria-hidden="true">
+    <path d="M28 46 L8 28 L16 46 L8 64 Z" fill="#2A7AB5"/>
+    <path d="M56 38 C36 12 68 4 98 28Z" fill="#7CD4F2" opacity="0.85"/>
+    <ellipse cx="74" cy="46" rx="42" ry="13" fill="#3B8FC9"/>
+    <path d="M42 52 Q76 60 110 50" stroke="#E8F8FF" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M62 50 C34 72 64 84 96 54Z" fill="#9CE4FA" opacity="0.9"/>
+    <circle cx="104" cy="43" r="2.6" fill="#161C24"/><circle cx="104.8" cy="42.2" r="0.85" fill="#FFF"/>
+  </svg>`;
+}
+
+function svgSunFish() {
+  return `<svg viewBox="0 0 116 118" width="94" height="96" aria-hidden="true">
+    <path d="M46 28 L38 4 L62 24Z" fill="#6F8C9E"/>
+    <path d="M46 90 L38 114 L62 94Z" fill="#6F8C9E"/>
+    <ellipse cx="62" cy="59" rx="38" ry="34" fill="#89A8BA"/>
+    <ellipse cx="64" cy="64" rx="28" ry="24" fill="#D5E8F2" opacity="0.55"/>
+    <path d="M54 58 Q66 52 74 62 Q64 68 54 58Z" fill="#688496"/>
+    <circle cx="84" cy="52" r="3" fill="#1A2229"/><circle cx="84.9" cy="51.1" r="1" fill="#FFF"/>
+    <ellipse cx="97" cy="60" rx="3.5" ry="5" fill="#5D788A"/>
+  </svg>`;
+}
+
+function svgAnglerFish() {
+  return `<svg viewBox="0 0 128 96" width="102" height="76" aria-hidden="true">
+    <path d="M26 52 L8 36 L14 52 L8 68 Z" fill="#3B4263"/>
+    <ellipse cx="62" cy="54" rx="34" ry="26" fill="#464E75"/>
+    <ellipse cx="60" cy="46" rx="24" ry="14" fill="#5C6694" opacity="0.5"/>
+    <!-- Glowing deep-sea lantern! -->
+    <path d="M76 30 C86 8 106 8 112 24" stroke="#7E88B8" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    <circle cx="114" cy="28" r="11" fill="#FFE666" opacity="0.35"/>
+    <circle cx="114" cy="28" r="5.5" fill="#FFF59E"/>
+    <circle cx="82" cy="46" r="3.4" fill="#A6F7FF"/><circle cx="82.6" cy="46" r="1.5" fill="#141824"/>
+    <path d="M74 64 Q86 68 95 62" stroke="#1E2236" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M78 65 L80 61 M84 66 L86 62 M90 65 L91 61" stroke="#FFF" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function svgOarFish() {
+  return `<svg viewBox="0 0 156 76" width="126" height="62" aria-hidden="true">
+    <ellipse cx="80" cy="40" rx="64" ry="24" fill="#FF6E6E" opacity="0.16"/>
+    <!-- Flowing crimson dorsal crest -->
+    <path d="M16 42 C40 24 80 56 124 36" stroke="#E04444" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <path d="M14 46 C40 28 80 60 128 40" stroke="#DCE8F2" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M18 46 C44 30 80 58 124 40" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.7"/>
+    <!-- Royal red crown plumes -->
+    <path d="M126 32 L114 10 M130 31 L126 6 M134 32 L140 12" stroke="#E83F38" stroke-width="3.6" stroke-linecap="round"/>
+    <ellipse cx="134" cy="39" rx="12" ry="9" fill="#E8F2FA"/>
+    <circle cx="138" cy="37" r="2.6" fill="#18202B"/><circle cx="138.8" cy="36.2" r="0.9" fill="#FFF"/>
+  </svg>`;
+}
+
+const UNDERWATER_FISH_SVGS = {
+  uw_clownfish: svgFish({ body: '#F77424', fin: '#DF4E12', stripe: '#FFFFFF' }),
+  uw_goldfish: svgFlowFish({ body: '#FF9824', fin: '#FFC654', accent: '#FFB547' }),
+  uw_guppy: svgFlowFish({ body: '#49B8E8', fin: '#FF5E7E', accent: '#FFD23F' }),
+  uw_neon: svgSleekFish({ body: '#24B4F2', fin: '#6ED4FF', belly: '#F23D3D', stripe: '#36E2FF' }),
+  uw_bluetang: svgFish({ body: '#226FE6', fin: '#FFD23F', stripe: '#182438' }),
+  uw_trout: svgSleekFish({ body: '#7CA3A8', fin: '#5B8085', belly: '#EBF4F5', stripe: '#F098A8', spots: '#324B4F' }),
+  uw_carp: svgFish({ body: '#C98E4B', fin: '#9E6830', stripe: '#E3B678' }),
+  uw_butterflyfish: svgFish({ body: '#FFE047', fin: '#F0B424', stripe: '#262C36' }),
+  uw_puffer: svgFish({ body: '#F5CB62', fin: '#D9A43B', stripe: '#A67828', puffer: true }),
+  uw_seahorse: svgFish({ body: '#F2AE34', fin: '#FFE084', seahorse: true }),
+  uw_herring: svgSleekFish({ body: '#89A8BF', fin: '#61829C', belly: '#F2F8FC', stripe: '#B8D4E8' }),
+  uw_angelfish: svgAngelFish({ body: '#E8EEF2', fin: '#9EB2C2', stripe: '#262C36' }),
+  uw_betta: svgFlowFish({ body: '#3658D9', fin: '#E83F6F', accent: '#5A84F2' }),
+  uw_lionfish: svgFish({ body: '#E0523B', fin: '#FFF0E6', stripe: '#5A1E16', fanFins: true }),
+  uw_parrotfish: svgFish({ body: '#28B8A6', fin: '#F2789F', stripe: '#FFD25A' }),
+  uw_triggerfish: svgFish({ body: '#3D5A80', fin: '#F7C948', stripe: '#68C4E8' }),
+  uw_salmon: svgSleekFish({ body: '#7C94A6', fin: '#5E7587', belly: '#F2B8A2', spots: '#3B4D5C' }),
+  uw_pike: svgSleekFish({ body: '#5D8A4E', fin: '#426B36', belly: '#E6F0C8', spots: '#C4D97A' }),
+  uw_catfish: svgSleekFish({ body: '#636B73', fin: '#434A52', belly: '#B8C2CC', whiskers: true }),
+  uw_moray: svgLizard({ body: '#54A848', accent: '#2F6E2A', snake: true }),
+  uw_swordfish: svgFish({ body: '#2F76AD', fin: '#1E527D', sword: true }),
+  uw_flyingfish: svgFlyingFish(),
+  uw_discus: svgAngelFish({ body: '#22B5C9', fin: '#F27A3B', stripe: '#FFE066', round: true }),
+  uw_sunfish: svgSunFish(),
+  uw_anglerfish: svgAnglerFish(),
+  uw_barracuda: svgSleekFish({ body: '#8CA4B8', fin: '#526B80', belly: '#F2F7FA', stripe: '#3A5066' }),
+  uw_whaleshark: svgShark({ body: '#36648C', belly: '#DCF0FA', spots: true }),
+  uw_manta: svgRay({ body: '#264563', belly: '#E0F2FA', manta: true }),
+  uw_koi: svgFlowFish({ body: '#FFFDF8', fin: '#FFD24D', spots: '#F05A28', glow: '#FFE066' }),
+  uw_oarfish: svgOarFish()
+};
+
 export const ALL_ANIMAL_SVGS = {
   ...SAVANNA_SVGS,
-  ...EXTRA_ANIMAL_SVGS
+  ...EXTRA_ANIMAL_SVGS,
+  ...UNDERWATER_FISH_SVGS
 };
