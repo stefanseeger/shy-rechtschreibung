@@ -3,7 +3,7 @@
  * Keeps custom words, sentences, LRS/savanna options, and discovered Tierbuch animals.
  */
 
-import { DEFAULT_WORDS, DEFAULT_SENTENCES, DEFAULT_OPTIONS } from './data.js?v=8';
+import { DEFAULT_WORDS, DEFAULT_SENTENCES, DEFAULT_DICTATION, DEFAULT_OPTIONS } from './data.js?v=9';
 
 const STORAGE_KEY = 'savannen_woerter_data_v1';
 
@@ -97,11 +97,34 @@ export function recordDailyPractice(state, now = new Date()) {
   };
 }
 
+/**
+ * Split a longer German dictation text cleanly into individual sentences
+ * (respecting '.', '!', '?' punctuation as well as line breaks).
+ */
+export function splitDictationSentences(rawText) {
+  const normalized = String(rawText || '').replace(/\r\n/g, '\n').trim();
+  if (!normalized) return [];
+
+  const result = [];
+  const paragraphs = normalized.split(/\n+/).map(p => p.trim()).filter(Boolean);
+
+  for (const para of paragraphs) {
+    // Split after sentence-ending punctuation followed by whitespace
+    const parts = para.match(/[^.!?]+[.!?…]*|[^.!?]+$/g) || [para];
+    for (const part of parts) {
+      const clean = part.replace(/\s+/g, ' ').trim();
+      if (clean) result.push(clean);
+    }
+  }
+  return result;
+}
+
 export function getDefaultState() {
   return {
     version: 1,
     words: clone(DEFAULT_WORDS),
     sentences: clone(DEFAULT_SENTENCES),
+    dictation: clone(DEFAULT_DICTATION),
     options: clone(DEFAULT_OPTIONS),
     discoveredAnimals: [],
     bestStreak: 0,
@@ -132,11 +155,24 @@ export function loadState() {
       ? parsed.sentences.map(s => String(s || '').trim()).filter(Boolean)
       : base.sentences;
 
+    const dictation = {
+      title: parsed.dictation && typeof parsed.dictation.title === 'string' && parsed.dictation.title.trim()
+        ? parsed.dictation.title.trim()
+        : base.dictation.title,
+      text: parsed.dictation && typeof parsed.dictation.text === 'string' && parsed.dictation.text.trim()
+        ? parsed.dictation.text.trim()
+        : base.dictation.text
+    };
+
     const options = {
       ...base.options,
       ...(parsed.options && typeof parsed.options === 'object' ? parsed.options : {})
     };
     options.speechRate = Number(options.speechRate) || base.options.speechRate;
+    const dRate = Number(options.dictationRate);
+    options.dictationRate = Number.isFinite(dRate) ? Math.min(1.2, Math.max(0.45, dRate)) : base.options.dictationRate;
+    const dPause = Number(options.dictationPauseSec);
+    options.dictationPauseSec = Number.isFinite(dPause) ? Math.min(30, Math.max(1, Math.round(dPause))) : base.options.dictationPauseSec;
 
     const discoveredAnimals = Array.isArray(parsed.discoveredAnimals)
       ? [...new Set(parsed.discoveredAnimals.map(String))]
@@ -196,6 +232,7 @@ export function loadState() {
       version: 1,
       words: words.length > 0 ? words : base.words,
       sentences: sentences.length > 0 ? sentences : base.sentences,
+      dictation,
       options,
       discoveredAnimals,
       bestStreak,

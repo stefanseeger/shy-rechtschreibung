@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=8">
+  <link rel="stylesheet" href="css/styles.css?v=9">
 </head>
 <body>
   <div class="app-shell">
@@ -289,6 +289,9 @@
             <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="sentences" id="tab-mode-sentences">
               Ganze Sätze
             </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="dictation" id="tab-mode-dictation">
+              Diktat
+            </button>
           </div>
 
           <div class="streak-panel" id="streak-panel" aria-live="polite">
@@ -315,6 +318,63 @@
 
         <!-- Prompt Display -->
         <div class="prompt-stage" id="prompt-stage">
+          <!-- Diktat Controls (shown only in Diktat mode) -->
+          <div class="dictation-bar hidden" id="dictation-bar" aria-label="Diktat-Steuerung">
+            <div class="dictation-bar-top">
+              <div class="dictation-meta">
+                <span class="dictation-title-chip" id="dictation-title-display">📖 Morgen in der Savanne</span>
+                <span class="dictation-step-label" id="dictation-progress-text">Satz 1 von 5</span>
+              </div>
+              <div class="dictation-dots" id="dictation-dots" aria-hidden="true"></div>
+            </div>
+
+            <div class="dictation-controls-row">
+              <button type="button" class="audio-btn dictation-play-btn" id="btn-dictation-play">
+                <span id="dictation-play-icon" aria-hidden="true">▶</span>
+                <span id="dictation-play-label">Diktat mit Pausen abspielen</span>
+              </button>
+
+              <div class="dictation-nav-group">
+                <button type="button" class="btn-ghost-small" id="btn-dictation-prev" title="Vorheriger Satz">← Zurück</button>
+                <button type="button" class="btn-ghost-small" id="btn-dictation-next" title="Nächster Satz">Weiter →</button>
+                <button type="button" class="btn-ghost-small" id="btn-dictation-restart" title="Diktat von Satz 1 neu starten">↺ Neu</button>
+              </div>
+            </div>
+
+            <div class="dictation-tuning-row">
+              <label class="dictation-slider-wrap" for="dictation-rate-slider">
+                <span>Tempo: <strong id="dictation-rate-value">0,74×</strong></span>
+                <input type="range" id="dictation-rate-slider" min="0.50" max="1.10" step="0.05" value="0.74">
+              </label>
+
+              <label class="dictation-pause-wrap" for="dictation-pause-select">
+                <span>Pause nach Satz:</span>
+                <select id="dictation-pause-select" class="dictation-mini-select">
+                  <option value="3">3 Sek.</option>
+                  <option value="6" selected>6 Sek.</option>
+                  <option value="10">10 Sek.</option>
+                  <option value="15">15 Sek.</option>
+                  <option value="20">20 Sek.</option>
+                </select>
+              </label>
+
+              <button type="button" class="btn-ghost-small" id="btn-dictation-reveal" aria-expanded="false">
+                📄 Text vergleichen
+              </button>
+            </div>
+
+            <!-- Live reading / pause countdown indicator -->
+            <div class="dictation-status hidden" id="dictation-status" role="status" aria-live="polite">
+              <span id="dictation-status-text"></span>
+              <span class="peek-progress-track">
+                <span class="peek-progress-fill" id="dictation-pause-fill"></span>
+              </span>
+            </div>
+
+            <!-- Collapsible full dictation text for self-check (e.g., when writing in a notebook) -->
+            <div class="dictation-fulltext hidden" id="dictation-fulltext"></div>
+          </div>
+
           <!-- Audio & Helper Controls -->
           <div class="prompt-controls">
             <button type="button" class="audio-btn primary-audio" id="btn-speak" title="Wort oder Satz vorlesen">
@@ -540,6 +600,9 @@
         <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="sentences">
           Lernsätze (<span id="settings-sentences-count">0</span>)
         </button>
+        <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="dictation">
+          Diktat (<span id="settings-dictation-count">5</span>)
+        </button>
         <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="gamification">
           Gamification (<span id="settings-gamification-count">7/7</span>)
         </button>
@@ -630,7 +693,59 @@
           <ul class="editable-list" id="settings-sentences-list" aria-label="Gespeicherte Lernsätze"></ul>
         </div>
 
-        <!-- TAB 3: GAMIFICATION -->
+        <!-- TAB 3: DIKTAT -->
+        <div class="settings-panel hidden" id="panel-dictation">
+          <div class="panel-intro">
+            <p>Hinterlege hier einen längeren Diktattext (z. B. aus dem Deutschheft oder eine eigene Geschichte). Er wird im Modus <strong>„Diktat“</strong> automatisch <strong>Satz für Satz mit Pausen</strong> vorgelesen.</p>
+          </div>
+
+          <div class="presets-bar">
+            <span class="presets-label">2.-Klasse-Vorlagen laden:</span>
+            <div class="preset-chips" id="dictation-preset-chips">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="add-item-card">
+            <div class="field-group" style="margin-bottom: 12px;">
+              <label for="settings-dictation-title">Titel des Diktats</label>
+              <input type="text" id="settings-dictation-title" placeholder="z. B. Morgen in der Savanne">
+            </div>
+
+            <div class="field-group">
+              <div class="dictation-textarea-header">
+                <label for="settings-dictation-text">Diktattext (Sätze mit Punkt, Ausrufe- oder Fragezeichen trennen)</label>
+                <span class="dictation-detected-badge" id="settings-dictation-sentence-count">5 Sätze erkannt</span>
+              </div>
+              <textarea id="settings-dictation-text" class="dictation-editor-textarea" rows="7" placeholder="Schreibe oder füge hier den Diktattext ein…"></textarea>
+            </div>
+
+            <div class="dictation-settings-grid">
+              <div class="field-group">
+                <label for="opt-dictation-rate">Diktat-Geschwindigkeit: <strong id="opt-dictation-rate-value">0,74×</strong></label>
+                <input type="range" id="opt-dictation-rate" min="0.50" max="1.10" step="0.05" value="0.74">
+              </div>
+
+              <div class="field-group">
+                <label for="opt-dictation-pause">Pause zwischen den Sätzen</label>
+                <select id="opt-dictation-pause" class="option-select">
+                  <option value="3">3 Sekunden (kurz)</option>
+                  <option value="6">6 Sekunden (empfohlen)</option>
+                  <option value="10">10 Sekunden (gemütlich)</option>
+                  <option value="15">15 Sekunden (viel Zeit zum Schreiben)</option>
+                  <option value="20">20 Sekunden (extra lang)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="add-item-actions">
+              <button type="button" class="btn-primary-small" id="btn-save-dictation">✓ Diktat speichern</button>
+              <button type="button" class="btn-ghost-small" id="btn-test-dictation-sample">🔊 1. Satz anhören</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: GAMIFICATION -->
         <div class="settings-panel hidden" id="panel-gamification">
           <div class="gamification-preset-bar">
             <div class="panel-intro" style="margin-bottom: 0;">
@@ -828,6 +943,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=8"></script>
+  <script type="module" src="js/app.js?v=9"></script>
 </body>
 </html>

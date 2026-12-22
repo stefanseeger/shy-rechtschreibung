@@ -381,12 +381,58 @@ export const DEFAULT_SENTENCES = [
   'Im [Winter] tragen wir eine warme Mütze.'
 ];
 
+export const DEFAULT_DICTATION = {
+  title: 'Morgen in der Savanne',
+  text: [
+    'Die gelbe Sonne scheint warm über die weite Savanne.',
+    'Am klaren Wasser trinkt ein kleines Zebra.',
+    'Eine große Giraffe frisst frische grüne Blätter.',
+    'Im hohen Gras spielt ein mutiges Erdmännchen.',
+    'Alle Tiere sind ganz ruhig und zufrieden.'
+  ].join('\n')
+};
+
+export const DICTATION_PRESETS = [
+  {
+    id: 'savanna-morning',
+    label: 'Morgen in der Savanne',
+    title: 'Morgen in der Savanne',
+    text: DEFAULT_DICTATION.text
+  },
+  {
+    id: 'school-day',
+    label: 'Ein Tag in der Schule',
+    title: 'Ein Tag in der Schule',
+    text: [
+      'Heute scheint die Sonne am blauen Himmel.',
+      'Mein Freund und ich gehen zusammen in die Schule.',
+      'In der Klasse schreiben wir neue Wörter auf.',
+      'In der Pause essen wir einen süßen Apfel.',
+      'Danach spielen wir fröhlich auf dem Hof.'
+    ].join('\n')
+  },
+  {
+    id: 'garden-cat',
+    label: 'Die Katze im Garten',
+    title: 'Die Katze im Garten',
+    text: [
+      'Im Garten blüht eine bunte Blume auf der Wiese.',
+      'Eine kleine Katze schleicht leise durch das Gras.',
+      'Plötzlich fliegt eine fleißige Biene vorbei.',
+      'Ein bunter Vogel singt hoch oben im Baum.',
+      'Am Abend schläft die Katze müde auf dem Stuhl.'
+    ].join('\n')
+  }
+];
+
 export const DEFAULT_OPTIONS = {
   scareMode: 'classic',   // 'classic' | 'gentle' | 'pause'
   caseMode: 'strict',     // 'strict' | 'lenient'
   syllableColors: true,
   autoSpeak: true,
   speechRate: 0.86,
+  dictationRate: 0.74,    // Adjustable speed specifically for Diktat (0.50 - 1.10)
+  dictationPauseSec: 6,   // Pause between sentences in auto-read Diktat (seconds)
   voiceName: '',          // '' = automatic best German voice, or exact SpeechSynthesisVoice.voiceURI/name
   soundEnabled: true,
   // Individual Gamification toggles

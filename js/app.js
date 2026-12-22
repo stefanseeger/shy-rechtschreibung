@@ -4,20 +4,21 @@
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
-import { SAVANNA_ANIMALS, WORD_PRESETS, RARITY_TIERS } from './data.js?v=8';
+import { SAVANNA_ANIMALS, WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=9';
 import { ANIMAL_SVGS } from './animals-svg.js';
 import {
   loadState,
   saveState,
   getDefaultState,
   parseSentence,
+  splitDictationSentences,
   wordsToBulkText,
   bulkTextToWords,
   getLocalDateKey,
   getOffsetDateKey,
   getEffectiveDailyStreak,
   recordDailyPractice
-} from './storage.js?v=8';
+} from './storage.js?v=9';
 import { audio } from './audio.js?v=8';
 import { SavannaEngine } from './savanna.js?v=7';
 
@@ -192,7 +193,7 @@ function getRankInfo(points) {
 }
 
 let appState = loadState();
-let currentMode = 'words'; // 'words' | 'cloze' | 'sentences'
+let currentMode = 'words'; // 'words' | 'cloze' | 'sentences' | 'dictation'
 let taskQueue = [];
 let currentTask = null;
 let awaitingNext = false;
@@ -205,6 +206,15 @@ let pointsFloatTimer = null;
 let hasUserInteracted = false;
 let editingWordIndex = -1;
 let editingSentenceIndex = -1;
+
+// Dictation state
+let dictationSentences = [];
+let dictationIndex = 0;
+let dictationCompletedSet = new Set();
+let dictationAutoPlaying = false;
+let dictationPauseTimer = null;
+let dictationCountdownInterval = null;
+let dictationFulltextOpen = false;
 
 const dom = {
   // Savanna
@@ -246,6 +256,24 @@ const dom = {
   btnSpeakSlow: document.getElementById('btn-speak-slow'),
   btnPeek: document.getElementById('btn-peek'),
   btnHint: document.getElementById('btn-hint'),
+  dictationBar: document.getElementById('dictation-bar'),
+  dictationTitleDisplay: document.getElementById('dictation-title-display'),
+  dictationProgressText: document.getElementById('dictation-progress-text'),
+  dictationDots: document.getElementById('dictation-dots'),
+  btnDictationPlay: document.getElementById('btn-dictation-play'),
+  dictationPlayIcon: document.getElementById('dictation-play-icon'),
+  dictationPlayLabel: document.getElementById('dictation-play-label'),
+  btnDictationPrev: document.getElementById('btn-dictation-prev'),
+  btnDictationNext: document.getElementById('btn-dictation-next'),
+  btnDictationRestart: document.getElementById('btn-dictation-restart'),
+  dictationRateSlider: document.getElementById('dictation-rate-slider'),
+  dictationRateValue: document.getElementById('dictation-rate-value'),
+  dictationPauseSelect: document.getElementById('dictation-pause-select'),
+  btnDictationReveal: document.getElementById('btn-dictation-reveal'),
+  dictationStatus: document.getElementById('dictation-status'),
+  dictationStatusText: document.getElementById('dictation-status-text'),
+  dictationPauseFill: document.getElementById('dictation-pause-fill'),
+  dictationFulltext: document.getElementById('dictation-fulltext'),
   taskDisplay: document.getElementById('task-display'),
   peekBanner: document.getElementById('peek-banner'),
   peekWord: document.getElementById('peek-word'),
@@ -299,11 +327,24 @@ const dom = {
   settingsTabs: document.querySelectorAll('.settings-tab'),
   settingsWordsCount: document.getElementById('settings-words-count'),
   settingsSentencesCount: document.getElementById('settings-sentences-count'),
+  settingsDictationCount: document.getElementById('settings-dictation-count'),
   settingsGamificationCount: document.getElementById('settings-gamification-count'),
   panelWords: document.getElementById('panel-words'),
   panelSentences: document.getElementById('panel-sentences'),
+  panelDictation: document.getElementById('panel-dictation'),
   panelGamification: document.getElementById('panel-gamification'),
   panelOptions: document.getElementById('panel-options'),
+
+  // Dictation settings controls
+  dictationPresetChips: document.getElementById('dictation-preset-chips'),
+  settingsDictationTitle: document.getElementById('settings-dictation-title'),
+  settingsDictationText: document.getElementById('settings-dictation-text'),
+  settingsDictationSentenceCount: document.getElementById('settings-dictation-sentence-count'),
+  optDictationRate: document.getElementById('opt-dictation-rate'),
+  optDictationRateValue: document.getElementById('opt-dictation-rate-value'),
+  optDictationPause: document.getElementById('opt-dictation-pause'),
+  btnSaveDictation: document.getElementById('btn-save-dictation'),
+  btnTestDictationSample: document.getElementById('btn-test-dictation-sample'),
 
   // Gamification toggles & presets
   btnGamificationAllOn: document.getElementById('btn-gamification-all-on'),
@@ -370,6 +411,245 @@ const savanna = new SavannaEngine({
 });
 
 // ============================================================================
+// DIKTAT ENGINE (Sentence-by-Sentence with Pauses & Adjustable Speed)
+// ============================================================================
+
+function formatSpeedLabel(rate) {
+  return `${Number(rate || 0.74).toFixed(2).replace('.', ',')}×`;
+}
+
+function syncDictationSentences({ resetProgress = false } = {}) {
+  dictationSentences = splitDictationSentences(appState.dictation?.text || '');
+  if (resetProgress || dictationIndex >= dictationSentences.length) {
+    dictationIndex = 0;
+  }
+  if (resetProgress) {
+    dictationCompletedSet = new Set();
+  }
+  if (dom.settingsDictationCount) {
+    dom.settingsDictationCount.textContent = String(dictationSentences.length);
+  }
+}
+
+function syncDictationTuningControls() {
+  const rate = Number(appState.options.dictationRate || 0.74);
+  const pauseSec = Number(appState.options.dictationPauseSec || 6);
+  const label = formatSpeedLabel(rate);
+
+  if (dom.dictationRateSlider) dom.dictationRateSlider.value = String(rate);
+  if (dom.dictationRateValue) dom.dictationRateValue.textContent = label;
+  if (dom.dictationPauseSelect) dom.dictationPauseSelect.value = String(pauseSec);
+
+  if (dom.optDictationRate) dom.optDictationRate.value = String(rate);
+  if (dom.optDictationRateValue) dom.optDictationRateValue.textContent = label;
+  if (dom.optDictationPause) dom.optDictationPause.value = String(pauseSec);
+}
+
+function stopDictationPlayback({ stopAudio = true } = {}) {
+  dictationAutoPlaying = false;
+  window.clearTimeout(dictationPauseTimer);
+  window.clearInterval(dictationCountdownInterval);
+  dictationPauseTimer = null;
+  dictationCountdownInterval = null;
+
+  if (stopAudio) {
+    audio.stopSpeaking();
+    dom.btnSpeak?.classList.remove('speaking');
+  }
+
+  if (dom.btnDictationPlay) {
+    dom.btnDictationPlay.classList.remove('playing');
+  }
+  if (dom.dictationPlayIcon) dom.dictationPlayIcon.textContent = '▶';
+  if (dom.dictationPlayLabel) dom.dictationPlayLabel.textContent = 'Diktat mit Pausen abspielen';
+  if (dom.dictationStatus) dom.dictationStatus.classList.add('hidden');
+}
+
+function renderDictationBar() {
+  const isDictation = currentMode === 'dictation';
+  dom.dictationBar?.classList.toggle('hidden', !isDictation);
+  if (!isDictation) return;
+
+  const total = dictationSentences.length;
+  const title = appState.dictation?.title || 'Mein Diktat';
+
+  if (dom.dictationTitleDisplay) {
+    dom.dictationTitleDisplay.textContent = `📖 ${title}`;
+  }
+  if (dom.dictationProgressText) {
+    dom.dictationProgressText.textContent = total > 0
+      ? `Satz ${dictationIndex + 1} von ${total}`
+      : 'Kein Diktattext';
+  }
+  if (dom.dictationDots) {
+    dom.dictationDots.innerHTML = dictationSentences.map((_, idx) => {
+      const done = dictationCompletedSet.has(idx);
+      const isCur = idx === dictationIndex;
+      return `<span class="dictation-dot ${done ? 'done' : ''} ${isCur ? 'current' : ''}" title="Satz ${idx + 1}"></span>`;
+    }).join('');
+  }
+  if (dom.btnDictationPrev) dom.btnDictationPrev.disabled = dictationIndex <= 0;
+  if (dom.btnDictationNext) dom.btnDictationNext.disabled = dictationIndex >= total - 1;
+
+  syncDictationTuningControls();
+  renderDictationFulltext();
+}
+
+function renderDictationFulltext() {
+  if (!dom.dictationFulltext) return;
+  dom.dictationFulltext.classList.toggle('hidden', !dictationFulltextOpen);
+  if (dom.btnDictationReveal) {
+    dom.btnDictationReveal.setAttribute('aria-expanded', String(dictationFulltextOpen));
+    dom.btnDictationReveal.textContent = dictationFulltextOpen ? '🙈 Text verbergen' : '📄 Text vergleichen';
+  }
+  if (!dictationFulltextOpen) return;
+
+  const useColors = Boolean(appState.options.syllableColors);
+  dom.dictationFulltext.innerHTML = dictationSentences.map((sentence, idx) => `
+    <div class="dictation-fulltext-line ${idx === dictationIndex ? 'active-line' : ''}">
+      <strong>${idx + 1}.</strong> ${renderSyllableHtml(sentence, '', useColors)}
+    </div>
+  `).join('');
+}
+
+function loadDictationSentence(index, { shouldSpeak = true } = {}) {
+  const total = dictationSentences.length;
+  if (total === 0) {
+    currentTask = null;
+    renderDictationBar();
+    dom.taskDisplay.innerHTML = '<span>Noch kein Diktattext hinterlegt. Öffne „Einstellungen → Diktat“!</span>';
+    return;
+  }
+
+  dictationIndex = Math.max(0, Math.min(total - 1, index));
+  const sentence = dictationSentences[dictationIndex];
+
+  awaitingNext = false;
+  usedHelperOnCurrentTask = false;
+  hidePeek();
+  dom.hintBanner.classList.add('hidden');
+  dom.feedbackBox.classList.add('hidden');
+  dom.feedbackActions.classList.add('hidden');
+  dom.spellingInput.disabled = false;
+  dom.spellingInput.value = '';
+  dom.spellingInput.classList.remove('input-success', 'input-gentle-warn');
+  dom.btnSubmit.disabled = false;
+
+  currentTask = {
+    mode: 'dictation',
+    expected: sentence,
+    syllables: '',
+    hint: 'Achte auf Großschreibung und das Satzzeichen am Ende.',
+    speakText: sentence,
+    dictationIndex
+  };
+
+  dom.spellingInput.placeholder = `Satz ${dictationIndex + 1} schreiben…`;
+  dom.btnNextTask.textContent = dictationIndex < total - 1
+    ? `Weiter zu Satz ${dictationIndex + 2} →`
+    : 'Diktat von vorn starten ↺';
+  dom.btnSkip.textContent = dictationIndex < total - 1 ? 'Nächster Satz →' : 'Von vorn ↺';
+  dom.taskDisplay.innerHTML = `
+    <span>Satz ${dictationIndex + 1} von ${total}: Höre genau zu und schreibe mit.</span>
+    <span class="task-subtext">Schreibe hier im Feld oder mit „Diktat mit Pausen abspielen“ direkt in dein Heft.</span>
+  `;
+
+  renderDictationBar();
+  dom.spellingInput.focus({ preventScroll: true });
+
+  if (shouldSpeak && hasUserInteracted) {
+    speakCurrentTask(false);
+  }
+}
+
+function startDictationPlayback() {
+  if (dictationSentences.length === 0) return;
+  hasUserInteracted = true;
+  dictationAutoPlaying = true;
+
+  if (dom.btnDictationPlay) dom.btnDictationPlay.classList.add('playing');
+  if (dom.dictationPlayIcon) dom.dictationPlayIcon.textContent = '⏸';
+  if (dom.dictationPlayLabel) dom.dictationPlayLabel.textContent = 'Diktat pausieren';
+
+  const playStep = (idx) => {
+    if (!dictationAutoPlaying) return;
+    if (idx >= dictationSentences.length) {
+      stopDictationPlayback({ stopAudio: false });
+      if (dom.dictationStatus && dom.dictationStatusText) {
+        dom.dictationStatusText.textContent = '✓ Alle Sätze wurden vorgelesen! Du kannst den Text jetzt vergleichen.';
+        dom.dictationStatus.classList.remove('hidden');
+        if (dom.dictationPauseFill) {
+          dom.dictationPauseFill.style.transition = 'none';
+          dom.dictationPauseFill.style.transform = 'scaleX(1)';
+        }
+      }
+      return;
+    }
+
+    loadDictationSentence(idx, { shouldSpeak: false });
+    const sentence = dictationSentences[idx];
+    const total = dictationSentences.length;
+    const rate = Number(appState.options.dictationRate || 0.74);
+
+    if (dom.dictationStatus && dom.dictationStatusText) {
+      dom.dictationStatusText.textContent = `🔊 Lese Satz ${idx + 1} von ${total} (${formatSpeedLabel(rate)})…`;
+      dom.dictationStatus.classList.remove('hidden');
+      if (dom.dictationPauseFill) {
+        dom.dictationPauseFill.style.transition = 'none';
+        dom.dictationPauseFill.style.transform = 'scaleX(0)';
+      }
+    }
+
+    dom.btnSpeak.classList.add('speaking');
+    audio.speak(sentence, {
+      rate,
+      onEnd: () => {
+        dom.btnSpeak.classList.remove('speaking');
+        if (!dictationAutoPlaying) return;
+
+        // If that was the last sentence, finish cleanly after a short breath
+        if (idx >= total - 1) {
+          dictationPauseTimer = window.setTimeout(() => playStep(total), 1200);
+          return;
+        }
+
+        const pauseSec = Math.max(1, Number(appState.options.dictationPauseSec || 6));
+        const pauseMs = pauseSec * 1000;
+        let remaining = pauseSec;
+
+        if (dom.dictationStatusText) {
+          dom.dictationStatusText.textContent = `✏️ Pause zum Schreiben… noch ${remaining} Sek. bis Satz ${idx + 2}`;
+        }
+        if (dom.dictationPauseFill) {
+          dom.dictationPauseFill.style.transition = 'none';
+          dom.dictationPauseFill.style.transform = 'scaleX(1)';
+          void dom.dictationPauseFill.offsetWidth;
+          dom.dictationPauseFill.style.transition = `transform ${pauseMs}ms linear`;
+          dom.dictationPauseFill.style.transform = 'scaleX(0)';
+        }
+
+        window.clearInterval(dictationCountdownInterval);
+        dictationCountdownInterval = window.setInterval(() => {
+          remaining -= 1;
+          if (remaining > 0 && dictationAutoPlaying && dom.dictationStatusText) {
+            dom.dictationStatusText.textContent = `✏️ Pause zum Schreiben… noch ${remaining} Sek. bis Satz ${idx + 2}`;
+          }
+        }, 1000);
+
+        dictationPauseTimer = window.setTimeout(() => {
+          window.clearInterval(dictationCountdownInterval);
+          if (dictationAutoPlaying) {
+            playStep(idx + 1);
+          }
+        }, pauseMs);
+      }
+    });
+  };
+
+  playStep(dictationIndex);
+}
+
+// ============================================================================
 // PRACTICE ENGINE
 // ============================================================================
 
@@ -382,6 +662,24 @@ function refillQueue() {
 }
 
 function nextTask({ shouldSpeak = true } = {}) {
+  stopDictationPlayback({ stopAudio: false });
+
+  if (currentMode === 'dictation') {
+    syncDictationSentences();
+    if (awaitingNext) {
+      if (dictationIndex < dictationSentences.length - 1) {
+        loadDictationSentence(dictationIndex + 1, { shouldSpeak });
+      } else {
+        dictationCompletedSet = new Set();
+        loadDictationSentence(0, { shouldSpeak });
+      }
+    } else {
+      loadDictationSentence(dictationIndex, { shouldSpeak });
+    }
+    return;
+  }
+
+  dom.dictationBar?.classList.add('hidden');
   awaitingNext = false;
   usedHelperOnCurrentTask = false;
   hidePeek();
@@ -478,7 +776,13 @@ function nextTask({ shouldSpeak = true } = {}) {
 
 function speakCurrentTask(slow = false) {
   if (!currentTask) return;
-  const rate = slow ? 0.62 : Number(appState.options.speechRate || 0.86);
+  let rate;
+  if (currentTask.mode === 'dictation') {
+    const dRate = Number(appState.options.dictationRate || 0.74);
+    rate = slow ? Math.max(0.48, Number((dRate - 0.16).toFixed(2))) : dRate;
+  } else {
+    rate = slow ? 0.62 : Number(appState.options.speechRate || 0.86);
+  }
   dom.btnSpeak.classList.add('speaking');
   audio.speak(currentTask.speakText, {
     rate,
@@ -491,7 +795,7 @@ function showPeek() {
   usedHelperOnCurrentTask = true;
   hidePeek();
 
-  const durationMs = currentTask.mode === 'sentences' ? 4800 : 3200;
+  const durationMs = (currentTask.mode === 'sentences' || currentTask.mode === 'dictation') ? 4800 : 3200;
   dom.peekWord.innerHTML = renderSyllableHtml(
     currentTask.expected,
     currentTask.syllables,
@@ -523,7 +827,7 @@ function showHint() {
   const expected = currentTask.expected;
   const parts = [];
 
-  if (currentTask.mode === 'sentences') {
+  if (currentTask.mode === 'sentences' || currentTask.mode === 'dictation') {
     const words = expected.split(' ');
     const skeleton = words
       .map(w => (w.length > 1 ? `${w[0]}${'·'.repeat(Math.min(w.length - 1, 5))}` : w))
@@ -724,6 +1028,17 @@ function handleSuccess({ exactMatch, expected }) {
   dom.spellingInput.disabled = true;
   dom.btnSubmit.disabled = true;
 
+  // Stop any running auto-dictation timer when a sentence is solved interactively
+  if (currentTask.mode === 'dictation') {
+    stopDictationPlayback({ stopAudio: false });
+    dictationCompletedSet.add(dictationIndex);
+    renderDictationBar();
+  }
+  const dictationFinishedNow =
+    currentTask.mode === 'dictation' &&
+    dictationSentences.length > 0 &&
+    dictationCompletedSet.size >= dictationSentences.length;
+
   // Reveal filled sentence in cloze mode
   if (currentTask.mode === 'cloze' && currentTask.parsedSentence) {
     const p = currentTask.parsedSentence;
@@ -755,10 +1070,11 @@ function handleSuccess({ exactMatch, expected }) {
   const basePoints = pointsByRarity[animal.rarity] || 10;
   const streakBonus = wordStreakOn ? (streak >= 8 ? 15 : (streak >= 5 ? 10 : (streak >= 3 ? 5 : 0))) : 0;
   const discoveryBonus = isNewDiscovery ? 25 : 0;
-  const sentenceBonus = currentTask.mode === 'sentences' ? 10 : 0;
+  const sentenceBonus = (currentTask.mode === 'sentences' || currentTask.mode === 'dictation') ? 10 : 0;
+  const dictationCompleteBonus = dictationFinishedNow ? 25 : 0;
   const noHintBonus = !usedHelperOnCurrentTask ? 5 : 0;
   const dailyBonus = dailyStreakOn ? (dailyResult.dailyBonusPoints || 0) : 0;
-  const earnedPoints = basePoints + streakBonus + discoveryBonus + sentenceBonus + noHintBonus + dailyBonus;
+  const earnedPoints = basePoints + streakBonus + discoveryBonus + sentenceBonus + dictationCompleteBonus + noHintBonus + dailyBonus;
 
   const breakdownChips = [
     `<span class="points-chip total">+${earnedPoints} ⭐</span>`,
@@ -770,7 +1086,10 @@ function handleSuccess({ exactMatch, expected }) {
   }
   if (streakBonus > 0) breakdownChips.push(`<span class="points-chip">Serie +${streakBonus}</span>`);
   if (discoveryBonus > 0) breakdownChips.push(`<span class="points-chip">Neues Tier +${discoveryBonus}</span>`);
-  if (sentenceBonus > 0) breakdownChips.push(`<span class="points-chip">Ganzer Satz +${sentenceBonus}</span>`);
+  if (sentenceBonus > 0) {
+    breakdownChips.push(`<span class="points-chip">${currentTask.mode === 'dictation' ? 'Diktat-Satz' : 'Ganzer Satz'} +${sentenceBonus}</span>`);
+  }
+  if (dictationCompleteBonus > 0) breakdownChips.push(`<span class="points-chip">📖 Diktat geschafft +${dictationCompleteBonus}</span>`);
   if (noHintBonus > 0) breakdownChips.push(`<span class="points-chip">Ohne Hilfe +${noHintBonus}</span>`);
 
   sessionPoints += earnedPoints;
@@ -799,7 +1118,7 @@ function handleSuccess({ exactMatch, expected }) {
     savanna.showToast(`🔥 ${dailyResult.dailyStreak} Tage in Folge geübt!${bonusNote}`, 'rare', 4200);
   }
 
-  if (isLegendaryMilestone || animal.rarity === 'legendary' || rankedUp) {
+  if (isLegendaryMilestone || animal.rarity === 'legendary' || rankedUp || dictationFinishedNow) {
     audio.playStreakMilestone(true);
   } else if (isRareMilestone || animal.rarity === 'rare') {
     audio.playRareSuccess();
@@ -817,7 +1136,9 @@ function handleSuccess({ exactMatch, expected }) {
     'Bravo! Ganz ruhig und richtig geschrieben!'
   ];
   let praise = praises[Math.floor(Math.random() * praises.length)];
-  if (rankedUp) {
+  if (dictationFinishedNow) {
+    praise = `Fantastisch! Du hast das ganze Diktat „${appState.dictation?.title || 'Diktat'}“ geschafft!`;
+  } else if (rankedUp) {
     praise = `Neuer Rang erreicht: ${nextRank.current.icon} ${nextRank.current.title}!`;
   } else if (isLegendaryMilestone) {
     praise = `Unglaubliche ${streak}er-Serie! Ein sehr seltener Savannen-König kommt!`;
@@ -1198,6 +1519,33 @@ function persistAndSyncSettings(statusMessage) {
 function updateSettingsCounts() {
   dom.settingsWordsCount.textContent = String(appState.words.length);
   dom.settingsSentencesCount.textContent = String(appState.sentences.length);
+  if (dom.settingsDictationCount) {
+    dom.settingsDictationCount.textContent = String(splitDictationSentences(appState.dictation?.text || '').length);
+  }
+}
+
+function updateDictationSentenceBadge(rawText) {
+  if (!dom.settingsDictationSentenceCount) return;
+  const count = splitDictationSentences(rawText).length;
+  dom.settingsDictationSentenceCount.textContent = count === 1 ? '1 Satz erkannt' : `${count} Sätze erkannt`;
+}
+
+function renderDictationSettings() {
+  if (dom.dictationPresetChips) {
+    dom.dictationPresetChips.innerHTML = DICTATION_PRESETS.map(p => `
+      <button type="button" class="preset-chip" data-dictation-preset="${p.id}">
+        📖 ${escapeHtml(p.label)}
+      </button>
+    `).join('');
+  }
+  if (dom.settingsDictationTitle) {
+    dom.settingsDictationTitle.value = appState.dictation?.title || '';
+  }
+  if (dom.settingsDictationText) {
+    dom.settingsDictationText.value = appState.dictation?.text || '';
+    updateDictationSentenceBadge(dom.settingsDictationText.value);
+  }
+  syncDictationTuningControls();
 }
 
 function renderWordPresets() {
@@ -1398,7 +1746,64 @@ function bindEvents() {
 
   dom.btnSkip.addEventListener('click', () => {
     hasUserInteracted = true;
+    if (currentMode === 'dictation') {
+      stopDictationPlayback();
+      const nextIdx = dictationIndex < dictationSentences.length - 1 ? dictationIndex + 1 : 0;
+      loadDictationSentence(nextIdx, { shouldSpeak: true });
+      return;
+    }
     nextTask({ shouldSpeak: true });
+  });
+
+  // ---- DIKTAT MODE CONTROLS ----
+  dom.btnDictationPlay?.addEventListener('click', () => {
+    if (dictationAutoPlaying) {
+      stopDictationPlayback({ stopAudio: true });
+    } else {
+      startDictationPlayback();
+    }
+  });
+
+  dom.btnDictationPrev?.addEventListener('click', () => {
+    hasUserInteracted = true;
+    stopDictationPlayback();
+    if (dictationIndex > 0) {
+      loadDictationSentence(dictationIndex - 1, { shouldSpeak: true });
+    }
+  });
+
+  dom.btnDictationNext?.addEventListener('click', () => {
+    hasUserInteracted = true;
+    stopDictationPlayback();
+    if (dictationIndex < dictationSentences.length - 1) {
+      loadDictationSentence(dictationIndex + 1, { shouldSpeak: true });
+    }
+  });
+
+  dom.btnDictationRestart?.addEventListener('click', () => {
+    hasUserInteracted = true;
+    stopDictationPlayback();
+    dictationCompletedSet = new Set();
+    loadDictationSentence(0, { shouldSpeak: true });
+  });
+
+  dom.dictationRateSlider?.addEventListener('input', () => {
+    const val = Number(dom.dictationRateSlider.value);
+    appState.options.dictationRate = val;
+    syncDictationTuningControls();
+    saveState(appState);
+  });
+
+  dom.dictationPauseSelect?.addEventListener('change', () => {
+    const val = Number(dom.dictationPauseSelect.value);
+    appState.options.dictationPauseSec = val;
+    syncDictationTuningControls();
+    saveState(appState);
+  });
+
+  dom.btnDictationReveal?.addEventListener('click', () => {
+    dictationFulltextOpen = !dictationFulltextOpen;
+    renderDictationFulltext();
   });
 
   // Spelling submission
@@ -1437,9 +1842,11 @@ function bindEvents() {
   });
 
   dom.btnSettings.addEventListener('click', () => {
+    stopDictationPlayback({ stopAudio: true });
     renderWordPresets();
     renderSettingsWordsList();
     renderSettingsSentencesList();
+    renderDictationSettings();
     renderSettingsOptions();
     openModal(dom.modalSettings);
   });
@@ -1477,9 +1884,65 @@ function bindEvents() {
       });
       dom.panelWords.classList.toggle('hidden', key !== 'words');
       dom.panelSentences.classList.toggle('hidden', key !== 'sentences');
+      dom.panelDictation?.classList.toggle('hidden', key !== 'dictation');
       dom.panelGamification.classList.toggle('hidden', key !== 'gamification');
       dom.panelOptions.classList.toggle('hidden', key !== 'options');
     });
+  });
+
+  // ---- SETTINGS: DIKTAT ----
+  const saveDictationFromSettings = (statusMsg = '✓ Diktattext gespeichert (localStorage)') => {
+    const title = (dom.settingsDictationTitle?.value || '').trim() || 'Mein Diktat';
+    const text = (dom.settingsDictationText?.value || '').trim();
+    const detected = splitDictationSentences(text);
+    if (detected.length === 0) {
+      flashSaveStatus('Bitte mindestens einen Satz als Diktattext eingeben.');
+      return;
+    }
+    appState.dictation = { title, text };
+    syncDictationSentences({ resetProgress: true });
+    persistAndSyncSettings(statusMsg);
+    if (currentMode === 'dictation') {
+      loadDictationSentence(0, { shouldSpeak: false });
+    }
+  };
+
+  dom.settingsDictationText?.addEventListener('input', () => {
+    updateDictationSentenceBadge(dom.settingsDictationText.value);
+  });
+
+  dom.btnSaveDictation?.addEventListener('click', () => {
+    saveDictationFromSettings('✓ Diktattext gespeichert (localStorage)');
+  });
+
+  dom.dictationPresetChips?.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-dictation-preset]');
+    if (!chip) return;
+    const preset = DICTATION_PRESETS.find(p => p.id === chip.dataset.dictationPreset);
+    if (!preset) return;
+    if (dom.settingsDictationTitle) dom.settingsDictationTitle.value = preset.title;
+    if (dom.settingsDictationText) dom.settingsDictationText.value = preset.text;
+    updateDictationSentenceBadge(preset.text);
+    saveDictationFromSettings(`✓ Vorlage „${preset.label}“ geladen & gespeichert`);
+  });
+
+  dom.optDictationRate?.addEventListener('input', () => {
+    appState.options.dictationRate = Number(dom.optDictationRate.value);
+    syncDictationTuningControls();
+    persistAndSyncSettings('✓ Diktat-Tempo gespeichert (localStorage)');
+  });
+
+  dom.optDictationPause?.addEventListener('change', () => {
+    appState.options.dictationPauseSec = Number(dom.optDictationPause.value);
+    syncDictationTuningControls();
+    persistAndSyncSettings('✓ Diktat-Pause gespeichert (localStorage)');
+  });
+
+  dom.btnTestDictationSample?.addEventListener('click', () => {
+    const sentences = splitDictationSentences(dom.settingsDictationText?.value || appState.dictation?.text || '');
+    const first = sentences[0] || 'Die gelbe Sonne scheint warm über die weite Savanne.';
+    const rate = Number(appState.options.dictationRate || 0.74);
+    audio.speak(first, { rate });
   });
 
   // ---- SETTINGS: WORDS ----
@@ -1789,6 +2252,13 @@ function bindEvents() {
         if (Array.isArray(imported.sentences) && imported.sentences.length > 0) {
           appState.sentences = imported.sentences;
         }
+        if (imported.dictation && typeof imported.dictation === 'object' && typeof imported.dictation.text === 'string' && imported.dictation.text.trim()) {
+          appState.dictation = {
+            title: String(imported.dictation.title || 'Mein Diktat').trim() || 'Mein Diktat',
+            text: imported.dictation.text.trim()
+          };
+          syncDictationSentences({ resetProgress: true });
+        }
         if (imported.options && typeof imported.options === 'object') {
           appState.options = { ...appState.options, ...imported.options };
         }
@@ -1868,8 +2338,10 @@ function bindEvents() {
     appState.practiceHistory = keepPracticeHistory;
     taskQueue = [];
     persistAndSyncSettings('✓ Standardwerte wiederhergestellt');
+    syncDictationSentences({ resetProgress: true });
     renderSettingsWordsList();
     renderSettingsSentencesList();
+    renderDictationSettings();
     renderSettingsOptions();
     updateStreakDisplay();
     updatePointsDisplay();
@@ -1972,6 +2444,8 @@ function init() {
   audio.onVoicesChanged(() => {
     populateVoiceOptions();
   });
+  syncDictationSentences({ resetProgress: true });
+  syncDictationTuningControls();
   updateSoundToggleIcon();
   updateTierbuchBadge();
   updateStreakDisplay();
