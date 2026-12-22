@@ -4,7 +4,7 @@
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
-import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=12';
+import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=13';
 import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=2';
 import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=2';
 import {
@@ -21,14 +21,14 @@ import {
   getTodayDailyProgress,
   evaluateDailyGoal,
   recordDailyPractice
-} from './storage.js?v=13';
+} from './storage.js?v=14';
 import { audio } from './audio.js?v=8';
 import { SavannaEngine } from './savanna.js?v=10';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=5';
+} from './share.js?v=6';
 
 // ============================================================================
 // UTILITY HELPERS (Escaping, German Syllables, Constructive Diff)
@@ -203,7 +203,10 @@ function getRankInfo(points) {
   return { idx, current, next, progressPct, remaining };
 }
 
-const ANSWERS_PER_ANIMAL = 5;
+function getAnswersPerAnimal() {
+  const n = Math.round(Number(appState?.options?.answersPerAnimal));
+  return Number.isFinite(n) ? Math.min(20, Math.max(1, n)) : 5;
+}
 
 let appState = loadState();
 let currentMode = 'words'; // 'words' | 'cloze' | 'sentences' | 'dictation'
@@ -270,7 +273,7 @@ const dom = {
   streakBestText: document.getElementById('streak-best-text'),
   animalProgressStrip: document.getElementById('animal-progress-strip'),
   animalProgressLabel: document.getElementById('animal-progress-label'),
-  animalProgressDots: document.querySelectorAll('#animal-progress-steps .animal-step-dot'),
+  animalProgressSteps: document.getElementById('animal-progress-steps'),
   btnSpeak: document.getElementById('btn-speak'),
   btnSpeakSlow: document.getElementById('btn-speak-slow'),
   btnPeek: document.getElementById('btn-peek'),
@@ -371,6 +374,7 @@ const dom = {
   btnGamificationAllOn: document.getElementById('btn-gamification-all-on'),
   btnGamificationCalm: document.getElementById('btn-gamification-calm'),
   cardOptRanks: document.getElementById('card-opt-ranks'),
+  optAnswersPerAnimal: document.getElementById('opt-answers-per-animal'),
   optEnableWordStreak: document.getElementById('opt-enable-word-streak'),
   optEnableRarityGating: document.getElementById('opt-enable-rarity-gating'),
   optEnablePoints: document.getElementById('opt-enable-points'),
@@ -1112,34 +1116,54 @@ function updateStreakDisplay({ animate = false, isNewRecord = false } = {}) {
 }
 
 function updateAnimalProgressDisplay({ unlocked = false, animal = null } = {}) {
+  const goal = getAnswersPerAnimal();
+  const theme = getActiveTheme();
   const progress = unlocked
-    ? ANSWERS_PER_ANIMAL
-    : Math.max(0, Math.min(ANSWERS_PER_ANIMAL - 1, Number(appState.animalProgress) || 0));
+    ? goal
+    : Math.max(0, Math.min(goal - 1, Number(appState.animalProgress) || 0));
 
   if (dom.animalProgressStrip) {
     dom.animalProgressStrip.classList.toggle('just-unlocked', unlocked);
   }
   if (dom.animalProgressLabel) {
     if (unlocked && animal) {
-      dom.animalProgressLabel.innerHTML = `<strong>${ANSWERS_PER_ANIMAL} / ${ANSWERS_PER_ANIMAL}</strong> geschafft! ${escapeHtml(animal.article)} <strong>${escapeHtml(animal.name)}</strong> kommt in die Savanne!`;
+      dom.animalProgressLabel.innerHTML = goal === 1
+        ? `${escapeHtml(animal.article)} <strong>${escapeHtml(animal.name)}</strong> kommt ${escapeHtml(theme.destinationLabel)}!`
+        : `<strong>${goal} / ${goal}</strong> geschafft! ${escapeHtml(animal.article)} <strong>${escapeHtml(animal.name)}</strong> kommt ${escapeHtml(theme.destinationLabel)}!`;
+    } else if (goal === 1) {
+      dom.animalProgressLabel.innerHTML = 'Nächstes Tier: <strong>jede richtige Antwort</strong>';
     } else {
-      const remaining = ANSWERS_PER_ANIMAL - progress;
+      const remaining = goal - progress;
       const wordText = remaining === 1 ? 'noch 1 richtige Antwort' : `noch ${remaining} richtige Antworten`;
-      dom.animalProgressLabel.innerHTML = `Nächstes Tier: <strong>${progress} / ${ANSWERS_PER_ANIMAL}</strong> (${wordText})`;
+      dom.animalProgressLabel.innerHTML = `Nächstes Tier: <strong>${progress} / ${goal}</strong> (${wordText})`;
     }
   }
-  if (dom.animalProgressDots) {
-    dom.animalProgressDots.forEach((dot, idx) => {
-      dot.classList.toggle('filled', idx < progress);
-    });
+  if (dom.animalProgressSteps) {
+    const visibleSlots = Math.min(goal, 10);
+    const filledSlots = goal <= 10
+      ? progress
+      : Math.round((progress / goal) * visibleSlots);
+    const dotsHtml = [];
+    for (let i = 0; i < visibleSlots; i++) {
+      const isGoal = i === visibleSlots - 1;
+      const isFilled = isGoal ? (progress >= goal) : (i < filledSlots);
+      dotsHtml.push(
+        isGoal
+          ? `<span class="animal-step-dot animal-step-goal ${isFilled ? 'filled' : ''}">${theme.icon}</span>`
+          : `<span class="animal-step-dot ${isFilled ? 'filled' : ''}"></span>`
+      );
+    }
+    dom.animalProgressSteps.innerHTML = dotsHtml.join('');
   }
   if (dom.savannaWhisperText) {
-    if (progress === 0) {
-      dom.savannaWhisperText.textContent = `Pssst… die Tiere sind scheu! Schreibe ${ANSWERS_PER_ANIMAL} Wörter richtig, dann traut sich das erste Tier heraus.`;
+    if (goal === 1) {
+      dom.savannaWhisperText.textContent = 'Pssst… die Tiere sind scheu! Schreibe ein Wort richtig, dann traut sich das erste Tier heraus.';
+    } else if (progress === 0) {
+      dom.savannaWhisperText.textContent = `Pssst… die Tiere sind scheu! Schreibe ${goal} Wörter richtig, dann traut sich das erste Tier heraus.`;
     } else if (!unlocked) {
-      const remaining = ANSWERS_PER_ANIMAL - progress;
+      const remaining = goal - progress;
       const unit = remaining === 1 ? 'Wort' : 'Wörter';
-      dom.savannaWhisperText.textContent = `Pssst… schon ${progress} von ${ANSWERS_PER_ANIMAL} richtig! Noch ${remaining} ${unit}, dann traut sich das erste Tier heraus.`;
+      dom.savannaWhisperText.textContent = `Pssst… schon ${progress} von ${goal} richtig! Noch ${remaining} ${unit}, dann traut sich das erste Tier heraus.`;
     }
   }
 }
@@ -1223,9 +1247,10 @@ function handleSuccess({ exactMatch, expected }) {
     `;
   }
 
-  // Advance cumulative 5-answer animal unlock counter (not reset by mistakes!)
+  // Advance cumulative animal unlock counter (configurable, not reset by mistakes!)
+  const answersPerAnimal = getAnswersPerAnimal();
   const nextAnimalProgress = (Number(appState.animalProgress) || 0) + 1;
-  const unlocksAnimalNow = nextAnimalProgress >= ANSWERS_PER_ANIMAL;
+  const unlocksAnimalNow = nextAnimalProgress >= answersPerAnimal;
   appState.animalProgress = unlocksAnimalNow ? 0 : nextAnimalProgress;
 
   // Only spawn & unlock an animal every 5 correct answers
@@ -1348,11 +1373,11 @@ function handleSuccess({ exactMatch, expected }) {
   } else if (animal && isLegendaryMilestone) {
     praise = `Unglaubliche ${streak}er-Serie! Ein sehr seltener Savannen-König kommt!`;
   } else if (animal && isRareMilestone) {
-    praise = 'Fantastische 5er-Serie! Ein seltenes Tier kommt in deine Savanne!';
-  } else if (animal) {
-    praise = '5 richtige Antworten geschafft! Ein neues Tier kommt in die Savanne!';
+    praise = 'Fantastische 5er-Serie! Ein seltenes Tier kommt!';
+  } else if (animal && answersPerAnimal > 1) {
+    praise = `${answersPerAnimal} richtige Antworten geschafft! Ein neues Tier kommt!`;
   } else if (isLegendaryMilestone) {
-    praise = `Unglaubliche ${streak}er-Serie! Sehr seltene Savannen-Könige sind jetzt freigeschaltet!`;
+    praise = `Unglaubliche ${streak}er-Serie! Sehr seltene Tiere sind jetzt freigeschaltet!`;
   } else if (isRareMilestone) {
     praise = 'Fantastische 5er-Serie! Seltene Tiere sind jetzt freigeschaltet!';
   } else if (isUncommonMilestone) {
@@ -1361,19 +1386,20 @@ function handleSuccess({ exactMatch, expected }) {
 
   let detailHtml = '';
   if (animal) {
+    const theme = getActiveTheme();
     const rarityPrefix = rarityGatingOn
       ? (animal.rarity === 'legendary'
         ? '👑 Sehr selten: '
         : (animal.rarity === 'rare' ? '✨ Selten: ' : (animal.rarity === 'uncommon' ? '🌾 Ungewöhnlich: ' : '')))
       : '';
-    detailHtml = `${rarityPrefix}${animal.article} <strong>${escapeHtml(animal.name)}</strong> ist in deine Savanne gekommen.`;
+    detailHtml = `${rarityPrefix}${animal.article} <strong>${escapeHtml(animal.name)}</strong> ist ${escapeHtml(theme.destinationLabel)} gekommen.`;
     if (isNewDiscovery && (isGamificationEnabled('enableScoreboard') || isGamificationEnabled('enableTierbuch'))) {
       detailHtml += ` <strong>Neu freigeschaltet!</strong>`;
     }
   } else {
-    const remaining = ANSWERS_PER_ANIMAL - nextAnimalProgress;
+    const remaining = answersPerAnimal - nextAnimalProgress;
     const remLabel = remaining === 1 ? 'noch 1 richtige Antwort' : `noch ${remaining} richtige Antworten`;
-    detailHtml = `🐾 <strong>${nextAnimalProgress} von ${ANSWERS_PER_ANIMAL}</strong> richtig — ${remLabel} bis zum nächsten Tier!`;
+    detailHtml = `🐾 <strong>${nextAnimalProgress} von ${answersPerAnimal}</strong> richtig — ${remLabel} bis zum nächsten Tier!`;
   }
 
   if (wordStreakOn && isNewRecord) {
@@ -1916,6 +1942,7 @@ function renderSettingsOptions() {
   populateVoiceOptions();
 
   // Sync individual gamification switches
+  if (dom.optAnswersPerAnimal) dom.optAnswersPerAnimal.value = String(getAnswersPerAnimal());
   if (dom.optEnableWordStreak) dom.optEnableWordStreak.checked = isGamificationEnabled('enableWordStreak');
   if (dom.optEnableRarityGating) dom.optEnableRarityGating.checked = isGamificationEnabled('enableRarityGating');
   if (dom.optEnablePoints) dom.optEnablePoints.checked = isGamificationEnabled('enablePoints');
@@ -2651,6 +2678,21 @@ function bindEvents() {
   };
   dom.optDailyGoalWords?.addEventListener('change', handleDailyGoalChange);
   dom.optDailyGoalSentences?.addEventListener('change', handleDailyGoalChange);
+
+  dom.optAnswersPerAnimal?.addEventListener('change', () => {
+    const raw = Math.round(Number(dom.optAnswersPerAnimal.value));
+    const clamped = Number.isFinite(raw) ? Math.min(20, Math.max(1, raw)) : 5;
+    appState.options.answersPerAnimal = clamped;
+    dom.optAnswersPerAnimal.value = String(clamped);
+    if ((Number(appState.animalProgress) || 0) >= clamped) {
+      appState.animalProgress = Math.max(0, clamped - 1);
+    }
+    saveState(appState);
+    updateAnimalProgressDisplay();
+    flashSaveStatus(clamped === 1
+      ? '✓ Neues Tier nach jeder richtigen Antwort gespeichert'
+      : `✓ Neues Tier alle ${clamped} richtigen Antworten gespeichert`);
+  });
 
   dom.btnGamificationAllOn?.addEventListener('click', () => {
     GAMIFICATION_KEYS.forEach(key => {

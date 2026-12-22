@@ -3,7 +3,7 @@
  * Keeps custom words, sentences, LRS/savanna options, and discovered Tierbuch animals.
  */
 
-import { DEFAULT_WORDS, WORD_PRESETS, DEFAULT_SENTENCES, DEFAULT_DICTATION, DEFAULT_OPTIONS } from './data.js?v=12';
+import { DEFAULT_WORDS, WORD_PRESETS, DEFAULT_SENTENCES, DEFAULT_DICTATION, DEFAULT_OPTIONS } from './data.js?v=13';
 
 const STORAGE_KEY = 'savannen_woerter_data_v1';
 
@@ -328,6 +328,8 @@ export function loadState() {
     options.dailyGoalWords = Number.isFinite(gWords) ? Math.min(50, Math.max(1, Math.round(gWords))) : base.options.dailyGoalWords;
     const gSentences = Number(options.dailyGoalSentences);
     options.dailyGoalSentences = Number.isFinite(gSentences) ? Math.min(30, Math.max(1, Math.round(gSentences))) : base.options.dailyGoalSentences;
+    const aPer = Number(options.answersPerAnimal);
+    options.answersPerAnimal = Number.isFinite(aPer) ? Math.min(20, Math.max(1, Math.round(aPer))) : base.options.answersPerAnimal;
 
     const discoveredAnimals = Array.isArray(parsed.discoveredAnimals)
       ? [...new Set(parsed.discoveredAnimals.map(String))]
@@ -346,7 +348,7 @@ export function loadState() {
       : discoveredAnimals.length * 10;
 
     const rawAnimalProgress = Math.floor(Number(parsed.animalProgress));
-    const animalProgress = Number.isFinite(rawAnimalProgress) && rawAnimalProgress >= 0 && rawAnimalProgress < 5
+    const animalProgress = Number.isFinite(rawAnimalProgress) && rawAnimalProgress >= 0 && rawAnimalProgress < options.answersPerAnimal
       ? rawAnimalProgress
       : 0;
 
