@@ -259,33 +259,82 @@ export const SAVANNA_ANIMALS = [
 ];
 
 /**
- * Default 2. Klasse Grundwortschatz (carefully selected for 8-year-olds with LRS)
+ * Default 2. Klasse Grundwortschatz (with verified German articles & spelling,
+ * including all 42 words from the uploaded "Silben und Könige" worksheets).
  */
 export const DEFAULT_WORDS = [
-  { word: 'Sonne', syllables: 'Son-ne', hint: 'Doppel-n in der Mitte' },
-  { word: 'Katze', syllables: 'Kat-ze', hint: 'Nach kurzem a kommt tz' },
-  { word: 'Biene', syllables: 'Bie-ne', hint: 'Langes i wird mit ie geschrieben' },
-  { word: 'Schule', syllables: 'Schu-le', hint: 'Beginnt mit großem Sch' },
-  { word: 'Wasser', syllables: 'Was-ser', hint: 'Doppel-s nach kurzem a' },
-  { word: 'Blume', syllables: 'Blu-me', hint: 'Ein Nomen – wird großgeschrieben' },
-  { word: 'Apfel', syllables: 'Ap-fel', hint: 'Pf in der Mitte' },
-  { word: 'Hund', syllables: 'Hund', hint: 'Verlängern hilft: Hun-de (mit d!)' },
-  { word: 'Vogel', syllables: 'Vo-gel', hint: 'Beginnt mit Vogel-V' },
-  { word: 'Stern', syllables: 'Stern', hint: 'Man spricht Scht, schreibt aber St' },
-  { word: 'Freund', syllables: 'Freund', hint: 'Mit eu und d am Ende (Freun-de)' },
-  { word: 'Sommer', syllables: 'Som-mer', hint: 'Doppel-m in der Mitte' },
-  { word: 'Winter', syllables: 'Win-ter', hint: 'Nomen – großer Anfangsbuchstabe' },
-  { word: 'Spielen', syllables: 'Spie-len', hint: 'Sp am Anfang und langes ie' },
-  { word: 'Bäcker', syllables: 'Bä-cker', hint: 'Mit ä (kommt von backen) und ck' },
-  { word: 'Mutter', syllables: 'Mut-ter', hint: 'Doppel-t nach kurzem u' },
-  { word: 'Brief', syllables: 'Brief', hint: 'Langes i mit ie' },
-  { word: 'Tisch', syllables: 'Tisch', hint: 'Endet auf sch' },
-  { word: 'Stuhl', syllables: 'Stuhl', hint: 'St am Anfang und stilles h' },
-  { word: 'Käfer', syllables: 'Kä-fer', hint: 'Mit Umlaut ä' },
-  { word: 'Zebra', syllables: 'Ze-bra', hint: 'Beginnt mit großem Z' },
-  { word: 'Giraffe', syllables: 'Gi-raf-fe', hint: 'Doppel-f in der Mitte' },
-  { word: 'Elefant', syllables: 'E-le-fant', hint: 'Drei deutliche Silben' },
-  { word: 'Löwe', syllables: 'Lö-we', hint: 'Mit Umlaut ö und w' }
+  // ---- Neue Lernwörter (Silben und Könige) ----
+  // Streifen 1
+  { word: 'klettern', syllables: 'klet-tern', hint: 'Verb (kleingeschrieben) mit Doppel-t' },
+  { word: 'der Koffer', syllables: 'der Kof-fer', hint: 'Doppel-f in der Mitte' },
+  { word: 'die Mäuse', syllables: 'die Mäu-se', hint: 'Mit äu (kommt von die Maus)' },
+  { word: 'schwimmen', syllables: 'schwim-men', hint: 'Verb (kleingeschrieben) mit Doppel-m' },
+  { word: 'der Tiger', syllables: 'der Ti-ger', hint: 'Langes i ohne e (Merkwort!)' },
+  { word: 'der Zucker', syllables: 'der Zu-cker', hint: 'Nach kurzem u kommt ck' },
+  { word: 'die Blätter', syllables: 'die Blät-ter', hint: 'Mit ä (von das Blatt) und Doppel-t' },
+  { word: 'die Blume', syllables: 'die Blu-me', hint: 'Ein Nomen – wird großgeschrieben' },
+  { word: 'die Brille', syllables: 'die Bril-le', hint: 'Doppel-l in der Mitte' },
+
+  // Streifen 2
+  { word: 'der Riese', syllables: 'der Rie-se', hint: 'Langes i wird mit ie geschrieben' },
+  { word: 'das Schiff', syllables: 'das Schiff', hint: 'Mit Sch am Anfang und Doppel-f am Ende' },
+  { word: 'die Schnecke', syllables: 'die Schne-cke', hint: 'Sch am Anfang und ck nach kurzem e' },
+  { word: 'die Sonne', syllables: 'die Son-ne', hint: 'Doppel-n in der Mitte' },
+  { word: 'die Straße', syllables: 'die Stra-ße', hint: 'St am Anfang und ß nach langem a' },
+  { word: 'die Tulpe', syllables: 'die Tul-pe', hint: 'Zwei deutliche Silben' },
+  { word: 'das Wasser', syllables: 'das Was-ser', hint: 'Doppel-s nach kurzem a' },
+  { word: 'die Bäume', syllables: 'die Bäu-me', hint: 'Mit äu (kommt von der Baum)' },
+  { word: 'der Drachen', syllables: 'der Dra-chen', hint: 'Mit ch in der Mitte' },
+
+  // Streifen 3
+  { word: 'das Feld', syllables: 'das Feld', hint: 'Verlängern hilft: die Fel-der (mit d!)' },
+  { word: 'der Herbst', syllables: 'der Herbst', hint: 'Mit b in der Mitte (Merkwort)' },
+  { word: 'die Kastanie', syllables: 'die Kas-ta-ni-e', hint: 'Mit ie am Ende' },
+  { word: 'das Mädchen', syllables: 'das Mäd-chen', hint: 'Mit ä und -chen (immer „das“!)' },
+  { word: 'die Nuss', syllables: 'die Nuss', hint: 'Doppel-s nach kurzem u' },
+  { word: 'pfeifen', syllables: 'pfei-fen', hint: 'Verb mit Pf am Anfang und ei' },
+  { word: 'pflücken', syllables: 'pflü-cken', hint: 'Verb mit Pf, ü und ck' },
+  { word: 'rennen', syllables: 'ren-nen', hint: 'Verb mit Doppel-n in der Mitte' },
+  { word: 'spielen', syllables: 'spie-len', hint: 'Verb mit sp am Anfang und langem ie' },
+
+  // Streifen 4
+  { word: 'die Ferien', syllables: 'die Fe-ri-en', hint: 'Immer im Plural (die Ferien)' },
+  { word: 'die Glocke', syllables: 'die Glo-cke', hint: 'Nach kurzem o kommt ck' },
+  { word: 'der Hund', syllables: 'der Hund', hint: 'Verlängern hilft: die Hun-de (mit d!)' },
+  { word: 'der Junge', syllables: 'der Jun-ge', hint: 'Mit ng in der Mitte' },
+  { word: 'das Kind', syllables: 'das Kind', hint: 'Verlängern hilft: die Kin-der (mit d!)' },
+  { word: 'die Leute', syllables: 'die Leu-te', hint: 'Mit eu in der ersten Silbe' },
+  { word: 'die Pflanze', syllables: 'die Pflan-ze', hint: 'Beginnt mit großem Pf' },
+  { word: 'die Pfütze', syllables: 'die Pfüt-ze', hint: 'Mit Pf, ü und tz' },
+  { word: 'die Raupe', syllables: 'die Rau-pe', hint: 'Mit au in der ersten Silbe' },
+
+  // Streifen 5
+  { word: 'der Affe', syllables: 'der Af-fe', hint: 'Doppel-f nach kurzem a' },
+  { word: 'der Bär', syllables: 'der Bär', hint: 'Mit Umlaut ä' },
+  { word: 'brummen', syllables: 'brum-men', hint: 'Verb mit Doppel-m in der Mitte' },
+  { word: 'fliegen', syllables: 'flie-gen', hint: 'Verb mit langem ie' },
+  { word: 'fressen', syllables: 'fres-sen', hint: 'Verb mit Doppel-s in der Mitte' },
+  { word: 'die Katze', syllables: 'die Kat-ze', hint: 'Nach kurzem a kommt tz' },
+
+  // ---- Bisherige Lernwörter (jetzt alle mit Artikel) ----
+  { word: 'die Biene', syllables: 'die Bie-ne', hint: 'Langes i wird mit ie geschrieben' },
+  { word: 'die Schule', syllables: 'die Schu-le', hint: 'Beginnt mit großem Sch' },
+  { word: 'der Apfel', syllables: 'der Ap-fel', hint: 'Pf in der Mitte' },
+  { word: 'der Vogel', syllables: 'der Vo-gel', hint: 'Beginnt mit Vogel-V' },
+  { word: 'der Stern', syllables: 'der Stern', hint: 'Man spricht Scht, schreibt aber St' },
+  { word: 'der Freund', syllables: 'der Freund', hint: 'Mit eu und d am Ende (Freun-de)' },
+  { word: 'der Sommer', syllables: 'der Som-mer', hint: 'Doppel-m in der Mitte' },
+  { word: 'der Winter', syllables: 'der Win-ter', hint: 'Nomen – großer Anfangsbuchstabe' },
+  { word: 'der Bäcker', syllables: 'der Bä-cker', hint: 'Mit ä (kommt von backen) und ck' },
+  { word: 'die Mutter', syllables: 'die Mut-ter', hint: 'Doppel-t nach kurzem u' },
+  { word: 'der Brief', syllables: 'der Brief', hint: 'Langes i mit ie' },
+  { word: 'der Tisch', syllables: 'der Tisch', hint: 'Endet auf sch' },
+  { word: 'der Stuhl', syllables: 'der Stuhl', hint: 'St am Anfang und stilles h' },
+  { word: 'der Käfer', syllables: 'der Kä-fer', hint: 'Mit Umlaut ä' },
+  { word: 'das Zebra', syllables: 'das Ze-bra', hint: 'Beginnt mit großem Z' },
+  { word: 'die Giraffe', syllables: 'die Gi-raf-fe', hint: 'Doppel-f in der Mitte' },
+  { word: 'der Elefant', syllables: 'der E-le-fant', hint: 'Drei deutliche Silben' },
+  { word: 'der Löwe', syllables: 'der Lö-we', hint: 'Mit Umlaut ö und w' }
 ];
 
 /**
@@ -296,65 +345,65 @@ export const WORD_PRESETS = [
     id: 'doubles',
     label: 'Doppelte Buchstaben',
     words: [
-      { word: 'Ball', syllables: 'Ball', hint: 'Doppel-l am Ende' },
-      { word: 'Tasse', syllables: 'Tas-se', hint: 'Doppel-s in der Mitte' },
-      { word: 'Teller', syllables: 'Tel-ler', hint: 'Doppel-l in der Mitte' },
-      { word: 'Himmel', syllables: 'Him-mel', hint: 'Doppel-m nach kurzem i' },
-      { word: 'Kanne', syllables: 'Kan-ne', hint: 'Doppel-n in der Mitte' },
-      { word: 'Wetter', syllables: 'Wet-ter', hint: 'Doppel-t nach kurzem e' },
-      { word: 'Schwimmen', syllables: 'Schwim-men', hint: 'Doppel-m in der Mitte' },
-      { word: 'Affe', syllables: 'Af-fe', hint: 'Doppel-f nach kurzem a' }
+      { word: 'der Ball', syllables: 'der Ball', hint: 'Doppel-l am Ende' },
+      { word: 'die Tasse', syllables: 'die Tas-se', hint: 'Doppel-s in der Mitte' },
+      { word: 'der Teller', syllables: 'der Tel-ler', hint: 'Doppel-l in der Mitte' },
+      { word: 'der Himmel', syllables: 'der Him-mel', hint: 'Doppel-m nach kurzem i' },
+      { word: 'die Kanne', syllables: 'die Kan-ne', hint: 'Doppel-n in der Mitte' },
+      { word: 'das Wetter', syllables: 'das Wet-ter', hint: 'Doppel-t nach kurzem e' },
+      { word: 'schwimmen', syllables: 'schwim-men', hint: 'Verb mit Doppel-m in der Mitte' },
+      { word: 'der Affe', syllables: 'der Af-fe', hint: 'Doppel-f nach kurzem a' }
     ]
   },
   {
     id: 'long-ie',
     label: 'Langes i (ie)',
     words: [
-      { word: 'Wiese', syllables: 'Wie-se', hint: 'Langes i mit ie' },
-      { word: 'Tier', syllables: 'Tier', hint: 'Langes i mit ie' },
-      { word: 'Liebe', syllables: 'Lie-be', hint: 'Langes i mit ie' },
-      { word: 'Fliegen', syllables: 'Flie-gen', hint: 'Langes i mit ie' },
-      { word: 'Spiegel', syllables: 'Spie-gel', hint: 'Sp am Anfang und ie' },
-      { word: 'Riese', syllables: 'Rie-se', hint: 'Langes i mit ie' },
-      { word: 'Lied', syllables: 'Lied', hint: 'Mit ie und d (Lie-der)' }
+      { word: 'die Wiese', syllables: 'die Wie-se', hint: 'Langes i mit ie' },
+      { word: 'das Tier', syllables: 'das Tier', hint: 'Langes i mit ie' },
+      { word: 'die Liebe', syllables: 'die Lie-be', hint: 'Langes i mit ie' },
+      { word: 'fliegen', syllables: 'flie-gen', hint: 'Verb mit langem ie' },
+      { word: 'der Spiegel', syllables: 'der Spie-gel', hint: 'Sp am Anfang und ie' },
+      { word: 'der Riese', syllables: 'der Rie-se', hint: 'Langes i mit ie' },
+      { word: 'das Lied', syllables: 'das Lied', hint: 'Mit ie und d (Lie-der)' }
     ]
   },
   {
     id: 'ck-tz',
     label: 'ck & tz Wörter',
     words: [
-      { word: 'Jacke', syllables: 'Ja-cke', hint: 'Nach kurzem a kommt ck' },
-      { word: 'Brücke', syllables: 'Brü-cke', hint: 'Umlaut ü und ck' },
-      { word: 'Zucker', syllables: 'Zu-cker', hint: 'Nach kurzem u kommt ck' },
-      { word: 'Mütze', syllables: 'Müt-ze', hint: 'Umlaut ü und tz' },
-      { word: 'Platz', syllables: 'Platz', hint: 'Nach kurzem a kommt tz' },
-      { word: 'Blitz', syllables: 'Blitz', hint: 'Nach kurzem i kommt tz' },
-      { word: 'Glocke', syllables: 'Glo-cke', hint: 'Nach kurzem o kommt ck' }
+      { word: 'die Jacke', syllables: 'die Ja-cke', hint: 'Nach kurzem a kommt ck' },
+      { word: 'die Brücke', syllables: 'die Brü-cke', hint: 'Umlaut ü und ck' },
+      { word: 'der Zucker', syllables: 'der Zu-cker', hint: 'Nach kurzem u kommt ck' },
+      { word: 'die Mütze', syllables: 'die Müt-ze', hint: 'Umlaut ü und tz' },
+      { word: 'der Platz', syllables: 'der Platz', hint: 'Nach kurzem a kommt tz' },
+      { word: 'der Blitz', syllables: 'der Blitz', hint: 'Nach kurzem i kommt tz' },
+      { word: 'die Glocke', syllables: 'die Glo-cke', hint: 'Nach kurzem o kommt ck' }
     ]
   },
   {
     id: 'sp-st',
     label: 'sp & st Wörter',
     words: [
-      { word: 'Spinne', syllables: 'Spin-ne', hint: 'Sp am Anfang und Doppel-n' },
-      { word: 'Straße', syllables: 'Stra-ße', hint: 'St am Anfang und ß' },
-      { word: 'Stein', syllables: 'Stein', hint: 'St am Anfang und ei' },
-      { word: 'Sport', syllables: 'Sport', hint: 'Sp am Anfang' },
-      { word: 'Storch', syllables: 'Storch', hint: 'St am Anfang und ch am Ende' },
-      { word: 'Spaß', syllables: 'Spaß', hint: 'Sp am Anfang und ß am Ende' }
+      { word: 'die Spinne', syllables: 'die Spin-ne', hint: 'Sp am Anfang und Doppel-n' },
+      { word: 'die Straße', syllables: 'die Stra-ße', hint: 'St am Anfang und ß' },
+      { word: 'der Stein', syllables: 'der Stein', hint: 'St am Anfang und ei' },
+      { word: 'der Sport', syllables: 'der Sport', hint: 'Sp am Anfang' },
+      { word: 'der Storch', syllables: 'der Storch', hint: 'St am Anfang und ch am Ende' },
+      { word: 'der Spaß', syllables: 'der Spaß', hint: 'Sp am Anfang und ß am Ende' }
     ]
   },
   {
     id: 'savanna',
     label: 'Savannen-Abenteuer',
     words: [
-      { word: 'Savanne', syllables: 'Sa-van-ne', hint: 'Mit v und Doppel-n' },
-      { word: 'Nashorn', syllables: 'Nas-horn', hint: 'Zusammengesetzt: Nase + Horn' },
-      { word: 'Gepard', syllables: 'Ge-pard', hint: 'Am Ende ein d (Ge-par-den)' },
-      { word: 'Flamingo', syllables: 'Fla-min-go', hint: 'Drei klare Silben' },
-      { word: 'Krokodil', syllables: 'Kro-ko-dil', hint: 'Drei klare Silben' },
-      { word: 'Gazelle', syllables: 'Ga-zel-le', hint: 'Doppel-l in der Mitte' },
-      { word: 'Strauß', syllables: 'Strauß', hint: 'St am Anfang und ß am Ende' }
+      { word: 'die Savanne', syllables: 'die Sa-van-ne', hint: 'Mit v und Doppel-n' },
+      { word: 'das Nashorn', syllables: 'das Nas-horn', hint: 'Zusammengesetzt: Nase + Horn' },
+      { word: 'der Gepard', syllables: 'der Ge-pard', hint: 'Am Ende ein d (Ge-par-den)' },
+      { word: 'der Flamingo', syllables: 'der Fla-min-go', hint: 'Drei klare Silben' },
+      { word: 'das Krokodil', syllables: 'das Kro-ko-dil', hint: 'Drei klare Silben' },
+      { word: 'die Gazelle', syllables: 'die Ga-zel-le', hint: 'Doppel-l in der Mitte' },
+      { word: 'der Strauß', syllables: 'der Strauß', hint: 'St am Anfang und ß am Ende' }
     ]
   }
 ];

@@ -3,7 +3,7 @@
  * Keeps custom words, sentences, LRS/savanna options, and discovered Tierbuch animals.
  */
 
-import { DEFAULT_WORDS, DEFAULT_SENTENCES, DEFAULT_DICTATION, DEFAULT_OPTIONS } from './data.js?v=9';
+import { DEFAULT_WORDS, WORD_PRESETS, DEFAULT_SENTENCES, DEFAULT_DICTATION, DEFAULT_OPTIONS } from './data.js?v=10';
 
 const STORAGE_KEY = 'savannen_woerter_data_v1';
 
@@ -119,9 +119,71 @@ export function splitDictationSentences(rawText) {
   return result;
 }
 
+function stripLeadingArticle(word) {
+  return String(word || '').trim().replace(/^(der|die|das)\s+/i, '').trim();
+}
+
+/**
+ * One-time v1 -> v2 migration:
+ * 1. Adds proper German articles to already-saved words in localStorage (e.g. "Sonne" -> "die Sonne").
+ * 2. Appends all newly added DEFAULT_WORDS (from the 2nd-grade worksheets) without duplicates.
+ * 3. Preserves any custom words the parent added manually.
+ */
+function migrateWordsToV2(existingWords) {
+  const catalog = new Map();
+  const allKnown = [
+    ...DEFAULT_WORDS,
+    ...WORD_PRESETS.flatMap(p => p.words || [])
+  ];
+  for (const entry of allKnown) {
+    const bareKey = stripLeadingArticle(entry.word).toLowerCase();
+    if (bareKey && !catalog.has(bareKey)) {
+      catalog.set(bareKey, entry);
+    }
+  }
+
+  const migrated = [];
+  const seenWords = new Set();
+
+  for (const item of existingWords) {
+    const rawWord = String(item.word || '').trim();
+    if (!rawWord) continue;
+
+    const hasArticle = /^(der|die|das)\s+/i.test(rawWord);
+    const bareKey = stripLeadingArticle(rawWord).toLowerCase();
+    const known = catalog.get(bareKey);
+
+    let nextItem = item;
+    if (!hasArticle && known) {
+      nextItem = {
+        word: known.word,
+        syllables: known.syllables || item.syllables || '',
+        hint: item.hint || known.hint || ''
+      };
+    }
+
+    const dedupKey = nextItem.word.toLowerCase();
+    if (!seenWords.has(dedupKey)) {
+      seenWords.add(dedupKey);
+      migrated.push(nextItem);
+    }
+  }
+
+  // Append any new DEFAULT_WORDS not yet present in the user's list
+  for (const defWord of DEFAULT_WORDS) {
+    const dedupKey = defWord.word.toLowerCase();
+    if (!seenWords.has(dedupKey)) {
+      seenWords.add(dedupKey);
+      migrated.push(clone(defWord));
+    }
+  }
+
+  return migrated;
+}
+
 export function getDefaultState() {
   return {
-    version: 1,
+    version: 2,
     words: clone(DEFAULT_WORDS),
     sentences: clone(DEFAULT_SENTENCES),
     dictation: clone(DEFAULT_DICTATION),
@@ -146,10 +208,16 @@ export function loadState() {
     }
     const parsed = JSON.parse(raw);
     const base = getDefaultState();
+    const storedVersion = Number(parsed.version) || 1;
 
-    const words = Array.isArray(parsed.words) && parsed.words.length > 0
+    let words = Array.isArray(parsed.words) && parsed.words.length > 0
       ? parsed.words.map(normalizeWordItem).filter(Boolean)
       : base.words;
+
+    const needsV2Migration = storedVersion < 2;
+    if (needsV2Migration) {
+      words = migrateWordsToV2(words);
+    }
 
     const sentences = Array.isArray(parsed.sentences) && parsed.sentences.length > 0
       ? parsed.sentences.map(s => String(s || '').trim()).filter(Boolean)
@@ -228,8 +296,8 @@ export function loadState() {
       }
     }
 
-    return {
-      version: 1,
+    const result = {
+      version: 2,
       words: words.length > 0 ? words : base.words,
       sentences: sentences.length > 0 ? sentences : base.sentences,
       dictation,
@@ -244,6 +312,12 @@ export function loadState() {
       lastPracticeDate,
       practiceHistory
     };
+
+    if (needsV2Migration) {
+      saveState(result);
+    }
+
+    return result;
   } catch (err) {
     console.warn('Could not load localStorage state, falling back to defaults:', err);
     return getDefaultState();

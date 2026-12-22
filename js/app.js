@@ -4,7 +4,7 @@
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
-import { SAVANNA_ANIMALS, WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=9';
+import { SAVANNA_ANIMALS, WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=10';
 import { ANIMAL_SVGS } from './animals-svg.js';
 import {
   loadState,
@@ -18,7 +18,7 @@ import {
   getOffsetDateKey,
   getEffectiveDailyStreak,
   recordDailyPractice
-} from './storage.js?v=9';
+} from './storage.js?v=10';
 import { audio } from './audio.js?v=8';
 import { SavannaEngine } from './savanna.js?v=7';
 
@@ -96,10 +96,13 @@ function renderSyllableHtml(text, manualSyllables = '', useColors = true) {
     return escapeHtml(text);
   }
 
-  // If it's a multi-word sentence, color each word's syllables individually
+  // If it's a multi-word phrase (e.g. "die Sonne" or a sentence), color each token's syllables
   if (text.includes(' ')) {
-    return text.split(' ').map(token => {
-      const syls = splitGermanSyllables(token);
+    const tokens = text.split(' ');
+    const manualTokens = manualSyllables ? manualSyllables.split(' ') : [];
+    return tokens.map((token, tIdx) => {
+      const tokenManual = manualTokens.length === tokens.length ? manualTokens[tIdx] : '';
+      const syls = splitGermanSyllables(token, tokenManual);
       return syls
         .map((s, idx) => `<span class="${idx % 2 === 0 ? 'syl-blue' : 'syl-red'}">${escapeHtml(s)}</span>`)
         .join('');
@@ -730,12 +733,19 @@ function nextTask({ shouldSpeak = true } = {}) {
     `;
   } else if (currentMode === 'cloze') {
     const parsed = parseSentence(rawItem);
-    // Try to find matching syllables/hint in words list if available
-    const matchedWord = appState.words.find(w => w.word.toLowerCase() === parsed.targetWord.toLowerCase());
+    // Try to find matching syllables/hint in words list (with or without leading article)
+    const targetLower = parsed.targetWord.toLowerCase();
+    const matchedWord = appState.words.find(w => {
+      const clean = w.word.replace(/^(der|die|das)\s+/i, '').toLowerCase();
+      return w.word.toLowerCase() === targetLower || clean === targetLower;
+    });
+    const matchedSyllables = matchedWord
+      ? (matchedWord.syllables || '').replace(/^(der|die|das)\s+/i, '')
+      : '';
     currentTask = {
       mode: 'cloze',
       expected: parsed.targetWord,
-      syllables: matchedWord ? matchedWord.syllables : '',
+      syllables: matchedSyllables,
       hint: matchedWord ? matchedWord.hint : '',
       speakText: parsed.fullText,
       parsedSentence: parsed
@@ -835,12 +845,26 @@ function showHint() {
     parts.push(`<strong>Wortanfänge:</strong> ${escapeHtml(skeleton)}`);
     parts.push(`(${words.length} Wörter)`);
   } else {
-    const syls = splitGermanSyllables(expected, currentTask.syllables);
-    const firstChar = expected.slice(0, expected.toLowerCase().startsWith('sch') ? 3 : 1);
-    parts.push(`Beginnt mit <strong>„${escapeHtml(firstChar)}“</strong>`);
-    parts.push(`<strong>${expected.length}</strong> Buchstaben`);
-    if (syls.length > 1) {
-      parts.push(`<strong>${syls.length}</strong> Silben (${syls.map(() => '●').join(' ')})`);
+    const articleMatch = expected.match(/^(der|die|das)\s+(.+)$/i);
+    if (articleMatch) {
+      const article = articleMatch[1];
+      const noun = articleMatch[2];
+      const nounManualSyls = (currentTask.syllables || '').replace(/^(der|die|das)\s+/i, '');
+      const syls = splitGermanSyllables(noun, nounManualSyls);
+      const firstChunk = noun.slice(0, noun.toLowerCase().startsWith('sch') ? 3 : 1);
+      parts.push(`Artikel <strong>„${escapeHtml(article)}“</strong>`);
+      parts.push(`Nomen beginnt mit <strong>„${escapeHtml(firstChunk)}“</strong>`);
+      if (syls.length > 1) {
+        parts.push(`<strong>${syls.length}</strong> Silben (${syls.map(() => '●').join(' ')})`);
+      }
+    } else {
+      const syls = splitGermanSyllables(expected, currentTask.syllables);
+      const firstChar = expected.slice(0, expected.toLowerCase().startsWith('sch') ? 3 : 1);
+      parts.push(`Beginnt mit <strong>„${escapeHtml(firstChar)}“</strong>`);
+      parts.push(`<strong>${expected.length}</strong> Buchstaben`);
+      if (syls.length > 1) {
+        parts.push(`<strong>${syls.length}</strong> Silben (${syls.map(() => '●').join(' ')})`);
+      }
     }
   }
 
