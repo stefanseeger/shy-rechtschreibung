@@ -58,6 +58,83 @@ export class SavannaEngine {
     return this.activeAnimals.length;
   }
 
+  getActiveAnimalIds() {
+    return this.activeAnimals.filter(a => !a.fleeing).map(a => a.animal.id);
+  }
+
+  /**
+   * Quietly restore animals saved in localStorage for the active climate zone
+   * (no arrival toast/shimmer, placed peacefully in their natural habitats).
+   */
+  restoreAnimals(animalIds = []) {
+    if (!Array.isArray(animalIds) || animalIds.length === 0) return;
+    const byId = new Map(this.theme.animals.map(a => [a.id, a]));
+
+    for (const rawId of animalIds.slice(0, MAX_VISIBLE_ANIMALS)) {
+      const animal = byId.get(String(rawId));
+      if (!animal) continue;
+
+      const zone = HABITAT_ZONES[animal.habitat] || HABITAT_ZONES.plainsMid;
+      const targetX = this._findSpacedX(zone.minX, zone.maxX);
+      const targetY = randomBetween(zone.minY, zone.maxY);
+
+      const instanceId = this.nextInstanceId++;
+      const el = document.createElement('div');
+      el.className = 'savanna-animal';
+      el.dataset.instanceId = String(instanceId);
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('aria-label', `${animal.name} — anklicken für Tier-Wissen`);
+
+      const scale = (zone.scale || 1) * (animal.scale || 1);
+      el.style.zIndex = String(Math.round(targetY));
+      el.style.top = `${targetY.toFixed(1)}%`;
+      el.style.left = `${targetX.toFixed(1)}%`;
+
+      const svgMarkup = ALL_ANIMAL_SVGS[animal.id] || '';
+      el.innerHTML = `
+        <span class="animal-nametag">${animal.name}</span>
+        <span class="startle-mark" aria-hidden="true">!</span>
+        <span class="dust-puff" aria-hidden="true"></span>
+        <span class="animal-shadow" aria-hidden="true"></span>
+        <span class="animal-flip">
+          <span class="animal-body-wrap">
+            ${svgMarkup}
+          </span>
+        </span>
+      `;
+      el.style.transform = `translate(-50%, -88%) scale(${scale.toFixed(2)})`;
+      if (Math.random() < 0.5) el.classList.add('facing-left');
+
+      const record = {
+        instanceId,
+        animal,
+        el,
+        x: targetX,
+        y: targetY,
+        zone,
+        scale,
+        fleeing: false
+      };
+
+      const handleInteract = () => {
+        if (this.onAnimalClick) this.onAnimalClick(animal);
+      };
+      el.addEventListener('click', handleInteract);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleInteract();
+        }
+      });
+
+      this.layerEl.appendChild(el);
+      this.activeAnimals.push(record);
+    }
+
+    this._updateCounter(false);
+  }
+
   /**
    * Animal selection with optional strict streak-gating:
    * - When rarityGating === true: Streak 1–2 Häufig, 3–4 Ungewöhnlich, 5–7 Selten, 8+ Sehr selten.

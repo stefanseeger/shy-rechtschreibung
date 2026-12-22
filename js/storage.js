@@ -270,6 +270,7 @@ export function getDefaultState() {
     dictation: clone(DEFAULT_DICTATION),
     options: clone(DEFAULT_OPTIONS),
     discoveredAnimals: [],
+    sceneAnimals: {},
     bestStreak: 0,
     totalCorrect: 0,
     totalPoints: 0,
@@ -334,6 +335,15 @@ export function loadState() {
     const discoveredAnimals = Array.isArray(parsed.discoveredAnimals)
       ? [...new Set(parsed.discoveredAnimals.map(String))]
       : [];
+
+    const sceneAnimals = {};
+    if (parsed.sceneAnimals && typeof parsed.sceneAnimals === 'object') {
+      for (const [themeKey, list] of Object.entries(parsed.sceneAnimals)) {
+        if (Array.isArray(list)) {
+          sceneAnimals[String(themeKey)] = list.map(String).filter(Boolean).slice(0, 15);
+        }
+      }
+    }
 
     const bestStreak = Number.isFinite(Number(parsed.bestStreak)) && Number(parsed.bestStreak) > 0
       ? Math.floor(Number(parsed.bestStreak))
@@ -407,6 +417,7 @@ export function loadState() {
       dictation,
       options,
       discoveredAnimals,
+      sceneAnimals,
       bestStreak,
       totalCorrect,
       totalPoints,

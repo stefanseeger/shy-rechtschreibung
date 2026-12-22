@@ -21,9 +21,9 @@ import {
   getTodayDailyProgress,
   evaluateDailyGoal,
   recordDailyPractice
-} from './storage.js?v=15';
+} from './storage.js?v=16';
 import { audio } from './audio.js?v=9';
-import { SavannaEngine } from './savanna.js?v=10';
+import { SavannaEngine } from './savanna.js?v=11';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
@@ -524,6 +524,15 @@ function renderThemeSwitcher() {
   }).join('');
 }
 
+function persistActiveSceneAnimals() {
+  if (!appState.sceneAnimals || typeof appState.sceneAnimals !== 'object') {
+    appState.sceneAnimals = {};
+  }
+  const themeId = getActiveTheme().id;
+  appState.sceneAnimals[themeId] = savanna.getActiveAnimalIds();
+  saveState(appState);
+}
+
 function applyTheme(themeId, { persist = true, showToast = false } = {}) {
   const theme = getThemeById(themeId);
   if (persist) {
@@ -540,6 +549,10 @@ function applyTheme(themeId, { persist = true, showToast = false } = {}) {
   }
 
   savanna.setTheme(theme.id);
+  const savedSceneIds = appState.sceneAnimals?.[theme.id] || [];
+  if (savedSceneIds.length > 0) {
+    savanna.restoreAnimals(savedSceneIds);
+  }
 
   if (dom.scoreboardTitle) {
     dom.scoreboardTitle.textContent = `${theme.icon} ${theme.scoreboardTitle}`;
@@ -1355,6 +1368,10 @@ function handleSuccess({ exactMatch, expected }) {
       appState.discoveredAnimals.push(animal.id);
       updateTierbuchBadge();
     }
+    if (!appState.sceneAnimals || typeof appState.sceneAnimals !== 'object') {
+      appState.sceneAnimals = {};
+    }
+    appState.sceneAnimals[getActiveTheme().id] = savanna.getActiveAnimalIds();
   }
   saveState(appState);
 
@@ -1482,6 +1499,9 @@ function handleMistake({ rawTyped, expected }) {
   }
 
   const { fledAnimal } = savanna.reactToMistake(scareAction);
+  if (fledAnimal) {
+    persistActiveSceneAnimals();
+  }
 
   // Friendly, non-shaming LRS feedback (animalProgress stays preserved!)
   let headline = 'Fast! Schau dir das Wort genau an und probier es noch einmal:';
