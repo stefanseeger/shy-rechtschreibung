@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Savannen-Wörter — Ruhiges Rechtschreibtraining im Shy-Safari-Stil</title>
-  <meta name="description" content="Spielerisches, ruhiges Rechtschreibtraining für die 2. Klasse im Stil von Shy Safari. Jedes richtig geschriebene Wort lockt scheue Tiere in die Savanne.">
+  <meta name="description" content="Spielerisches, ruhiges Rechtschreibtraining für die 2. Klasse im Stil von Shy Safari. Alle 5 richtig geschriebenen Wörter locken ein neues scheues Tier in die Savanne.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23F4A236'/%3E%3Cpath d='M5 22C10 17 22 17 27 22C24 27 20 30 16 30C12 30 8 27 5 22Z' fill='%237D4E24'/%3E%3Cpath d='M16 11V20M11 14C13 12 19 12 21 14' stroke='%234A642D' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=9">
+  <link rel="stylesheet" href="css/styles.css?v=10">
 </head>
 <body>
   <div class="app-shell">
@@ -259,7 +259,7 @@
 
       <!-- Empty Savanna Whisper Prompt (shown only when 0 animals are present) -->
       <div class="savanna-whisper" id="savanna-whisper">
-        <p>Pssst… die Tiere sind scheu! Schreibe ein Wort richtig, dann traut sich das erste Tier heraus.</p>
+        <p id="savanna-whisper-text">Pssst… die Tiere sind scheu! Schreibe 5 Wörter richtig, dann traut sich das erste Tier heraus.</p>
       </div>
 
       <!-- Shy Safari Dusty Haze Overlay (appears briefly on spelling mistake) -->
@@ -313,6 +313,21 @@
               <span aria-hidden="true">🏆</span>
               <span id="streak-best-text">Rekord: 0</span>
             </div>
+          </div>
+        </div>
+
+        <!-- 5-Answer Animal Unlock Progress Strip (independent of streak) -->
+        <div class="animal-progress-strip" id="animal-progress-strip" aria-live="polite" title="Alle 5 richtigen Antworten kommt ein neues Tier in deine Savanne (bleibt auch bei Fehlern erhalten)">
+          <div class="animal-progress-left">
+            <span class="animal-progress-icon" aria-hidden="true">🐾</span>
+            <span class="animal-progress-label" id="animal-progress-label">Nächstes Tier: <strong>0 / 5</strong> richtige Antworten</span>
+          </div>
+          <div class="animal-progress-steps" id="animal-progress-steps" aria-hidden="true">
+            <span class="animal-step-dot" data-step="1"></span>
+            <span class="animal-step-dot" data-step="2"></span>
+            <span class="animal-step-dot" data-step="3"></span>
+            <span class="animal-step-dot" data-step="4"></span>
+            <span class="animal-step-dot animal-step-goal" data-step="5">🦁</span>
           </div>
         </div>
 
@@ -943,6 +958,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=10"></script>
+  <script type="module" src="js/app.js?v=11"></script>
 </body>
 </html>

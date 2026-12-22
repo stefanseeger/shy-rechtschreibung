@@ -192,6 +192,7 @@ export function getDefaultState() {
     bestStreak: 0,
     totalCorrect: 0,
     totalPoints: 0,
+    animalProgress: 0,
     animalCounts: {},
     dailyStreak: 0,
     bestDailyStreak: 0,
@@ -258,6 +259,11 @@ export function loadState() {
       ? Math.floor(Number(parsed.totalPoints))
       : discoveredAnimals.length * 10;
 
+    const rawAnimalProgress = Math.floor(Number(parsed.animalProgress));
+    const animalProgress = Number.isFinite(rawAnimalProgress) && rawAnimalProgress >= 0 && rawAnimalProgress < 5
+      ? rawAnimalProgress
+      : 0;
+
     const animalCounts = {};
     if (parsed.animalCounts && typeof parsed.animalCounts === 'object') {
       for (const [id, count] of Object.entries(parsed.animalCounts)) {
@@ -306,6 +312,7 @@ export function loadState() {
       bestStreak,
       totalCorrect,
       totalPoints,
+      animalProgress,
       animalCounts,
       dailyStreak,
       bestDailyStreak,
