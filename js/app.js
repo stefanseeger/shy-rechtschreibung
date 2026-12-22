@@ -22,14 +22,14 @@ import {
   evaluateDailyGoal,
   recordDailyPractice
 } from './storage.js?v=15';
-import { audio } from './audio.js?v=8';
+import { audio } from './audio.js?v=9';
 import { SavannaEngine } from './savanna.js?v=10';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
 } from './share.js?v=7';
-import { MiniGameController } from './minigames.js?v=1';
+import { MiniGameController } from './minigames.js?v=2';
 
 // ============================================================================
 // UTILITY HELPERS (Escaping, German Syllables, Constructive Diff)
@@ -483,7 +483,8 @@ const miniGame = new MiniGameController({
   actionBtnEl: dom.btnMiniGameAction,
   skipBtnEl: dom.btnMiniGameSkip,
   onSuccessSound: () => audio.playSuccess(),
-  onMissSound: () => audio.playStartle()
+  onMissSound: () => audio.playStartle(),
+  onPlayNote: (freq) => audio.playNote(freq)
 });
 
 // ============================================================================

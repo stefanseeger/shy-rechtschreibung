@@ -3657,6 +3657,231 @@ html, body {
   padding: 12px 28px;
 }
 
+/* Mini-Game 2: Bubbles Popping */
+.mg-bubbles-stage {
+  position: relative;
+  height: 196px;
+  background: linear-gradient(180deg, #3BBAD6 0%, #1B80AD 56%, #0D4E7A 100%);
+}
+
+.mg-hidden-animal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+.mg-hidden-animal svg {
+  width: 108px;
+  height: 84px;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.22));
+}
+
+.mg-hidden-animal.happy-hop {
+  animation: mgHappyHop 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mg-bubble-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: radial-gradient(circle at 32% 32%, rgba(255, 255, 255, 0.78), rgba(154, 232, 250, 0.42));
+  font-size: 1.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(8, 45, 76, 0.28);
+  transition: transform 180ms ease, opacity 220ms ease;
+}
+
+.mg-bubble-btn:hover {
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.mg-bubble-btn.popped {
+  transform: translate(-50%, -50%) scale(1.45);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Mini-Game 4: Hiding Spot / Tracks Search */
+.mg-tracks-stage {
+  height: 196px;
+  background: linear-gradient(180deg, #F5CA82 0%, #E3A75A 60%, #C7863B 100%);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 20px 16px;
+  align-items: center;
+}
+
+.mg-spot-btn {
+  height: 136px;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 251, 240, 0.85);
+  background: rgba(255, 251, 240, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(84, 48, 12, 0.18);
+  transition: transform 180ms ease, opacity 220ms ease, background 200ms ease;
+}
+
+.mg-spot-btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  background: #FFFFFF;
+}
+
+.mg-spot-btn.mg-spot-hint .mg-spot-art {
+  animation: mgSpotRustle 1.4s ease-in-out infinite;
+}
+
+@keyframes mgSpotRustle {
+  0%, 72%, 100% { transform: rotate(0deg); }
+  78% { transform: rotate(-9deg); }
+  86% { transform: rotate(9deg); }
+  94% { transform: rotate(-5deg); }
+}
+
+.mg-spot-btn.empty {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.mg-spot-btn.found {
+  background: #EAF7E4;
+  border-color: #4E7A42;
+  animation: streakPop 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mg-spot-art {
+  font-size: 2.3rem;
+  line-height: 1;
+}
+
+.mg-spot-revealed svg {
+  width: 82px;
+  height: 64px;
+}
+
+.mg-spot-label {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+/* Mini-Game 5: Snow Clearing */
+.mg-snow-stage {
+  position: relative;
+  height: 196px;
+  background: linear-gradient(180deg, #5690B5 0%, #99C8E2 56%, #D7EEF9 100%);
+}
+
+.mg-snow-grid {
+  position: absolute;
+  inset: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.mg-snow-tile {
+  border-radius: 14px;
+  border: 2px solid #FFFFFF;
+  background: rgba(244, 251, 255, 0.92);
+  font-size: 1.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(24, 62, 92, 0.16);
+  transition: transform 200ms ease, opacity 260ms ease;
+}
+
+.mg-snow-tile:hover:not(:disabled) {
+  transform: scale(1.03);
+  background: #FFFFFF;
+}
+
+.mg-snow-tile.cleared {
+  transform: scale(0.75);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Mini-Game 7: Nature Melody Repeat */
+.mg-melody-stage {
+  height: 196px;
+  background: linear-gradient(180deg, #86C48C 0%, #589962 60%, #3E7347 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 16px;
+}
+
+.mg-melody-animal svg {
+  width: 82px;
+  height: 64px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+}
+
+.mg-melody-animal.happy-hop {
+  animation: streakPop 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mg-melody-pads {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.mg-pad-btn {
+  flex: 1 1 0;
+  max-width: 132px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 2.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 252, 242, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(20, 48, 22, 0.22);
+  transition: transform 140ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.mg-pad-btn span {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.mg-pad-btn small {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.mg-pad-btn.lit,
+.mg-pad-btn:active {
+  transform: scale(1.09);
+  background: #FFF2A6;
+  box-shadow: 0 0 18px rgba(255, 232, 102, 0.85);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

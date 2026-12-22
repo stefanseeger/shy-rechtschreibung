@@ -163,6 +163,30 @@ class AudioManager {
     osc.stop(now + 0.27);
   }
 
+  /**
+   * Gentle marimba/kalimba note for interactive animal mini-games (bubbles, snow, melody).
+   */
+  playNote(freq = 523.25) {
+    if (!this.soundEnabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.36);
+  }
+
   // -------------------------------------------------------------------------
   // German Speech Synthesis (Vorlesen)
   // -------------------------------------------------------------------------
