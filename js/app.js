@@ -21,6 +21,11 @@ import {
 } from './storage.js?v=11';
 import { audio } from './audio.js?v=8';
 import { SavannaEngine } from './savanna.js?v=7';
+import {
+  buildConfigShareUrl,
+  buildScoreShareUrl,
+  parseShareFromHash
+} from './share.js?v=1';
 
 // ============================================================================
 // UTILITY HELPERS (Escaping, German Syllables, Constructive Diff)
@@ -399,7 +404,32 @@ const dom = {
   btnExportJson: document.getElementById('btn-export-json'),
   inputImportJson: document.getElementById('input-import-json'),
   btnResetDefaults: document.getElementById('btn-reset-defaults'),
-  settingsSaveStatus: document.getElementById('settings-save-status')
+  settingsSaveStatus: document.getElementById('settings-save-status'),
+
+  // Link Sharing (Config & Score)
+  btnShareScore: document.getElementById('btn-share-score'),
+  modalShareScore: document.getElementById('modal-share-score'),
+  shareScoreSummary: document.getElementById('share-score-summary'),
+  shareScoreName: document.getElementById('share-score-name'),
+  scoreShareUrl: document.getElementById('score-share-url'),
+  btnCopyScoreLink: document.getElementById('btn-copy-score-link'),
+  btnNativeShareScore: document.getElementById('btn-native-share-score'),
+  scoreCopyStatus: document.getElementById('score-copy-status'),
+
+  btnShareConfig: document.getElementById('btn-share-config'),
+  btnNativeShareConfig: document.getElementById('btn-native-share-config'),
+  configShareOutput: document.getElementById('config-share-output'),
+  configShareUrl: document.getElementById('config-share-url'),
+  btnCopyConfigLink: document.getElementById('btn-copy-config-link'),
+  configCopyStatus: document.getElementById('config-copy-status'),
+
+  modalIncomingShare: document.getElementById('modal-incoming-share'),
+  incomingShareTitle: document.getElementById('incoming-share-title'),
+  incomingShareSubtitle: document.getElementById('incoming-share-subtitle'),
+  incomingShareBody: document.getElementById('incoming-share-body'),
+  btnIncomingClose: document.getElementById('btn-incoming-close'),
+  btnIncomingCancel: document.getElementById('btn-incoming-cancel'),
+  btnIncomingApply: document.getElementById('btn-incoming-apply')
 };
 
 // Initialize Savanna Engine
@@ -2538,6 +2568,378 @@ function bindEvents() {
 }
 
 // ============================================================================
+// LINK SHARING (KONFIGURATION & SCORE PER LINK TEILEN / EMPFANGEN)
+// ============================================================================
+
+let pendingIncomingShare = null;
+
+async function copyTextToClipboard(text, inputEl = null) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fallback below
+    }
+  }
+  if (inputEl) {
+    try {
+      inputEl.focus();
+      inputEl.select();
+      inputEl.setSelectionRange(0, text.length);
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+function clearShareHash() {
+  if (window.location.hash.startsWith('#cfg=') || window.location.hash.startsWith('#score=')) {
+    const cleanUrl = `${window.location.pathname}${window.location.search}`;
+    window.history.replaceState(null, '', cleanUrl);
+  }
+}
+
+function formatGermanDate(isoDate) {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+  const [y, m, d] = isoDate.split('-');
+  return `${d}.${m}.${y}`;
+}
+
+async function generateConfigShareLink({ autoCopy = true } = {}) {
+  const url = await buildConfigShareUrl(appState);
+  if (dom.configShareUrl) dom.configShareUrl.value = url;
+  if (dom.configShareOutput) dom.configShareOutput.classList.remove('hidden');
+  if (dom.btnNativeShareConfig && typeof navigator.share === 'function') {
+    dom.btnNativeShareConfig.classList.remove('hidden');
+  }
+  if (autoCopy) {
+    const ok = await copyTextToClipboard(url, dom.configShareUrl);
+    if (dom.configCopyStatus) {
+      dom.configCopyStatus.textContent = ok
+        ? '✓ Link in die Zwischenablage kopiert!'
+        : 'Link erstellt — bitte oben markieren und kopieren.';
+    }
+  }
+  return url;
+}
+
+async function refreshScoreShareLink() {
+  const daily = getEffectiveDailyStreak(appState);
+  const name = dom.shareScoreName ? dom.shareScoreName.value.trim() : '';
+  const url = await buildScoreShareUrl(appState, {
+    playerName: name,
+    effectiveDailyStreak: daily.count
+  });
+  if (dom.scoreShareUrl) dom.scoreShareUrl.value = url;
+  return url;
+}
+
+async function openShareScoreModal() {
+  const discoveredCount = appState.discoveredAnimals.length;
+  const totalAnimals = SAVANNA_ANIMALS.length;
+  const totalPoints = appState.totalPoints || 0;
+  const rank = getRankInfo(totalPoints);
+  const daily = getEffectiveDailyStreak(appState);
+
+  if (dom.shareScoreSummary) {
+    dom.shareScoreSummary.innerHTML = `
+      <div class="share-rank-pill">
+        <span aria-hidden="true">${rank.current.icon}</span>
+        <span>Rang: ${escapeHtml(rank.current.title)}</span>
+      </div>
+      <div class="share-preview-grid">
+        <div class="share-preview-stat">
+          <strong>🐾 ${discoveredCount} / ${totalAnimals}</strong>
+          <span>Tiere freigeschaltet</span>
+        </div>
+        <div class="share-preview-stat">
+          <strong>⭐ ${totalPoints}</strong>
+          <span>Savannen-Punkte</span>
+        </div>
+        <div class="share-preview-stat">
+          <strong>✓ ${appState.totalCorrect || 0}</strong>
+          <span>Richtige Wörter</span>
+        </div>
+        <div class="share-preview-stat">
+          <strong>🔥 ${daily.count} ${daily.count === 1 ? 'Tag' : 'Tage'}</strong>
+          <span>Tage-Serie (Rekord: ${appState.bestStreak || 0}er)</span>
+        </div>
+      </div>
+    `;
+  }
+
+  if (dom.scoreCopyStatus) dom.scoreCopyStatus.textContent = '';
+  if (dom.btnNativeShareScore && typeof navigator.share === 'function') {
+    dom.btnNativeShareScore.classList.remove('hidden');
+  }
+
+  await refreshScoreShareLink();
+  openModal(dom.modalShareScore);
+}
+
+function closeIncomingShareModal() {
+  pendingIncomingShare = null;
+  clearShareHash();
+  closeModal(dom.modalIncomingShare);
+}
+
+function applyIncomingShare() {
+  if (!pendingIncomingShare) {
+    closeIncomingShareModal();
+    return;
+  }
+
+  if (pendingIncomingShare.type === 'cfg') {
+    const cfg = pendingIncomingShare.data;
+    appState.words = cfg.words;
+    appState.sentences = cfg.sentences;
+    appState.dictation = cfg.dictation;
+    appState.options = {
+      ...appState.options,
+      ...cfg.options
+    };
+    saveState(appState);
+
+    audio.setSoundEnabled(appState.options.soundEnabled);
+    syncDictationSentences({ resetProgress: true });
+    syncDictationTuningControls();
+    updateSoundToggleIcon();
+    applyGamificationVisibility();
+    updateStreakDisplay();
+    renderScoreboard();
+    taskQueue = [];
+    nextTask({ shouldSpeak: false });
+
+    closeIncomingShareModal();
+    savanna.showToast(`✓ Konfiguration übernommen (${appState.words.length} Lernwörter, ${appState.sentences.length} Sätze)!`, 'rare', 4800);
+    return;
+  }
+
+  if (pendingIncomingShare.type === 'score') {
+    const sc = pendingIncomingShare.data;
+    appState.discoveredAnimals = [...new Set([...(appState.discoveredAnimals || []), ...sc.discoveredAnimals])];
+    appState.animalCounts = { ...(appState.animalCounts || {}) };
+    for (const [id, count] of Object.entries(sc.animalCounts || {})) {
+      appState.animalCounts[id] = Math.max(appState.animalCounts[id] || 0, count);
+    }
+    appState.totalPoints = Math.max(appState.totalPoints || 0, sc.totalPoints);
+    appState.totalCorrect = Math.max(appState.totalCorrect || 0, sc.totalCorrect);
+    appState.bestStreak = Math.max(appState.bestStreak || 0, sc.bestStreak);
+    appState.dailyStreak = Math.max(appState.dailyStreak || 0, sc.dailyStreak);
+    appState.bestDailyStreak = Math.max(appState.bestDailyStreak || 0, sc.bestDailyStreak);
+    if (sc.lastPracticeDate && (!appState.lastPracticeDate || sc.lastPracticeDate > appState.lastPracticeDate)) {
+      appState.lastPracticeDate = sc.lastPracticeDate;
+    }
+    appState.animalProgress = Math.max(appState.animalProgress || 0, sc.animalProgress);
+
+    saveState(appState);
+    updateTierbuchBadge();
+    updateStreakDisplay();
+    updateAnimalProgressDisplay();
+    updatePointsDisplay();
+    renderDailyStreak();
+    renderScoreboard();
+
+    closeIncomingShareModal();
+    savanna.showToast(`✓ Score übernommen (${appState.discoveredAnimals.length}/${SAVANNA_ANIMALS.length} Tiere, ${appState.totalPoints} ⭐)!`, 'rare', 4800);
+  }
+}
+
+async function checkIncomingShareLink() {
+  const parsed = await parseShareFromHash(window.location.hash);
+  if (!parsed) return;
+
+  pendingIncomingShare = parsed;
+
+  if (parsed.type === 'error') {
+    dom.incomingShareTitle.textContent = '⚠️ Link konnte nicht geladen werden';
+    dom.incomingShareSubtitle.textContent = 'Bitte prüfe, ob der Link vollständig kopiert wurde.';
+    dom.incomingShareBody.innerHTML = `<div class="share-error-box">${escapeHtml(parsed.message)}</div>`;
+    dom.btnIncomingCancel.textContent = 'Schließen';
+    dom.btnIncomingApply.classList.add('hidden');
+    openModal(dom.modalIncomingShare);
+    return;
+  }
+
+  dom.btnIncomingApply.classList.remove('hidden');
+
+  if (parsed.type === 'cfg') {
+    const cfg = parsed.data;
+    const dictCount = splitDictationSentences(cfg.dictation?.text || '').length;
+    const activeGamifications = GAMIFICATION_KEYS.filter(k => cfg.options[k] !== false).length;
+    const scareLabels = { classic: 'Klassisch', gentle: 'Sanft (ab 2. Fehler)', pause: 'Nur Aufhorchen' };
+
+    dom.incomingShareTitle.textContent = '🔗 Geteilte Konfiguration erhalten';
+    dom.incomingShareSubtitle.textContent = 'Möchtest du diese Lernlisten und Einstellungen in deinem Browser übernehmen?';
+    dom.incomingShareBody.innerHTML = `
+      <div class="share-preview-grid">
+        <div class="share-preview-stat">
+          <strong>📝 ${cfg.words.length}</strong>
+          <span>Lernwörter</span>
+        </div>
+        <div class="share-preview-stat">
+          <strong>💬 ${cfg.sentences.length}</strong>
+          <span>Übungssätze</span>
+        </div>
+        <div class="share-preview-stat">
+          <strong>📖 ${dictCount} ${dictCount === 1 ? 'Satz' : 'Sätze'}</strong>
+          <span>Diktat: ${escapeHtml(cfg.dictation?.title || 'Mein Diktat')}</span>
+        </div>
+        <div class="share-preview-stat">
+          <strong>🎮 ${activeGamifications}/${GAMIFICATION_KEYS.length}</strong>
+          <span>Gamifications · ${escapeHtml(scareLabels[cfg.options.scareMode] || 'Klassisch')}</span>
+        </div>
+      </div>
+      <div class="share-note-box">
+        ✓ Dein eigener Savannen-Score, bereits freigeschaltete Tiere und Serien bleiben vollständig erhalten.
+      </div>
+    `;
+    dom.btnIncomingCancel.textContent = 'Abbrechen';
+    dom.btnIncomingApply.textContent = '✓ Konfiguration übernehmen';
+    openModal(dom.modalIncomingShare);
+    return;
+  }
+
+  if (parsed.type === 'score') {
+    const sc = parsed.data;
+    const rank = getRankInfo(sc.totalPoints);
+    const titlePrefix = sc.playerName ? `${sc.playerName}s Savannen-Score` : 'Geteilter Savannen-Score';
+    const dateStr = formatGermanDate(sc.sharedAt);
+
+    dom.incomingShareTitle.textContent = `🏆 ${titlePrefix}`;
+    dom.incomingShareSubtitle.textContent = dateStr
+      ? `Stand vom ${dateStr} — alle Erfolge auf einen Blick`
+      : 'Alle Savannen-Erfolge auf einen Blick';
+
+    const unlockedAnimals = SAVANNA_ANIMALS.filter(a => sc.discoveredAnimals.includes(a.id));
+    const animalsHtml = unlockedAnimals.length > 0
+      ? `<div class="share-animals-grid">${unlockedAnimals.map(a => `
+          <div class="share-animal-chip" title="${escapeHtml(a.name)} (${sc.animalCounts[a.id] || 1}×)">
+            ${ANIMAL_SVGS[a.id] || ''}
+            <span>${escapeHtml(a.name)}</span>
+          </div>
+        `).join('')}</div>`
+      : '<div class="share-note-box">Noch keine Tiere freigeschaltet — die Safari fängt gerade erst an!</div>';
+
+    dom.incomingShareBody.innerHTML = `
+      <div>
+        <div class="share-rank-pill">
+          <span aria-hidden="true">${rank.current.icon}</span>
+          <span>Rang: ${escapeHtml(rank.current.title)}</span>
+        </div>
+        <div class="share-preview-grid">
+          <div class="share-preview-stat">
+            <strong>🐾 ${sc.discoveredAnimals.length} / ${SAVANNA_ANIMALS.length}</strong>
+            <span>Tiere freigeschaltet</span>
+          </div>
+          <div class="share-preview-stat">
+            <strong>⭐ ${sc.totalPoints}</strong>
+            <span>Savannen-Punkte</span>
+          </div>
+          <div class="share-preview-stat">
+            <strong>✓ ${sc.totalCorrect}</strong>
+            <span>Richtige Wörter</span>
+          </div>
+          <div class="share-preview-stat">
+            <strong>🏆 ${sc.bestStreak}er · 🔥 ${sc.dailyStreak}T</strong>
+            <span>Beste Serie &amp; Tage</span>
+          </div>
+        </div>
+      </div>
+      ${animalsHtml}
+    `;
+    dom.btnIncomingCancel.textContent = 'Schließen';
+    dom.btnIncomingApply.textContent = '📥 Auf dieses Gerät übernehmen';
+    openModal(dom.modalIncomingShare);
+  }
+}
+
+function bindShareEvents() {
+  // Share Config (in Settings -> Optionen & Backup)
+  dom.btnShareConfig?.addEventListener('click', () => {
+    generateConfigShareLink({ autoCopy: true });
+  });
+
+  dom.btnCopyConfigLink?.addEventListener('click', async () => {
+    const url = dom.configShareUrl?.value || await generateConfigShareLink({ autoCopy: false });
+    const ok = await copyTextToClipboard(url, dom.configShareUrl);
+    if (dom.configCopyStatus) {
+      dom.configCopyStatus.textContent = ok
+        ? '✓ Link kopiert!'
+        : 'Bitte Link markieren und manuell kopieren.';
+    }
+  });
+
+  dom.btnNativeShareConfig?.addEventListener('click', async () => {
+    const url = dom.configShareUrl?.value || await generateConfigShareLink({ autoCopy: false });
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'Savannen-Wörter — Lern-Konfiguration',
+          text: 'Hier ist meine Lernwörter- und Übungs-Konfiguration für Savannen-Wörter:',
+          url
+        });
+      } catch {
+        // User canceled native share
+      }
+    }
+  });
+
+  // Share Score (from Scoreboard header)
+  dom.btnShareScore?.addEventListener('click', () => {
+    openShareScoreModal();
+  });
+
+  dom.shareScoreName?.addEventListener('input', () => {
+    refreshScoreShareLink();
+    if (dom.scoreCopyStatus) dom.scoreCopyStatus.textContent = '';
+  });
+
+  dom.btnCopyScoreLink?.addEventListener('click', async () => {
+    const url = await refreshScoreShareLink();
+    const ok = await copyTextToClipboard(url, dom.scoreShareUrl);
+    if (dom.scoreCopyStatus) {
+      dom.scoreCopyStatus.textContent = ok
+        ? '✓ Score-Link in die Zwischenablage kopiert!'
+        : 'Bitte Link oben markieren und kopieren.';
+    }
+  });
+
+  dom.btnNativeShareScore?.addEventListener('click', async () => {
+    const url = await refreshScoreShareLink();
+    const name = dom.shareScoreName?.value.trim();
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: name ? `${name}s Savannen-Score` : 'Mein Savannen-Score',
+          text: `Schau mal mein Savannen-Scoreboard an: ${appState.discoveredAnimals.length}/${SAVANNA_ANIMALS.length} Tiere und ${appState.totalPoints || 0} ⭐ Punkte!`,
+          url
+        });
+      } catch {
+        // User canceled native share
+      }
+    }
+  });
+
+  // Incoming Share modal actions
+  dom.btnIncomingClose?.addEventListener('click', closeIncomingShareModal);
+  dom.btnIncomingCancel?.addEventListener('click', closeIncomingShareModal);
+  dom.btnIncomingApply?.addEventListener('click', applyIncomingShare);
+  dom.modalIncomingShare?.addEventListener('click', (e) => {
+    if (e.target === dom.modalIncomingShare) {
+      closeIncomingShareModal();
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    checkIncomingShareLink();
+  });
+}
+
+// ============================================================================
 // BOOTSTRAP
 // ============================================================================
 
@@ -2558,7 +2960,9 @@ function init() {
   renderScoreboard();
   applyGamificationVisibility();
   bindEvents();
+  bindShareEvents();
   nextTask({ shouldSpeak: false });
+  checkIncomingShareLink();
 }
 
 init();

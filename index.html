@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=10">
+  <link rel="stylesheet" href="css/styles.css?v=11">
 </head>
 <body>
   <div class="app-shell">
@@ -493,11 +493,17 @@
               Sammle alle 17 scheuen Savannen-Tiere — längere Serien schalten seltenere Tiere frei!
             </p>
           </div>
-          <div class="scoreboard-progress-wrap">
-            <span class="scoreboard-progress-label" id="scoreboard-progress-label">0 / 17 freigeschaltet</span>
-            <div class="scoreboard-progress-track" aria-hidden="true">
-              <div class="scoreboard-progress-fill" id="scoreboard-progress-fill" style="width: 0%;"></div>
+          <div class="scoreboard-header-right">
+            <div class="scoreboard-progress-wrap">
+              <span class="scoreboard-progress-label" id="scoreboard-progress-label">0 / 17 freigeschaltet</span>
+              <div class="scoreboard-progress-track" aria-hidden="true">
+                <div class="scoreboard-progress-fill" id="scoreboard-progress-fill" style="width: 0%;"></div>
+              </div>
             </div>
+            <button type="button" class="btn-share-pill" id="btn-share-score" aria-haspopup="dialog" aria-controls="modal-share-score" title="Deinen aktuellen Savannen-Score als Link teilen">
+              <span aria-hidden="true">🔗</span>
+              <span>Score teilen</span>
+            </button>
           </div>
         </div>
 
@@ -933,6 +939,22 @@
             </div>
           </div>
 
+          <div class="share-config-bar" id="share-config-bar">
+            <div class="data-management-info">
+              <strong>🔗 Konfiguration per Link teilen</strong>
+              <span>Teile deine aktuellen Lernwörter, Sätze, Diktattexte sowie LRS- &amp; Gamification-Einstellungen als Link (z. B. für ein anderes Gerät).</span>
+            </div>
+            <div class="data-management-actions">
+              <button type="button" class="btn-primary-small" id="btn-share-config">🔗 Konfigurations-Link erstellen</button>
+              <button type="button" class="btn-ghost-small hidden" id="btn-native-share-config">📤 Teilen</button>
+            </div>
+            <div class="share-link-output hidden" id="config-share-output">
+              <input type="text" id="config-share-url" class="share-url-input" readonly aria-label="Konfigurations-Link">
+              <button type="button" class="btn-ghost-small" id="btn-copy-config-link">📋 Kopieren</button>
+              <span class="share-copy-status" id="config-copy-status" aria-live="polite"></span>
+            </div>
+          </div>
+
           <div class="data-management-bar">
             <div class="data-management-info">
               <strong>Sicherung &amp; Zurücksetzen</strong>
@@ -957,7 +979,69 @@
     </div>
   </div>
 
+  <!-- =========================================================
+       MODAL: SCORE PER LINK TEILEN
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="modal-share-score" role="dialog" aria-modal="true" aria-labelledby="share-score-title">
+    <div class="modal-card modal-share-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="share-score-title">🔗 Savannen-Score teilen</h2>
+          <p class="modal-subtitle">Erstelle einen Link zu deinen freigeschalteten Tieren, Punkten und Serien.</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-share-score" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="modal-body share-modal-body">
+        <div class="share-summary-box" id="share-score-summary">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <label class="share-name-field" for="share-score-name">
+          <span>Name für die Score-Karte (optional):</span>
+          <input type="text" id="share-score-name" maxlength="32" placeholder="z. B. Leo">
+        </label>
+
+        <div class="share-link-output" id="score-share-output">
+          <input type="text" id="score-share-url" class="share-url-input" readonly aria-label="Score-Link">
+          <button type="button" class="btn-primary-small" id="btn-copy-score-link">📋 Link kopieren</button>
+          <button type="button" class="btn-ghost-small hidden" id="btn-native-share-score">📤 Teilen</button>
+        </div>
+        <div class="share-copy-status" id="score-copy-status" aria-live="polite"></div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="save-status">Empfänger können deinen Score ansehen oder auf ein anderes Gerät übernehmen.</span>
+        <button type="button" class="btn-ghost-small" data-close-modal="modal-share-score">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: GETEILTEN LINK EMPFANGEN (KONFIGURATION ODER SCORE)
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="modal-incoming-share" role="dialog" aria-modal="true" aria-labelledby="incoming-share-title">
+    <div class="modal-card modal-share-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="incoming-share-title">Geteilter Link</h2>
+          <p class="modal-subtitle" id="incoming-share-subtitle"></p>
+        </div>
+        <button type="button" class="modal-close-btn" id="btn-incoming-close" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="modal-body share-modal-body" id="incoming-share-body">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <div class="modal-footer incoming-share-footer">
+        <button type="button" class="btn-ghost-small" id="btn-incoming-cancel">Schließen</button>
+        <button type="button" class="btn-primary-small" id="btn-incoming-apply">Übernehmen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=11"></script>
+  <script type="module" src="js/app.js?v=12"></script>
 </body>
 </html>
