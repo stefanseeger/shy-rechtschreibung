@@ -29,6 +29,7 @@ import {
   buildScoreShareUrl,
   parseShareFromHash
 } from './share.js?v=8';
+import { createQrSvg, downloadQrPng } from './qrcode.js?v=1';
 import { MiniGameController } from './minigames.js?v=2';
 
 // ============================================================================
@@ -438,6 +439,10 @@ const dom = {
   btnCopyScoreLink: document.getElementById('btn-copy-score-link'),
   btnNativeShareScore: document.getElementById('btn-native-share-score'),
   scoreCopyStatus: document.getElementById('score-copy-status'),
+  scoreQrBox: document.getElementById('score-qr-box'),
+  scoreQrSvg: document.getElementById('score-qr-svg'),
+  scoreQrNote: document.getElementById('score-qr-note'),
+  btnDownloadScoreQr: document.getElementById('btn-download-score-qr'),
 
   btnShareConfig: document.getElementById('btn-share-config'),
   btnNativeShareConfig: document.getElementById('btn-native-share-config'),
@@ -445,6 +450,10 @@ const dom = {
   configShareUrl: document.getElementById('config-share-url'),
   btnCopyConfigLink: document.getElementById('btn-copy-config-link'),
   configCopyStatus: document.getElementById('config-copy-status'),
+  configQrBox: document.getElementById('config-qr-box'),
+  configQrSvg: document.getElementById('config-qr-svg'),
+  configQrNote: document.getElementById('config-qr-note'),
+  btnDownloadConfigQr: document.getElementById('btn-download-config-qr'),
 
   modalIncomingShare: document.getElementById('modal-incoming-share'),
   incomingShareTitle: document.getElementById('incoming-share-title'),
@@ -2891,6 +2900,33 @@ function formatGermanDate(isoDate) {
   return `${d}.${m}.${y}`;
 }
 
+function renderQrInto(url, { boxEl, svgEl, noteEl, downloadBtn, label, defaultNote }) {
+  if (!boxEl || !svgEl) return;
+  boxEl.classList.remove('hidden');
+  const qr = createQrSvg(url, { label });
+  if (!qr) {
+    svgEl.innerHTML = '';
+    svgEl.classList.add('hidden');
+    delete svgEl.dataset.qrSvg;
+    if (downloadBtn) downloadBtn.classList.add('hidden');
+    if (noteEl) {
+      noteEl.className = 'share-qr-fallback';
+      noteEl.textContent = 'Dieser Link ist sehr lang (> 2.900 Zeichen) und passt leider nicht in einen QR-Code — bitte einfach den Link oben kopieren.';
+    }
+    return;
+  }
+
+  svgEl.classList.remove('hidden');
+  svgEl.classList.toggle('is-dense', qr.version >= 20);
+  svgEl.innerHTML = qr.svg;
+  svgEl.dataset.qrSvg = qr.svg;
+  if (downloadBtn) downloadBtn.classList.remove('hidden');
+  if (noteEl) {
+    noteEl.className = 'share-qr-note';
+    noteEl.textContent = defaultNote;
+  }
+}
+
 async function generateConfigShareLink({ autoCopy = true } = {}) {
   const url = await buildConfigShareUrl(appState);
   if (dom.configShareUrl) dom.configShareUrl.value = url;
@@ -2898,6 +2934,14 @@ async function generateConfigShareLink({ autoCopy = true } = {}) {
   if (dom.btnNativeShareConfig && typeof navigator.share === 'function') {
     dom.btnNativeShareConfig.classList.remove('hidden');
   }
+  renderQrInto(url, {
+    boxEl: dom.configQrBox,
+    svgEl: dom.configQrSvg,
+    noteEl: dom.configQrNote,
+    downloadBtn: dom.btnDownloadConfigQr,
+    label: 'QR-Code für Savannen-Wörter Konfiguration',
+    defaultNote: 'Scanne den QR-Code mit der Kamera eines anderen Geräts, um Wörter, Sätze, Diktat & Einstellungen direkt zu übernehmen.'
+  });
   if (autoCopy) {
     const ok = await copyTextToClipboard(url, dom.configShareUrl);
     if (dom.configCopyStatus) {
@@ -2917,6 +2961,14 @@ async function refreshScoreShareLink() {
     effectiveDailyStreak: daily.count
   });
   if (dom.scoreShareUrl) dom.scoreShareUrl.value = url;
+  renderQrInto(url, {
+    boxEl: dom.scoreQrBox,
+    svgEl: dom.scoreQrSvg,
+    noteEl: dom.scoreQrNote,
+    downloadBtn: dom.btnDownloadScoreQr,
+    label: 'QR-Code für Savannen-Score',
+    defaultNote: 'Einfach mit Handy oder Tablet scannen, um den Savannen-Score direkt anzuzeigen oder zu übernehmen.'
+  });
   return url;
 }
 
@@ -3174,6 +3226,15 @@ function bindShareEvents() {
     }
   });
 
+  dom.btnDownloadConfigQr?.addEventListener('click', async () => {
+    const svg = dom.configQrSvg?.dataset?.qrSvg;
+    if (!svg) return;
+    const ok = await downloadQrPng(svg, 'savannen-woerter-konfiguration-qr.png', 768);
+    if (dom.configCopyStatus) {
+      dom.configCopyStatus.textContent = ok ? '✓ QR-Code als PNG gespeichert!' : 'QR-Code konnte nicht gespeichert werden.';
+    }
+  });
+
   // Share Score (from Scoreboard header)
   dom.btnShareScore?.addEventListener('click', () => {
     openShareScoreModal();
@@ -3191,6 +3252,15 @@ function bindShareEvents() {
       dom.scoreCopyStatus.textContent = ok
         ? '✓ Score-Link in die Zwischenablage kopiert!'
         : 'Bitte Link oben markieren und kopieren.';
+    }
+  });
+
+  dom.btnDownloadScoreQr?.addEventListener('click', async () => {
+    const svg = dom.scoreQrSvg?.dataset?.qrSvg;
+    if (!svg) return;
+    const ok = await downloadQrPng(svg, 'savannen-woerter-score-qr.png', 640);
+    if (dom.scoreCopyStatus) {
+      dom.scoreCopyStatus.textContent = ok ? '✓ QR-Code als PNG gespeichert!' : 'QR-Code konnte nicht gespeichert werden.';
     }
   });
 

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=16">
+  <link rel="stylesheet" href="css/styles.css?v=17">
 </head>
 <body>
   <div class="app-shell">
@@ -1000,6 +1000,14 @@
               <button type="button" class="btn-ghost-small" id="btn-copy-config-link">📋 Kopieren</button>
               <span class="share-copy-status" id="config-copy-status" aria-live="polite"></span>
             </div>
+            <div class="share-qr-box hidden" id="config-qr-box">
+              <div class="share-qr-frame" id="config-qr-svg" aria-label="QR-Code für Konfigurations-Link"></div>
+              <div class="share-qr-meta">
+                <strong>📱 Per QR-Code öffnen</strong>
+                <p class="share-qr-note" id="config-qr-note">Scanne den QR-Code mit der Kamera eines anderen Geräts, um Wörter, Sätze, Diktat &amp; Einstellungen direkt zu übernehmen.</p>
+                <button type="button" class="btn-ghost-small" id="btn-download-config-qr">⬇ QR-Code speichern</button>
+              </div>
+            </div>
           </div>
 
           <div class="data-management-bar">
@@ -1034,7 +1042,7 @@
       <div class="modal-header">
         <div>
           <h2 id="share-score-title">🔗 Savannen-Score teilen</h2>
-          <p class="modal-subtitle">Erstelle einen Link zu deinen freigeschalteten Tieren, Punkten und Serien.</p>
+          <p class="modal-subtitle">Erstelle einen Link oder QR-Code zu deinen freigeschalteten Tieren, Punkten und Serien.</p>
         </div>
         <button type="button" class="modal-close-btn" data-close-modal="modal-share-score" aria-label="Schließen">✕</button>
       </div>
@@ -1055,6 +1063,15 @@
           <button type="button" class="btn-ghost-small hidden" id="btn-native-share-score">📤 Teilen</button>
         </div>
         <div class="share-copy-status" id="score-copy-status" aria-live="polite"></div>
+
+        <div class="share-qr-box" id="score-qr-box">
+          <div class="share-qr-frame" id="score-qr-svg" aria-label="QR-Code für Score-Link"></div>
+          <div class="share-qr-meta">
+            <strong>📱 Per QR-Code teilen</strong>
+            <p class="share-qr-note" id="score-qr-note">Einfach mit Handy oder Tablet scannen, um den Savannen-Score direkt anzuzeigen oder zu übernehmen.</p>
+            <button type="button" class="btn-ghost-small" id="btn-download-score-qr">⬇ QR-Code speichern</button>
+          </div>
+        </div>
       </div>
 
       <div class="modal-footer">
@@ -1117,6 +1134,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=21"></script>
+  <script type="module" src="js/app.js?v=22"></script>
 </body>
 </html>
