@@ -669,6 +669,7 @@ export const DEFAULT_OPTIONS = {
   soundEnabled: true,
   // Individual Gamification toggles
   answersPerAnimal: 5,    // How many correct answers until a new animal arrives (1 - 20)
+  enableMiniGames: true,  // Play a short animal mini-game (fishing, photo, feeding) on arrival
   enableWordStreak: true,
   enableRarityGating: true,
   enablePoints: true,

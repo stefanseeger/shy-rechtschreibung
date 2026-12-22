@@ -4,7 +4,7 @@
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
-import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=13';
+import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=14';
 import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=2';
 import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=2';
 import {
@@ -21,14 +21,15 @@ import {
   getTodayDailyProgress,
   evaluateDailyGoal,
   recordDailyPractice
-} from './storage.js?v=14';
+} from './storage.js?v=15';
 import { audio } from './audio.js?v=8';
 import { SavannaEngine } from './savanna.js?v=10';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=6';
+} from './share.js?v=7';
+import { MiniGameController } from './minigames.js?v=1';
 
 // ============================================================================
 // UTILITY HELPERS (Escaping, German Syllables, Constructive Diff)
@@ -375,6 +376,7 @@ const dom = {
   btnGamificationCalm: document.getElementById('btn-gamification-calm'),
   cardOptRanks: document.getElementById('card-opt-ranks'),
   optAnswersPerAnimal: document.getElementById('opt-answers-per-animal'),
+  optEnableMiniGames: document.getElementById('opt-enable-minigames'),
   optEnableWordStreak: document.getElementById('opt-enable-word-streak'),
   optEnableRarityGating: document.getElementById('opt-enable-rarity-gating'),
   optEnablePoints: document.getElementById('opt-enable-points'),
@@ -443,7 +445,16 @@ const dom = {
   incomingShareBody: document.getElementById('incoming-share-body'),
   btnIncomingClose: document.getElementById('btn-incoming-close'),
   btnIncomingCancel: document.getElementById('btn-incoming-cancel'),
-  btnIncomingApply: document.getElementById('btn-incoming-apply')
+  btnIncomingApply: document.getElementById('btn-incoming-apply'),
+
+  // Animal Mini-Games Modal
+  modalMiniGame: document.getElementById('modal-minigame'),
+  miniGameTitle: document.getElementById('minigame-title'),
+  miniGameSubtitle: document.getElementById('minigame-subtitle'),
+  miniGameStage: document.getElementById('minigame-stage'),
+  miniGameStatus: document.getElementById('minigame-status'),
+  btnMiniGameAction: document.getElementById('btn-minigame-action'),
+  btnMiniGameSkip: document.getElementById('btn-minigame-skip')
 };
 
 // Initialize Savanna / Climate Zone Engine
@@ -461,6 +472,18 @@ const savanna = new SavannaEngine({
       audio.speak(animal.name, { rate: 0.92 });
     }
   }
+});
+
+const miniGame = new MiniGameController({
+  modalEl: dom.modalMiniGame,
+  titleEl: dom.miniGameTitle,
+  subtitleEl: dom.miniGameSubtitle,
+  stageEl: dom.miniGameStage,
+  statusEl: dom.miniGameStatus,
+  actionBtnEl: dom.btnMiniGameAction,
+  skipBtnEl: dom.btnMiniGameSkip,
+  onSuccessSound: () => audio.playSuccess(),
+  onMissSound: () => audio.playStartle()
 });
 
 // ============================================================================
@@ -1001,6 +1024,7 @@ function showHint() {
 }
 
 const GAMIFICATION_KEYS = [
+  'enableMiniGames',
   'enableWordStreak',
   'enableRarityGating',
   'enablePoints',
@@ -1417,8 +1441,23 @@ function handleSuccess({ exactMatch, expected }) {
   dom.feedbackDetail.innerHTML = detailHtml;
   dom.feedbackActions.classList.remove('hidden');
 
-  // Focus next button without jumping scroll so savanna stays in view
-  dom.btnNextTask.focus({ preventScroll: true });
+  if (animal && isGamificationEnabled('enableMiniGames')) {
+    const activeTheme = getActiveTheme();
+    miniGame.play({ theme: activeTheme, animal }).then(({ won }) => {
+      if (won && pointsOn) {
+        const bonus = 10;
+        sessionPoints += bonus;
+        appState.totalPoints = (appState.totalPoints || 0) + bonus;
+        saveState(appState);
+        updatePointsDisplay({ gained: bonus });
+        renderScoreboard();
+      }
+      dom.btnNextTask.focus({ preventScroll: true });
+    });
+  } else {
+    // Focus next button without jumping scroll so savanna stays in view
+    dom.btnNextTask.focus({ preventScroll: true });
+  }
 }
 
 function handleMistake({ rawTyped, expected }) {
@@ -1943,6 +1982,7 @@ function renderSettingsOptions() {
 
   // Sync individual gamification switches
   if (dom.optAnswersPerAnimal) dom.optAnswersPerAnimal.value = String(getAnswersPerAnimal());
+  if (dom.optEnableMiniGames) dom.optEnableMiniGames.checked = isGamificationEnabled('enableMiniGames');
   if (dom.optEnableWordStreak) dom.optEnableWordStreak.checked = isGamificationEnabled('enableWordStreak');
   if (dom.optEnableRarityGating) dom.optEnableRarityGating.checked = isGamificationEnabled('enableRarityGating');
   if (dom.optEnablePoints) dom.optEnablePoints.checked = isGamificationEnabled('enablePoints');
@@ -2632,6 +2672,7 @@ function bindEvents() {
 
   // ---- SETTINGS: GAMIFICATION TOGGLES & PRESETS ----
   const gamificationBindings = [
+    [dom.optEnableMiniGames, 'enableMiniGames'],
     [dom.optEnableWordStreak, 'enableWordStreak'],
     [dom.optEnableRarityGating, 'enableRarityGating'],
     [dom.optEnablePoints, 'enablePoints'],

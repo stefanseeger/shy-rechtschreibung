@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=14">
+  <link rel="stylesheet" href="css/styles.css?v=15">
 </head>
 <body>
   <div class="app-shell">
@@ -798,6 +798,17 @@
 
             <div class="option-card toggle-card">
               <div>
+                <div class="option-title">🎣 Tier-Minispiele (Angeln, Foto, Füttern)</div>
+                <p class="option-desc">Wenn ein neues Tier erscheint, startet ein kurzes Minispiel (z. B. Fische angeln, Safari-Foto knipsen oder Leckerlis füttern).</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-enable-minigames">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="option-card toggle-card">
+              <div>
                 <div class="option-title">🔥 Wort-Serie (Streak)</div>
                 <p class="option-desc">Zeigt die 8-Stufen-Serienleiste, den Serien-Rekord und Meilenstein-Lob.</p>
               </div>
@@ -1071,7 +1082,35 @@
     </div>
   </div>
 
+  <!-- =========================================================
+       MODAL: TIER-MINISPIEL (ANGELN, SAFARI-FOTO, LECKERLI-FÜTTERN)
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="modal-minigame" role="dialog" aria-modal="true" aria-labelledby="minigame-title">
+    <div class="modal-card modal-minigame-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="minigame-title">🎮 Tier-Minispiel!</h2>
+          <p class="modal-subtitle" id="minigame-subtitle"></p>
+        </div>
+      </div>
+
+      <div class="modal-body minigame-body">
+        <div class="minigame-stage" id="minigame-stage">
+          <!-- Populated dynamically by MiniGameController -->
+        </div>
+        <div class="minigame-status" id="minigame-status" role="status" aria-live="polite"></div>
+        <div class="minigame-action-row">
+          <button type="button" class="btn-primary-small minigame-action-btn" id="btn-minigame-action">🎣 Einholen!</button>
+        </div>
+      </div>
+
+      <div class="modal-footer incoming-share-footer">
+        <button type="button" class="btn-ghost-small" id="btn-minigame-skip">Direkt begrüßen →</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=17"></script>
+  <script type="module" src="js/app.js?v=18"></script>
 </body>
 </html>

@@ -3392,6 +3392,271 @@ html, body {
   color: var(--ink-secondary);
 }
 
+/* ==========================================================================
+   ANIMAL MINI-GAMES MODAL (ANGELN, FOTO KNIPSEN, LECKERLI FÜTTERN)
+   ========================================================================== */
+
+.modal-minigame-card {
+  max-width: 560px;
+}
+
+.minigame-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.minigame-stage {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid var(--surface-border);
+  min-height: 196px;
+}
+
+.mg-water-stage {
+  position: relative;
+  height: 196px;
+  background: linear-gradient(180deg, #4AC3DE 0%, #1C88B5 52%, #0E5885 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px;
+}
+
+.mg-fishing-line {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 3px;
+  height: 74px;
+  background: rgba(255, 255, 255, 0.78);
+  transform: translateX(-50%);
+}
+
+.mg-bobber {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.25rem;
+  transition: transform 180ms ease;
+}
+
+.mg-bobber.mg-bobber-dip {
+  animation: mgBobberDip 380ms ease;
+}
+
+@keyframes mgBobberDip {
+  0% { transform: translateX(-50%) translateY(0); }
+  45% { transform: translateX(-50%) translateY(16px) scale(1.15); }
+  100% { transform: translateX(-50%) translateY(0); }
+}
+
+.mg-track {
+  position: relative;
+  height: 92px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+}
+
+.mg-catch-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(114, 240, 152, 0.34);
+  border-left: 3px dashed #C7FFDA;
+  border-right: 3px dashed #C7FFDA;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 5px;
+}
+
+.mg-catch-zone span {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  text-shadow: 0 1px 3px rgba(0, 40, 60, 0.55);
+}
+
+.mg-runner {
+  position: absolute;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: transform 220ms ease;
+}
+
+.mg-runner svg {
+  width: 78px;
+  height: 62px;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.22));
+}
+
+.mg-runner.facing-left svg {
+  transform: scaleX(-1);
+}
+
+.mg-runner.mg-caught {
+  animation: streakPop 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Mini-Game 2: Safari Photo Viewfinder */
+.mg-photo-stage {
+  position: relative;
+  height: 196px;
+  background: linear-gradient(180deg, #F6D08A 0%, #E6B161 62%, #C98E3F 100%);
+}
+
+.mg-camera-flash {
+  position: absolute;
+  inset: 0;
+  background: #FFFFFF;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.mg-camera-flash.active {
+  animation: mgFlash 360ms ease-out;
+}
+
+@keyframes mgFlash {
+  0% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+
+.mg-viewfinder-frame {
+  position: absolute;
+  left: 33%;
+  width: 34%;
+  top: 22px;
+  bottom: 22px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 6px;
+}
+
+.mg-vf-label {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: rgba(54, 34, 14, 0.45);
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.mg-vf-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: #FFFFFF;
+  border-style: solid;
+  border-width: 0;
+}
+
+.mg-vf-corner.tl { top: 0; left: 0; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 10px; }
+.mg-vf-corner.tr { top: 0; right: 0; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 10px; }
+.mg-vf-corner.bl { bottom: 0; left: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 10px; }
+.mg-vf-corner.br { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 10px; }
+
+/* Mini-Game 3: Berry / Treat Feeding */
+.mg-feed-stage {
+  position: relative;
+  height: 196px;
+  background: linear-gradient(180deg, #98CE9A 0%, #63A368 58%, #477E49 100%);
+}
+
+.mg-feed-animal {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.mg-feed-animal svg {
+  width: 96px;
+  height: 76px;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.22));
+}
+
+.mg-feed-animal.happy-hop {
+  animation: mgHappyHop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mgHappyHop {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  40% { transform: translate(-50%, -66%) scale(1.12); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+.mg-treat-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2.5px solid #FFFFFF;
+  background: rgba(255, 251, 240, 0.94);
+  font-size: 1.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(24, 52, 24, 0.28);
+  transition: transform 180ms ease, opacity 220ms ease;
+}
+
+.mg-treat-btn:hover {
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.mg-treat-btn.collected {
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.minigame-status {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink-primary);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-warm);
+}
+
+.minigame-status.success {
+  background: #E4F5DE;
+  color: #23541B;
+}
+
+.minigame-status.gentle-miss {
+  background: #FDF0E0;
+  color: #8C4A12;
+}
+
+.minigame-action-row {
+  display: flex;
+  justify-content: center;
+}
+
+.minigame-action-btn {
+  font-size: 1.08rem;
+  padding: 12px 28px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
