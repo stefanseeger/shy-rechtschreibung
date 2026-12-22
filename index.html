@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=11">
+  <link rel="stylesheet" href="css/styles.css?v=12">
 </head>
 <body>
   <div class="app-shell">
@@ -87,8 +87,8 @@
       <!-- Gentle event toast (animal arrived / rare sighting / startled) -->
       <div class="scene-toast" id="scene-toast" role="status" aria-live="polite"></div>
 
-      <!-- Illustrated Savanna Backdrop SVG -->
-      <svg class="savanna-backdrop" viewBox="0 0 1440 540" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <!-- Illustrated Climate-Zone Backdrop SVG -->
+      <svg class="savanna-backdrop" id="savanna-backdrop" viewBox="0 0 1440 540" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <defs>
           <!-- Warm golden-hour savanna sky -->
           <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
@@ -276,6 +276,11 @@
          PRACTICE WORKSPACE (Calm LRS-Friendly Spelling Card)
          ========================================================= -->
     <main class="practice-area">
+      <!-- Climate Zone Theme Switcher (6 Worlds × 30 Animals = 180 Animals) -->
+      <nav class="theme-switcher-bar" id="theme-switcher-bar" aria-label="Klimazone wählen">
+        <!-- Populated dynamically by JS -->
+      </nav>
+
       <section class="practice-card" aria-label="Rechtschreib-Übung">
         <!-- Mode Switcher & Gentle Streak Indicator -->
         <div class="practice-header">
@@ -1042,6 +1047,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=13"></script>
+  <script type="module" src="js/app.js?v=14"></script>
 </body>
 </html>

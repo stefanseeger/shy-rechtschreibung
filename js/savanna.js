@@ -4,8 +4,8 @@
  * dusty haze on mistakes, and startled fleeing animations.
  */
 
-import { SAVANNA_ANIMALS } from './data.js?v=11';
-import { ANIMAL_SVGS } from './animals-svg.js?v=2';
+import { getThemeById } from './themes.js?v=1';
+import { ALL_ANIMAL_SVGS } from './theme-animals-svg.js?v=1';
 
 const MAX_VISIBLE_ANIMALS = 15;
 
@@ -34,6 +34,7 @@ export class SavannaEngine {
     this.pillEl = pillEl;
     this.onAnimalClick = onAnimalClick;
 
+    this.theme = getThemeById('savanna');
     this.activeAnimals = [];
     this.nextInstanceId = 1;
     this.toastTimer = null;
@@ -44,6 +45,15 @@ export class SavannaEngine {
     this.wanderInterval = window.setInterval(() => this._tickWander(), 3600);
   }
 
+  setTheme(themeId) {
+    this.theme = getThemeById(themeId);
+    for (const item of this.activeAnimals) {
+      item.el?.remove();
+    }
+    this.activeAnimals = [];
+    this._updateCounter();
+  }
+
   getActiveCount() {
     return this.activeAnimals.length;
   }
@@ -51,19 +61,20 @@ export class SavannaEngine {
   /**
    * Animal selection with optional strict streak-gating:
    * - When rarityGating === true: Streak 1–2 Häufig, 3–4 Ungewöhnlich, 5–7 Selten, 8+ Sehr selten.
-   * - When rarityGating === false: All 30 animals can appear freely at any time!
+   * - When rarityGating === false: All 30 animals of the active theme can appear freely!
    */
   pickAnimalForStreak(streak, discoveredIds = [], { rarityGating = true } = {}) {
     const effectiveStreak = Math.max(1, Number(streak) || 1);
     const discoveredSet = new Set(discoveredIds);
     const activeIds = new Set(this.activeAnimals.map(a => a.animal.id));
+    const themeAnimals = this.theme.animals;
 
     let pool;
     if (!rarityGating) {
-      pool = [...SAVANNA_ANIMALS];
+      pool = [...themeAnimals];
     } else {
       // Only animals whose minStreak requirement is met can ever appear
-      const eligible = SAVANNA_ANIMALS.filter(a => (a.minStreak || 1) <= effectiveStreak);
+      const eligible = themeAnimals.filter(a => (a.minStreak || 1) <= effectiveStreak);
 
       // Choose target rarity tier based strictly on streak
       let tier = 'common';
@@ -153,7 +164,7 @@ export class SavannaEngine {
     el.style.zIndex = String(Math.round(targetY));
     el.style.top = `${targetY.toFixed(1)}%`;
 
-    const svgMarkup = ANIMAL_SVGS[animal.id] || '';
+    const svgMarkup = ALL_ANIMAL_SVGS[animal.id] || '';
     el.innerHTML = `
       <span class="animal-nametag">${animal.name}</span>
       <span class="startle-mark" aria-hidden="true">!</span>
@@ -225,11 +236,11 @@ export class SavannaEngine {
 
     if (animal.rarity === 'legendary') {
       this._triggerRareShimmer();
-      const msg = customToast || `👑 Sehr selten! ${animal.article} ${animal.name} besucht deine Savanne!`;
+      const msg = customToast || `👑 Sehr selten! ${animal.article} ${animal.name} besucht ${this.theme.destinationLabel}!`;
       this.showToast(msg, 'rare', 4800);
     } else if (animal.rarity === 'rare') {
       this._triggerRareShimmer();
-      const msg = customToast || `✨ Selten! ${animal.article} ${animal.name} besucht deine Savanne!`;
+      const msg = customToast || `✨ Selten! ${animal.article} ${animal.name} besucht ${this.theme.destinationLabel}!`;
       this.showToast(msg, 'rare', 4400);
     } else if (customToast) {
       this.showToast(customToast, 'rare', 3800);
@@ -345,9 +356,10 @@ export class SavannaEngine {
   _updateCounter(pop = false) {
     const count = this.activeAnimals.length;
     if (this.countEl) {
+      const loc = this.theme?.locationLabel || 'in der Savanne';
       this.countEl.textContent = count === 1
-        ? '1 Tier in der Savanne'
-        : `${count} Tiere in der Savanne`;
+        ? `1 Tier ${loc}`
+        : `${count} Tiere ${loc}`;
     }
     if (this.pillEl && pop) {
       this.pillEl.classList.remove('pop');

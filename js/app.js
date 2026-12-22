@@ -4,8 +4,9 @@
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
-import { SAVANNA_ANIMALS, WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=11';
-import { ANIMAL_SVGS } from './animals-svg.js?v=2';
+import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=11';
+import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=1';
+import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=1';
 import {
   loadState,
   saveState,
@@ -20,12 +21,12 @@ import {
   recordDailyPractice
 } from './storage.js?v=12';
 import { audio } from './audio.js?v=8';
-import { SavannaEngine } from './savanna.js?v=8';
+import { SavannaEngine } from './savanna.js?v=9';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=2';
+} from './share.js?v=3';
 
 // ============================================================================
 // UTILITY HELPERS (Escaping, German Syllables, Constructive Diff)
@@ -227,7 +228,9 @@ let dictationCountdownInterval = null;
 let dictationFulltextOpen = false;
 
 const dom = {
-  // Savanna
+  // Savanna / Climate Stage
+  savannaBackdrop: document.getElementById('savanna-backdrop'),
+  themeSwitcherBar: document.getElementById('theme-switcher-bar'),
   animalsLayer: document.getElementById('animals-layer'),
   savannaWhisper: document.getElementById('savanna-whisper'),
   savannaWhisperText: document.getElementById('savanna-whisper-text'),
@@ -308,6 +311,7 @@ const dom = {
 
   // Scoreboard
   scoreboardSection: document.getElementById('scoreboard-section'),
+  scoreboardTitle: document.getElementById('scoreboard-title'),
   scoreboardSubtitle: document.getElementById('scoreboard-subtitle'),
   scoreboardProgressLabel: document.getElementById('scoreboard-progress-label'),
   scoreboardProgressFill: document.getElementById('scoreboard-progress-fill'),
@@ -333,6 +337,7 @@ const dom = {
 
   // Tierbuch modal
   modalGuide: document.getElementById('modal-guide'),
+  guideModalTitle: document.getElementById('guide-modal-title'),
   guideSubtitle: document.getElementById('guide-subtitle'),
   guideGrid: document.getElementById('guide-grid'),
 
@@ -432,7 +437,7 @@ const dom = {
   btnIncomingApply: document.getElementById('btn-incoming-apply')
 };
 
-// Initialize Savanna Engine
+// Initialize Savanna / Climate Zone Engine
 const savanna = new SavannaEngine({
   layerEl: dom.animalsLayer,
   whisperEl: dom.savannaWhisper,
@@ -442,12 +447,83 @@ const savanna = new SavannaEngine({
   countEl: dom.activeAnimalsCount,
   pillEl: dom.activeAnimalsPill,
   onAnimalClick: (animal) => {
-    savanna.showToast(`${animal.name}: ${animal.fact}`, animal.rarity === 'rare' ? 'rare' : 'normal', 4800);
+    savanna.showToast(`${animal.name}: ${animal.fact}`, animal.rarity === 'rare' || animal.rarity === 'legendary' ? 'rare' : 'normal', 4800);
     if (appState.options.soundEnabled) {
       audio.speak(animal.name, { rate: 0.92 });
     }
   }
 });
+
+// ============================================================================
+// CLIMATE ZONE THEMES (6 Worlds × 30 Animals = 180 Animals)
+// ============================================================================
+
+const SAVANNA_BACKDROP_HTML = dom.savannaBackdrop ? dom.savannaBackdrop.innerHTML : '';
+
+function getActiveTheme() {
+  return getThemeById(appState.options?.theme || 'savanna');
+}
+
+function getThemeDiscoveredCount(theme) {
+  const discoveredSet = new Set(appState.discoveredAnimals || []);
+  return theme.animals.filter(a => discoveredSet.has(a.id)).length;
+}
+
+function renderThemeSwitcher() {
+  if (!dom.themeSwitcherBar) return;
+  const activeId = getActiveTheme().id;
+  dom.themeSwitcherBar.innerHTML = THEMES.map(theme => {
+    const count = getThemeDiscoveredCount(theme);
+    const isActive = theme.id === activeId;
+    return `
+      <button
+        type="button"
+        class="theme-pill ${isActive ? 'active' : ''}"
+        data-theme-id="${theme.id}"
+        aria-pressed="${isActive ? 'true' : 'false'}"
+        title="${escapeHtml(theme.name)} (${count}/${theme.animals.length} Tiere freigeschaltet)"
+      >
+        <span aria-hidden="true">${theme.icon}</span>
+        <span>${escapeHtml(theme.shortName)}</span>
+        <span class="theme-pill-count">${count}/${theme.animals.length}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function applyTheme(themeId, { persist = true, showToast = false } = {}) {
+  const theme = getThemeById(themeId);
+  if (persist) {
+    appState.options.theme = theme.id;
+    saveState(appState);
+  }
+
+  document.documentElement.dataset.theme = theme.id;
+
+  if (dom.savannaBackdrop) {
+    dom.savannaBackdrop.innerHTML = theme.id === 'savanna'
+      ? SAVANNA_BACKDROP_HTML
+      : (THEME_BACKDROPS[theme.id] || SAVANNA_BACKDROP_HTML);
+  }
+
+  savanna.setTheme(theme.id);
+
+  if (dom.scoreboardTitle) {
+    dom.scoreboardTitle.textContent = `${theme.icon} ${theme.scoreboardTitle}`;
+  }
+  if (dom.guideModalTitle) {
+    dom.guideModalTitle.textContent = `${theme.icon} ${theme.guideTitle}`;
+  }
+
+  updateTierbuchBadge();
+  updateAnimalProgressDisplay();
+  renderThemeSwitcher();
+  renderScoreboard();
+
+  if (showToast) {
+    savanna.showToast(`${theme.icon} Klimazone: ${theme.name} (${theme.animals.length} Tiere zum Entdecken!)`, 'rare', 3600);
+  }
+}
 
 // ============================================================================
 // DIKTAT ENGINE (Sentence-by-Sentence with Pauses & Adjustable Speed)
@@ -1367,8 +1443,10 @@ function handleMistake({ rawTyped, expected }) {
 // ============================================================================
 
 function updateTierbuchBadge() {
-  const count = appState.discoveredAnimals.length;
-  dom.guideCountBadge.textContent = `${count}/${SAVANNA_ANIMALS.length}`;
+  const theme = getActiveTheme();
+  const count = getThemeDiscoveredCount(theme);
+  dom.guideCountBadge.textContent = `${count}/${theme.animals.length}`;
+  renderThemeSwitcher();
 }
 
 function updatePointsDisplay({ gained = 0 } = {}) {
@@ -1484,10 +1562,13 @@ function renderDailyStreak({ justStamped = false } = {}) {
 function renderScoreboard({ justUnlockedId = null } = {}) {
   if (!dom.scoreboardTiers) return;
 
+  const theme = getActiveTheme();
+  const themeAnimals = theme.animals;
   const discoveredSet = new Set(appState.discoveredAnimals);
   const counts = appState.animalCounts || {};
-  const total = SAVANNA_ANIMALS.length;
-  const discoveredCount = discoveredSet.size;
+  const total = themeAnimals.length;
+  const discoveredCount = themeAnimals.filter(a => discoveredSet.has(a.id)).length;
+  const totalAllThemes = discoveredSet.size;
   const percent = total > 0 ? Math.round((discoveredCount / total) * 100) : 0;
   const totalPoints = appState.totalPoints || 0;
 
@@ -1514,19 +1595,23 @@ function renderScoreboard({ justUnlockedId = null } = {}) {
     dom.rankMeterFill.style.width = `${rank.progressPct}%`;
   }
 
+  const allThemesNote = totalAllThemes > discoveredCount
+    ? ` (Gesamt über alle 6 Klimazonen: ${totalAllThemes} / ${ALL_ANIMALS.length})`
+    : '';
+
   if (discoveredCount === total) {
-    dom.scoreboardSubtitle.textContent = `Unglaublich! Du hast alle ${total} Savannen-Tiere freigeschaltet!`;
+    dom.scoreboardSubtitle.textContent = `Unglaublich! Du hast alle ${total} Tiere ${theme.locationLabel} freigeschaltet!${allThemesNote}`;
   } else if (discoveredCount === 0) {
-    dom.scoreboardSubtitle.textContent = `Schreibe Wörter richtig, um die ${total} Savannen-Tiere Stück für Stück freizuschalten!`;
+    dom.scoreboardSubtitle.textContent = `Schreibe Wörter richtig, um die ${total} Tiere ${theme.locationLabel} Stück für Stück freizuschalten!${allThemesNote}`;
   } else {
-    dom.scoreboardSubtitle.textContent = `Schon ${discoveredCount} von ${total} Tieren freigeschaltet — tippe ein Tier an, um mehr zu erfahren!`;
+    dom.scoreboardSubtitle.textContent = `Schon ${discoveredCount} von ${total} Tieren ${theme.locationLabel} freigeschaltet${allThemesNote} — tippe ein Tier an!`;
   }
 
   const rarityGatingOn = isGamificationEnabled('enableRarityGating');
   const tierOrder = ['common', 'uncommon', 'rare', 'legendary'];
   dom.scoreboardTiers.innerHTML = tierOrder.map(tierId => {
     const tierMeta = RARITY_TIERS[tierId];
-    const animalsInTier = SAVANNA_ANIMALS.filter(a => a.rarity === tierId);
+    const animalsInTier = themeAnimals.filter(a => a.rarity === tierId);
     const unlockedInTier = animalsInTier.filter(a => discoveredSet.has(a.id)).length;
     const streakTag = rarityGatingOn && tierMeta.minStreak > 1
       ? `<span class="sb-tier-streak-tag">ab ${tierMeta.minStreak}er-Serie</span>`
@@ -1575,19 +1660,21 @@ function renderScoreboard({ justUnlockedId = null } = {}) {
 }
 
 function renderTierbuch() {
+  const theme = getActiveTheme();
+  const themeAnimals = theme.animals;
   const discoveredSet = new Set(appState.discoveredAnimals);
   const counts = appState.animalCounts || {};
-  const total = SAVANNA_ANIMALS.length;
-  const count = discoveredSet.size;
+  const total = themeAnimals.length;
+  const count = themeAnimals.filter(a => discoveredSet.has(a.id)).length;
   const rarityGatingOn = isGamificationEnabled('enableRarityGating');
 
   dom.guideSubtitle.textContent = count === total
-    ? `Fantastisch! Du hast alle ${total} Savannen-Tiere entdeckt!`
+    ? `Fantastisch! Du hast alle ${total} Tiere ${theme.locationLabel} entdeckt!`
     : (rarityGatingOn
-      ? `Du hast schon ${count} von ${total} Tieren entdeckt — längere Serien locken seltenere Tiere an!`
-      : `Du hast schon ${count} von ${total} scheuen Savannen-Tieren entdeckt!`);
+      ? `Du hast schon ${count} von ${total} Tieren ${theme.locationLabel} entdeckt — längere Serien locken seltenere Tiere an!`
+      : `Du hast schon ${count} von ${total} scheuen Tieren ${theme.locationLabel} entdeckt!`);
 
-  dom.guideGrid.innerHTML = SAVANNA_ANIMALS.map(animal => {
+  dom.guideGrid.innerHTML = themeAnimals.map(animal => {
     const found = discoveredSet.has(animal.id);
     const visits = counts[animal.id] || (found ? 1 : 0);
     const rarityClass = `rarity-${animal.rarity}`;
@@ -2539,11 +2626,21 @@ function bindEvents() {
     }
   });
 
+  // Climate Zone Theme Switcher (6 Worlds × 30 Animals)
+  dom.themeSwitcherBar?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-theme-id]');
+    if (!btn) return;
+    const nextThemeId = btn.dataset.themeId;
+    if (nextThemeId && nextThemeId !== getActiveTheme().id) {
+      applyTheme(nextThemeId, { persist: true, showToast: true });
+    }
+  });
+
   // Interactive animal stickers on the Scoreboard
   dom.scoreboardTiers?.addEventListener('click', (e) => {
     const tile = e.target.closest('[data-sb-animal]');
     if (!tile) return;
-    const animal = SAVANNA_ANIMALS.find(a => a.id === tile.dataset.sbAnimal);
+    const animal = ALL_ANIMALS.find(a => a.id === tile.dataset.sbAnimal);
     if (!animal) return;
 
     const unlocked = appState.discoveredAnimals.includes(animal.id);
@@ -2639,7 +2736,7 @@ async function refreshScoreShareLink() {
 
 async function openShareScoreModal() {
   const discoveredCount = appState.discoveredAnimals.length;
-  const totalAnimals = SAVANNA_ANIMALS.length;
+  const totalAnimals = ALL_ANIMALS.length;
   const totalPoints = appState.totalPoints || 0;
   const rank = getRankInfo(totalPoints);
   const daily = getEffectiveDailyStreak(appState);
@@ -2708,8 +2805,8 @@ function applyIncomingShare() {
     syncDictationTuningControls();
     updateSoundToggleIcon();
     applyGamificationVisibility();
+    applyTheme(appState.options.theme || 'savanna', { persist: false });
     updateStreakDisplay();
-    renderScoreboard();
     taskQueue = [];
     nextTask({ shouldSpeak: false });
 
@@ -2744,7 +2841,7 @@ function applyIncomingShare() {
     renderScoreboard();
 
     closeIncomingShareModal();
-    savanna.showToast(`✓ Score übernommen (${appState.discoveredAnimals.length}/${SAVANNA_ANIMALS.length} Tiere, ${appState.totalPoints} ⭐)!`, 'rare', 4800);
+    savanna.showToast(`✓ Score übernommen (${appState.discoveredAnimals.length}/${ALL_ANIMALS.length} Tiere, ${appState.totalPoints} ⭐)!`, 'rare', 4800);
   }
 }
 
@@ -2814,7 +2911,7 @@ async function checkIncomingShareLink() {
       ? `Stand vom ${dateStr} — alle Erfolge auf einen Blick`
       : 'Alle Savannen-Erfolge auf einen Blick';
 
-    const unlockedAnimals = SAVANNA_ANIMALS.filter(a => sc.discoveredAnimals.includes(a.id));
+    const unlockedAnimals = ALL_ANIMALS.filter(a => sc.discoveredAnimals.includes(a.id));
     const animalsHtml = unlockedAnimals.length > 0
       ? `<div class="share-animals-grid">${unlockedAnimals.map(a => `
           <div class="share-animal-chip" title="${escapeHtml(a.name)} (${sc.animalCounts[a.id] || 1}×)">
@@ -2832,7 +2929,7 @@ async function checkIncomingShareLink() {
         </div>
         <div class="share-preview-grid">
           <div class="share-preview-stat">
-            <strong>🐾 ${sc.discoveredAnimals.length} / ${SAVANNA_ANIMALS.length}</strong>
+            <strong>🐾 ${sc.discoveredAnimals.length} / ${ALL_ANIMALS.length}</strong>
             <span>Tiere freigeschaltet</span>
           </div>
           <div class="share-preview-stat">
@@ -2915,7 +3012,7 @@ function bindShareEvents() {
       try {
         await navigator.share({
           title: name ? `${name}s Savannen-Score` : 'Mein Savannen-Score',
-          text: `Schau mal mein Savannen-Scoreboard an: ${appState.discoveredAnimals.length}/${SAVANNA_ANIMALS.length} Tiere und ${appState.totalPoints || 0} ⭐ Punkte!`,
+          text: `Schau mal mein Scoreboard an: ${appState.discoveredAnimals.length}/${ALL_ANIMALS.length} Tiere und ${appState.totalPoints || 0} ⭐ Punkte!`,
           url
         });
       } catch {
@@ -2952,12 +3049,10 @@ function init() {
   syncDictationSentences({ resetProgress: true });
   syncDictationTuningControls();
   updateSoundToggleIcon();
-  updateTierbuchBadge();
+  applyTheme(appState.options.theme || 'savanna', { persist: false });
   updateStreakDisplay();
-  updateAnimalProgressDisplay();
   updatePointsDisplay();
   renderDailyStreak();
-  renderScoreboard();
   applyGamificationVisibility();
   bindEvents();
   bindShareEvents();

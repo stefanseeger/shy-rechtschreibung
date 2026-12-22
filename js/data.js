@@ -657,6 +657,7 @@ export const DICTATION_PRESETS = [
 ];
 
 export const DEFAULT_OPTIONS = {
+  theme: 'savanna',       // 'savanna' | 'arctic' | 'rainforest' | 'forest' | 'desert' | 'ocean'
   scareMode: 'classic',   // 'classic' | 'gentle' | 'pause'
   caseMode: 'strict',     // 'strict' | 'lenient'
   syllableColors: true,
