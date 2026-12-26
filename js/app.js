@@ -4,7 +4,7 @@
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
-import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=17';
+import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=18';
 import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=2';
 import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=2';
 import {
@@ -21,14 +21,14 @@ import {
   getTodayDailyProgress,
   evaluateDailyGoal,
   recordDailyPractice
-} from './storage.js?v=20';
+} from './storage.js?v=21';
 import { audio } from './audio.js?v=9';
 import { SavannaEngine } from './savanna.js?v=11';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=11';
+} from './share.js?v=12';
 import { createQrSvg, downloadQrPng } from './qrcode.js?v=1';
 import { MiniGameController } from './minigames.js?v=3';
 

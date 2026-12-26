@@ -496,27 +496,7 @@ export const DEFAULT_WORDS = [
   { word: 'brummen', syllables: 'brum-men', hint: 'Verb mit Doppel-m in der Mitte' },
   { word: 'fliegen', syllables: 'flie-gen', hint: 'Verb mit langem ie' },
   { word: 'fressen', syllables: 'fres-sen', hint: 'Verb mit Doppel-s in der Mitte' },
-  { word: 'die Katze', syllables: 'die Kat-ze', hint: 'Nach kurzem a kommt tz' },
-
-  // ---- Bisherige Lernwörter (jetzt alle mit Artikel) ----
-  { word: 'die Biene', syllables: 'die Bie-ne', hint: 'Langes i wird mit ie geschrieben' },
-  { word: 'die Schule', syllables: 'die Schu-le', hint: 'Beginnt mit großem Sch' },
-  { word: 'der Apfel', syllables: 'der Ap-fel', hint: 'Pf in der Mitte' },
-  { word: 'der Vogel', syllables: 'der Vo-gel', hint: 'Beginnt mit Vogel-V' },
-  { word: 'der Stern', syllables: 'der Stern', hint: 'Man spricht Scht, schreibt aber St' },
-  { word: 'der Freund', syllables: 'der Freund', hint: 'Mit eu und d am Ende (Freun-de)' },
-  { word: 'der Sommer', syllables: 'der Som-mer', hint: 'Doppel-m in der Mitte' },
-  { word: 'der Winter', syllables: 'der Win-ter', hint: 'Nomen – großer Anfangsbuchstabe' },
-  { word: 'der Bäcker', syllables: 'der Bä-cker', hint: 'Mit ä (kommt von backen) und ck' },
-  { word: 'die Mutter', syllables: 'die Mut-ter', hint: 'Doppel-t nach kurzem u' },
-  { word: 'der Brief', syllables: 'der Brief', hint: 'Langes i mit ie' },
-  { word: 'der Tisch', syllables: 'der Tisch', hint: 'Endet auf sch' },
-  { word: 'der Stuhl', syllables: 'der Stuhl', hint: 'St am Anfang und stilles h' },
-  { word: 'der Käfer', syllables: 'der Kä-fer', hint: 'Mit Umlaut ä' },
-  { word: 'das Zebra', syllables: 'das Ze-bra', hint: 'Beginnt mit großem Z' },
-  { word: 'die Giraffe', syllables: 'die Gi-raf-fe', hint: 'Doppel-f in der Mitte' },
-  { word: 'der Elefant', syllables: 'der E-le-fant', hint: 'Drei deutliche Silben' },
-  { word: 'der Löwe', syllables: 'der Lö-we', hint: 'Mit Umlaut ö und w' }
+  { word: 'die Katze', syllables: 'die Kat-ze', hint: 'Nach kurzem a kommt tz' }
 ];
 
 /**
@@ -596,62 +576,97 @@ export const WORD_PRESETS = [
  * while the full clean sentence is used in "Ganze Sätze" mode!
  */
 export const DEFAULT_SENTENCES = [
-  'Die gelbe [Sonne] scheint warm.',
-  'Die kleine [Katze] spielt im Gras.',
-  'Eine große [Giraffe] frisst grüne Blätter.',
-  'Am [Wasser] trinkt ein scheues Zebra.',
-  'Mein [Freund] geht heute in die Schule.',
-  'Die fleißige [Biene] fliegt zur Blume.',
-  'Im [Sommer] essen wir süße Äpfel.',
-  'Der kleine [Hund] rennt über die Wiese.',
-  'Ein bunter [Vogel] singt im Baum.',
-  'Am Abend leuchtet ein heller [Stern].',
-  'Der starke [Elefant] hat große Ohren.',
-  'In der [Schule] lernen wir neue Wörter.',
-  'Der mutige [Löwe] schläft im Schatten.',
-  'Im [Winter] tragen wir eine warme Mütze.'
+  'Zwei flinke Affen [klettern] auf die hohen Bäume.',
+  'In den [Ferien] packen wir den großen Koffer.',
+  'Die kleinen [Mäuse] fressen heimlich den süßen Zucker.',
+  'In den Ferien [schwimmen] die Kinder im klaren Wasser.',
+  'Der starke [Tiger] rennt schnell über das Feld.',
+  'Das [Mädchen] pflückt eine rote Tulpe und eine Blume.',
+  'Der [Junge] trägt heute eine neue Brille.',
+  'Der große [Riese] trägt das schwere Schiff zum Wasser.',
+  'Eine kleine [Schnecke] kriecht langsam über die nasse Straße.',
+  'Die gelbe [Sonne] scheint warm auf die grüne Pflanze.',
+  'Die bunten [Drachen] fliegen hoch in die Luft.',
+  'Im [Herbst] fallen viele bunte Blätter von den Bäumen.',
+  'Das [Kind] findet eine runde Kastanie und eine Nuss.',
+  'Der fröhliche Junge und das Mädchen [pfeifen] ein Lied.',
+  'Die Kinder [pflücken] im Garten eine gelbe Blume.',
+  'Der Hund und die Katze [rennen] über das Feld.',
+  'Die Kinder [spielen] nach dem Regen an der Pfütze.',
+  'Die laute [Glocke] ruft alle Leute zusammen.',
+  'Eine grüne [Raupe] frisst die zarten Blätter der Pflanze.',
+  'Der braune [Bär] sucht eine süße Nuss im Gras.',
+  'Zwei große Bären [brummen] laut unter den Bäumen.',
+  'Der Affe und die Mäuse [fressen] gern eine Nuss.',
+  'Die bunten Drachen [fliegen] im Herbst über das Feld.',
+  'Ein frecher [Affe] springt über die große Pfütze.',
+  'Das große Schiff schwimmt ruhig auf dem [Wasser].'
 ];
 
 export const DEFAULT_DICTATION = {
-  title: 'Morgen in der Savanne',
+  title: 'Herbst am Feld',
   text: [
-    'Die gelbe Sonne scheint warm über die weite Savanne.',
-    'Am klaren Wasser trinkt ein kleines Zebra.',
-    'Eine große Giraffe frisst frische grüne Blätter.',
-    'Im hohen Gras spielt ein mutiges Erdmännchen.',
-    'Alle Tiere sind ganz ruhig und zufrieden.'
+    'Im Herbst scheint die Sonne auf das weite Feld.',
+    'Viele bunte Blätter fallen von den großen Bäumen.',
+    'Ein Mädchen und ein Junge lassen ihren Drachen hoch fliegen.',
+    'Auf dem Weg finden sie eine Kastanie und eine Nuss.',
+    'Die Kinder spielen lange und pfeifen ein lustiges Lied.'
   ].join('\n')
 };
 
 export const DICTATION_PRESETS = [
   {
-    id: 'savanna-morning',
-    label: 'Morgen in der Savanne',
-    title: 'Morgen in der Savanne',
+    id: 'herbst-am-feld',
+    label: 'Herbst am Feld',
+    title: 'Herbst am Feld',
     text: DEFAULT_DICTATION.text
   },
   {
-    id: 'school-day',
-    label: 'Ein Tag in der Schule',
-    title: 'Ein Tag in der Schule',
+    id: 'tiere-im-park',
+    label: 'Tiere im Park',
+    title: 'Tiere im Park',
     text: [
-      'Heute scheint die Sonne am blauen Himmel.',
-      'Mein Freund und ich gehen zusammen in die Schule.',
-      'In der Klasse schreiben wir neue Wörter auf.',
-      'In der Pause essen wir einen süßen Apfel.',
-      'Danach spielen wir fröhlich auf dem Hof.'
+      'Zwei flinke Affen klettern hoch in die Bäume.',
+      'Unten brummt ein großer Bär und frisst eine Nuss.',
+      'Der starke Tiger rennt leise durch das hohe Gras.',
+      'Kleine Mäuse suchen schnell süßen Zucker am Weg.',
+      'Die schlaue Katze schaut still zu und spielt mit einem Blatt.'
     ].join('\n')
   },
   {
-    id: 'garden-cat',
-    label: 'Die Katze im Garten',
-    title: 'Die Katze im Garten',
+    id: 'ferien-am-wasser',
+    label: 'Ferien am Wasser',
+    title: 'Ferien am Wasser',
     text: [
-      'Im Garten blüht eine bunte Blume auf der Wiese.',
-      'Eine kleine Katze schleicht leise durch das Gras.',
-      'Plötzlich fliegt eine fleißige Biene vorbei.',
-      'Ein bunter Vogel singt hoch oben im Baum.',
-      'Am Abend schläft die Katze müde auf dem Stuhl.'
+      'Endlich sind Ferien und alle packen ihren Koffer.',
+      'Der Junge setzt seine neue Brille auf.',
+      'Am klaren Wasser schwimmen viele Kinder ganz weit.',
+      'Ein großes Schiff treibt ruhig unter der warmen Sonne.',
+      'Die Leute winken dem Kind und alle spielen am Ufer.'
+    ].join('\n')
+  },
+  {
+    id: 'nach-dem-regen',
+    label: 'Nach dem Regen',
+    title: 'Nach dem Regen',
+    text: [
+      'Nach dem Regen steht eine große Pfütze auf der Straße.',
+      'Der Hund und die Katze rennen schnell daran vorbei.',
+      'Eine kleine Schnecke kriecht langsam zu einer grünen Pflanze.',
+      'Auf dem Blatt sitzt eine Raupe und frisst die zarten Blätter.',
+      'Das Mädchen pflückt eine rote Tulpe und eine bunte Blume.'
+    ].join('\n')
+  },
+  {
+    id: 'der-nette-riese',
+    label: 'Der nette Riese',
+    title: 'Der nette Riese',
+    text: [
+      'Im Dorf läutet die laute Glocke für alle Leute.',
+      'Ein netter Riese geht langsam über die breite Straße.',
+      'Sein kleiner Hund rennt vor ihm her und bellt laut.',
+      'Die Kinder klettern auf die Bäume und lassen Drachen fliegen.',
+      'Der Riese brummt lustig, pfeift ein Lied und spielt mit.'
     ].join('\n')
   }
 ];

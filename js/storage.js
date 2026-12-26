@@ -3,7 +3,7 @@
  * Keeps custom words, sentences, LRS/savanna options, and discovered Tierbuch animals.
  */
 
-import { DEFAULT_WORDS, WORD_PRESETS, DEFAULT_SENTENCES, DEFAULT_DICTATION, DEFAULT_OPTIONS } from './data.js?v=17';
+import { DEFAULT_WORDS, WORD_PRESETS, DEFAULT_SENTENCES, DEFAULT_DICTATION, DEFAULT_OPTIONS } from './data.js?v=18';
 
 const STORAGE_KEY = 'savannen_woerter_data_v1';
 
@@ -262,9 +262,95 @@ function migrateWordsToV2(existingWords) {
   return migrated;
 }
 
+const LEGACY_INITIAL_WORD_KEYS = new Set([
+  'biene', 'schule', 'apfel', 'vogel', 'stern', 'freund',
+  'sommer', 'winter', 'bäcker', 'mutter', 'brief', 'tisch',
+  'stuhl', 'käfer', 'zebra', 'giraffe', 'elefant', 'löwe'
+]);
+
+const LEGACY_INITIAL_SENTENCES = new Set([
+  'Die gelbe [Sonne] scheint warm.',
+  'Die kleine [Katze] spielt im Gras.',
+  'Eine große [Giraffe] frisst grüne Blätter.',
+  'Am [Wasser] trinkt ein scheues Zebra.',
+  'Mein [Freund] geht heute in die Schule.',
+  'Die fleißige [Biene] fliegt zur Blume.',
+  'Im [Sommer] essen wir süße Äpfel.',
+  'Der kleine [Hund] rennt über die Wiese.',
+  'Ein bunter [Vogel] singt im Baum.',
+  'Am Abend leuchtet ein heller [Stern].',
+  'Der starke [Elefant] hat große Ohren.',
+  'In der [Schule] lernen wir neue Wörter.',
+  'Der mutige [Löwe] schläft im Schatten.',
+  'Im [Winter] tragen wir eine warme Mütze.'
+]);
+
+const LEGACY_DICTATION_TITLES = new Set([
+  'Morgen in der Savanne',
+  'Ein Tag in der Schule',
+  'Die Katze im Garten'
+]);
+
+/**
+ * One-time v2 -> v3 migration:
+ * 1. Removes the 18 initial starter words, keeping all 42 worksheet words + any custom parent words.
+ * 2. Replaces the 14 old starter sentences with the 25 new worksheet-based sentences (preserving custom ones).
+ * 3. Replaces a legacy starter dictation title with the new DEFAULT_DICTATION (preserving custom ones).
+ */
+function migrateStateToV3({ words, sentences, dictation }) {
+  const nextWords = [];
+  const seenWords = new Set();
+
+  for (const defWord of DEFAULT_WORDS) {
+    const key = defWord.word.toLowerCase();
+    if (!seenWords.has(key)) {
+      seenWords.add(key);
+      nextWords.push(clone(defWord));
+    }
+  }
+  for (const item of words) {
+    const bareKey = stripLeadingArticle(item.word).toLowerCase();
+    if (LEGACY_INITIAL_WORD_KEYS.has(bareKey)) continue;
+    const key = String(item.word || '').trim().toLowerCase();
+    if (key && !seenWords.has(key)) {
+      seenWords.add(key);
+      nextWords.push(item);
+    }
+  }
+
+  const nextSentences = [];
+  const seenSentences = new Set();
+  for (const defSentence of DEFAULT_SENTENCES) {
+    const key = defSentence.trim().toLowerCase();
+    if (!seenSentences.has(key)) {
+      seenSentences.add(key);
+      nextSentences.push(defSentence);
+    }
+  }
+  for (const s of sentences) {
+    const trimmed = String(s || '').trim();
+    if (!trimmed || LEGACY_INITIAL_SENTENCES.has(trimmed)) continue;
+    const key = trimmed.toLowerCase();
+    if (!seenSentences.has(key)) {
+      seenSentences.add(key);
+      nextSentences.push(trimmed);
+    }
+  }
+
+  const nextDictation = LEGACY_DICTATION_TITLES.has(dictation?.title)
+    ? clone(DEFAULT_DICTATION)
+    : dictation;
+
+  return {
+    words: nextWords.length > 0 ? nextWords : clone(DEFAULT_WORDS),
+    sentences: nextSentences.length > 0 ? nextSentences : clone(DEFAULT_SENTENCES),
+    dictation: nextDictation
+  };
+}
+
 export function getDefaultState() {
   return {
-    version: 2,
+    version: 3,
     words: clone(DEFAULT_WORDS),
     sentences: clone(DEFAULT_SENTENCES),
     dictation: clone(DEFAULT_DICTATION),
@@ -304,11 +390,11 @@ export function loadState() {
       words = migrateWordsToV2(words);
     }
 
-    const sentences = Array.isArray(parsed.sentences) && parsed.sentences.length > 0
+    let sentences = Array.isArray(parsed.sentences) && parsed.sentences.length > 0
       ? parsed.sentences.map(s => String(s || '').trim()).filter(Boolean)
       : base.sentences;
 
-    const dictation = {
+    let dictation = {
       title: parsed.dictation && typeof parsed.dictation.title === 'string' && parsed.dictation.title.trim()
         ? parsed.dictation.title.trim()
         : base.dictation.title,
@@ -316,6 +402,14 @@ export function loadState() {
         ? parsed.dictation.text.trim()
         : base.dictation.text
     };
+
+    const needsV3Migration = storedVersion < 3;
+    if (needsV3Migration) {
+      const migrated = migrateStateToV3({ words, sentences, dictation });
+      words = migrated.words;
+      sentences = migrated.sentences;
+      dictation = migrated.dictation;
+    }
 
     const options = {
       ...base.options,
@@ -425,7 +519,7 @@ export function loadState() {
     }
 
     const result = {
-      version: 2,
+      version: 3,
       words: words.length > 0 ? words : base.words,
       sentences: sentences.length > 0 ? sentences : base.sentences,
       dictation,
@@ -445,7 +539,7 @@ export function loadState() {
       practiceHistory
     };
 
-    if (needsV2Migration) {
+    if (needsV2Migration || needsV3Migration) {
       saveState(result);
     }
 
