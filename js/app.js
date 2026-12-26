@@ -21,14 +21,14 @@ import {
   getTodayDailyProgress,
   evaluateDailyGoal,
   recordDailyPractice
-} from './storage.js?v=21';
+} from './storage.js?v=22';
 import { audio } from './audio.js?v=9';
 import { SavannaEngine } from './savanna.js?v=11';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=12';
+} from './share.js?v=13';
 import { createQrSvg, downloadQrPng } from './qrcode.js?v=1';
 import { MiniGameController } from './minigames.js?v=3';
 
@@ -284,9 +284,13 @@ const dom = {
   animalProgressLabel: document.getElementById('animal-progress-label'),
   animalProgressSteps: document.getElementById('animal-progress-steps'),
   btnSpeak: document.getElementById('btn-speak'),
+  btnSpeakLabel: document.getElementById('btn-speak-label'),
   btnSpeakSlow: document.getElementById('btn-speak-slow'),
+  btnSpeakSlowLabel: document.getElementById('btn-speak-slow-label'),
   btnPeek: document.getElementById('btn-peek'),
+  btnPeekLabel: document.getElementById('btn-peek-label'),
   btnHint: document.getElementById('btn-hint'),
+  btnHintLabel: document.getElementById('btn-hint-label'),
   dictationBar: document.getElementById('dictation-bar'),
   dictationTitleDisplay: document.getElementById('dictation-title-display'),
   dictationProgressText: document.getElementById('dictation-progress-text'),
@@ -639,8 +643,21 @@ function stopDictationPlayback({ stopAudio = true } = {}) {
     dom.btnDictationPlay.classList.remove('playing');
   }
   if (dom.dictationPlayIcon) dom.dictationPlayIcon.textContent = '▶';
-  if (dom.dictationPlayLabel) dom.dictationPlayLabel.textContent = 'Diktat mit Pausen abspielen';
+  if (dom.dictationPlayLabel) dom.dictationPlayLabel.textContent = 'Diktat abspielen';
   if (dom.dictationStatus) dom.dictationStatus.classList.add('hidden');
+}
+
+function isUsingPresetDictation() {
+  const title = (appState.dictation?.title || '').trim();
+  return DICTATION_PRESETS.findIndex(p => p.title === title);
+}
+
+function syncModeButtonLabels() {
+  const isDictation = currentMode === 'dictation';
+  if (dom.btnSpeakLabel) dom.btnSpeakLabel.textContent = isDictation ? 'Satz vorlesen' : 'Vorlesen';
+  if (dom.btnSpeakSlowLabel) dom.btnSpeakSlowLabel.textContent = isDictation ? 'Satz langsam' : 'Langsam';
+  if (dom.btnPeekLabel) dom.btnPeekLabel.textContent = isDictation ? 'Satz kurz zeigen' : 'Kurz zeigen';
+  if (dom.btnHintLabel) dom.btnHintLabel.textContent = isDictation ? 'Satz-Tipp' : 'Tipp';
 }
 
 function renderDictationBar() {
@@ -656,14 +673,14 @@ function renderDictationBar() {
   }
   if (dom.dictationProgressText) {
     dom.dictationProgressText.textContent = total > 0
-      ? `Satz ${dictationIndex + 1} von ${total}`
+      ? `Vorlesen: Satz ${dictationIndex + 1} von ${total}`
       : 'Kein Diktattext';
   }
   if (dom.dictationDots) {
     dom.dictationDots.innerHTML = dictationSentences.map((_, idx) => {
       const done = dictationCompletedSet.has(idx);
       const isCur = idx === dictationIndex;
-      return `<span class="dictation-dot ${done ? 'done' : ''} ${isCur ? 'current' : ''}" title="Satz ${idx + 1}"></span>`;
+      return `<button type="button" class="dictation-dot ${done ? 'done' : ''} ${isCur ? 'current' : ''}" data-dict-idx="${idx}" title="Satz ${idx + 1} vorlesen" aria-label="Satz ${idx + 1} vorlesen">${idx + 1}</button>`;
     }).join('');
   }
   if (dom.btnDictationPrev) dom.btnDictationPrev.disabled = dictationIndex <= 0;
@@ -678,16 +695,15 @@ function renderDictationFulltext() {
   dom.dictationFulltext.classList.toggle('hidden', !dictationFulltextOpen);
   if (dom.btnDictationReveal) {
     dom.btnDictationReveal.setAttribute('aria-expanded', String(dictationFulltextOpen));
-    dom.btnDictationReveal.textContent = dictationFulltextOpen ? '🙈 Text verbergen' : '📄 Text vergleichen';
+    dom.btnDictationReveal.textContent = dictationFulltextOpen ? '🙈 Lösung verbergen' : '📄 Lösung zeigen';
   }
   if (!dictationFulltextOpen) return;
 
   const useColors = Boolean(appState.options.syllableColors);
-  dom.dictationFulltext.innerHTML = dictationSentences.map((sentence, idx) => `
-    <div class="dictation-fulltext-line ${idx === dictationIndex ? 'active-line' : ''}">
-      <strong>${idx + 1}.</strong> ${renderSyllableHtml(sentence, '', useColors)}
-    </div>
-  `).join('');
+  const spans = dictationSentences
+    .map((sentence, idx) => `<span class="dictation-sentence-span ${idx === dictationIndex ? 'active-line' : ''}">${renderSyllableHtml(sentence, '', useColors)}</span>`)
+    .join(' ');
+  dom.dictationFulltext.innerHTML = `<p class="dictation-fulltext-para">${spans}</p>`;
 }
 
 function autoResizeSpellingInput() {
@@ -700,20 +716,25 @@ function autoResizeSpellingInput() {
 
 function setSubmitButtonMode(isNext) {
   if (!dom.btnSubmit) return;
+  const isDictation = currentMode === 'dictation';
   dom.btnSubmit.disabled = false;
   dom.btnSubmit.classList.toggle('is-next', Boolean(isNext));
   if (isNext) {
+    const label = isDictation
+      ? (isUsingPresetDictation() >= 0 ? 'Nächstes Diktat' : 'Nochmal üben')
+      : 'Weiter';
     dom.btnSubmit.innerHTML = `
-      <span>Weiter</span>
+      <span>${label}</span>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <line x1="5" y1="12" x2="19" y2="12"/>
         <polyline points="12 5 19 12 12 19"/>
       </svg>
     `;
-    dom.btnSubmit.setAttribute('aria-label', nextActionLabel || 'Weiter');
+    dom.btnSubmit.setAttribute('aria-label', nextActionLabel || label);
   } else {
+    const label = isDictation ? 'Diktat prüfen' : 'Prüfen';
     dom.btnSubmit.innerHTML = `
-      <span>Prüfen</span>
+      <span>${label}</span>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="20 6 9 17 4 12"/>
       </svg>
@@ -722,8 +743,30 @@ function setSubmitButtonMode(isNext) {
   }
 }
 
-function loadDictationSentence(index, { shouldSpeak = true } = {}) {
+function selectDictationSentence(index, { shouldSpeak = false } = {}) {
   const total = dictationSentences.length;
+  if (total === 0) return;
+
+  dictationIndex = Math.max(0, Math.min(total - 1, index));
+  const sentence = dictationSentences[dictationIndex];
+  if (currentTask && currentTask.mode === 'dictation') {
+    currentTask.speakText = sentence;
+    currentTask.currentSentence = sentence;
+  }
+
+  renderDictationBar();
+
+  if (shouldSpeak && hasUserInteracted) {
+    speakCurrentTask(false);
+  }
+}
+
+function loadFullDictation({ shouldSpeak = false } = {}) {
+  const total = dictationSentences.length;
+  dom.spellingForm.classList.add('is-dictation');
+  dom.spellingInput.classList.add('is-dictation');
+  syncModeButtonLabels();
+
   if (total === 0) {
     awaitingNext = false;
     setSubmitButtonMode(false);
@@ -735,9 +778,8 @@ function loadDictationSentence(index, { shouldSpeak = true } = {}) {
     return;
   }
 
-  dictationIndex = Math.max(0, Math.min(total - 1, index));
-  const sentence = dictationSentences[dictationIndex];
-
+  dictationIndex = 0;
+  dictationCompletedSet = new Set();
   awaitingNext = false;
   usedHelperOnCurrentTask = false;
   hidePeek();
@@ -750,23 +792,24 @@ function loadDictationSentence(index, { shouldSpeak = true } = {}) {
   dom.spellingInput.classList.remove('input-success', 'input-gentle-warn');
   setSubmitButtonMode(false);
 
+  const fullText = dictationSentences.join(' ');
+  const firstSentence = dictationSentences[0];
   currentTask = {
     mode: 'dictation',
-    expected: sentence,
+    expected: fullText,
+    currentSentence: firstSentence,
     syllables: '',
-    hint: 'Achte auf Großschreibung und das Satzzeichen am Ende.',
-    speakText: sentence,
-    dictationIndex
+    hint: 'Achte auf Großschreibung und das Satzzeichen am Ende jedes Satzes.',
+    speakText: firstSentence
   };
 
-  dom.spellingInput.placeholder = `Satz ${dictationIndex + 1} schreiben…`;
-  nextActionLabel = dictationIndex < total - 1
-    ? `Weiter zu Satz ${dictationIndex + 2}`
-    : 'Diktat von vorn starten';
-  dom.btnSkip.textContent = dictationIndex < total - 1 ? 'Nächster Satz →' : 'Von vorn ↺';
+  dom.spellingInput.placeholder = 'Schreibe das ganze Diktat als einen Text hier hinein…';
+  const hasPreset = isUsingPresetDictation() >= 0;
+  nextActionLabel = hasPreset ? 'Nächstes Diktat' : 'Diktat nochmal üben';
+  dom.btnSkip.textContent = hasPreset ? 'Anderes Diktat ↻' : 'Text leeren ↺';
   dom.taskDisplay.innerHTML = `
-    <span>Satz ${dictationIndex + 1} von ${total}: Höre genau zu und schreibe mit.</span>
-    <span class="task-subtext">Schreibe hier im Feld oder mit „Diktat mit Pausen abspielen“ direkt in dein Heft.</span>
+    <span>Ganzes Diktat (${total} Sätze): Lass dir die Sätze mit Pausen vorlesen und schreibe alles am Stück auf.</span>
+    <span class="task-subtext">Mit „Satz zurück / Nächster Satz“ oder den Zahlen 1–${total} hörst du einzelne Sätze erneut — dein Text bleibt erhalten.</span>
   `;
 
   renderDictationBar();
@@ -775,6 +818,20 @@ function loadDictationSentence(index, { shouldSpeak = true } = {}) {
 
   if (shouldSpeak && hasUserInteracted) {
     speakCurrentTask(false);
+  }
+}
+
+function cycleToNextDictation({ shouldSpeak = false } = {}) {
+  const presetIdx = isUsingPresetDictation();
+  if (presetIdx >= 0 && DICTATION_PRESETS.length > 0) {
+    const next = DICTATION_PRESETS[(presetIdx + 1) % DICTATION_PRESETS.length];
+    appState.dictation = { title: next.title, text: next.text };
+    saveState(appState);
+    renderDictationSettings();
+    syncDictationSentences({ resetProgress: true });
+    loadFullDictation({ shouldSpeak });
+  } else {
+    loadFullDictation({ shouldSpeak });
   }
 }
 
@@ -792,7 +849,7 @@ function startDictationPlayback() {
     if (idx >= dictationSentences.length) {
       stopDictationPlayback({ stopAudio: false });
       if (dom.dictationStatus && dom.dictationStatusText) {
-        dom.dictationStatusText.textContent = '✓ Alle Sätze wurden vorgelesen! Du kannst den Text jetzt vergleichen.';
+        dom.dictationStatusText.textContent = '✓ Alle Sätze wurden vorgelesen! Klicke auf „Diktat prüfen“.';
         dom.dictationStatus.classList.remove('hidden');
         if (dom.dictationPauseFill) {
           dom.dictationPauseFill.style.transition = 'none';
@@ -802,7 +859,7 @@ function startDictationPlayback() {
       return;
     }
 
-    loadDictationSentence(idx, { shouldSpeak: false });
+    selectDictationSentence(idx, { shouldSpeak: false });
     const sentence = dictationSentences[idx];
     const total = dictationSentences.length;
     const rate = Number(appState.options.dictationRate || 0.74);
@@ -883,19 +940,17 @@ function nextTask({ shouldSpeak = true } = {}) {
   if (currentMode === 'dictation') {
     syncDictationSentences();
     if (awaitingNext) {
-      if (dictationIndex < dictationSentences.length - 1) {
-        loadDictationSentence(dictationIndex + 1, { shouldSpeak });
-      } else {
-        dictationCompletedSet = new Set();
-        loadDictationSentence(0, { shouldSpeak });
-      }
+      cycleToNextDictation({ shouldSpeak });
     } else {
-      loadDictationSentence(dictationIndex, { shouldSpeak });
+      loadFullDictation({ shouldSpeak });
     }
     return;
   }
 
   dom.dictationBar?.classList.add('hidden');
+  dom.spellingForm.classList.remove('is-dictation');
+  dom.spellingInput.classList.remove('is-dictation');
+  syncModeButtonLabels();
   awaitingNext = false;
   usedHelperOnCurrentTask = false;
   hidePeek();
@@ -1021,8 +1076,11 @@ function showPeek() {
   hidePeek();
 
   const durationMs = (currentTask.mode === 'sentences' || currentTask.mode === 'dictation') ? 4800 : 3200;
+  const peekText = currentTask.mode === 'dictation'
+    ? (currentTask.currentSentence || currentTask.expected)
+    : currentTask.expected;
   dom.peekWord.innerHTML = renderSyllableHtml(
-    currentTask.expected,
+    peekText,
     currentTask.syllables,
     appState.options.syllableColors
   );
@@ -1049,7 +1107,9 @@ function hidePeek() {
 function showHint() {
   if (!currentTask) return;
   usedHelperOnCurrentTask = true;
-  const expected = currentTask.expected;
+  const expected = currentTask.mode === 'dictation'
+    ? (currentTask.currentSentence || currentTask.expected)
+    : currentTask.expected;
   const parts = [];
 
   if (currentTask.mode === 'sentences' || currentTask.mode === 'dictation') {
@@ -1057,7 +1117,10 @@ function showHint() {
     const skeleton = words
       .map(w => (w.length > 1 ? `${w[0]}${'·'.repeat(Math.min(w.length - 1, 5))}` : w))
       .join('  ');
-    parts.push(`<strong>Wortanfänge:</strong> ${escapeHtml(skeleton)}`);
+    const prefix = currentTask.mode === 'dictation'
+      ? `Satz ${dictationIndex + 1} · Wortanfänge:`
+      : 'Wortanfänge:';
+    parts.push(`<strong>${prefix}</strong> ${escapeHtml(skeleton)}`);
     parts.push(`(${words.length} Wörter)`);
   } else {
     const articleMatch = expected.match(/^(der|die|das)\s+(.+)$/i);
@@ -1344,16 +1407,17 @@ function handleSuccess({ exactMatch, expected }) {
   dom.spellingInput.disabled = true;
   setSubmitButtonMode(true);
 
-  // Stop any running auto-dictation timer when a sentence is solved interactively
-  if (currentTask.mode === 'dictation') {
+  // Stop any running auto-dictation timer and mark the whole continuous dictation complete
+  const isFullDictation = currentTask.mode === 'dictation';
+  const dictationCount = isFullDictation ? Math.max(1, dictationSentences.length) : 1;
+  if (isFullDictation) {
     stopDictationPlayback({ stopAudio: false });
-    dictationCompletedSet.add(dictationIndex);
+    for (let i = 0; i < dictationSentences.length; i++) {
+      dictationCompletedSet.add(i);
+    }
     renderDictationBar();
   }
-  const dictationFinishedNow =
-    currentTask.mode === 'dictation' &&
-    dictationSentences.length > 0 &&
-    dictationCompletedSet.size >= dictationSentences.length;
+  const dictationFinishedNow = isFullDictation && dictationSentences.length > 0;
 
   // Reveal filled sentence in cloze mode
   if (currentTask.mode === 'cloze' && currentTask.parsedSentence) {
@@ -1367,14 +1431,14 @@ function handleSuccess({ exactMatch, expected }) {
   // Record daily practice first so Day 2+ daily-streak bonus animals can trigger immediately
   const prevRank = getRankInfo(appState.totalPoints || 0);
   const dailyKind = (currentTask.mode === 'sentences' || currentTask.mode === 'dictation') ? 'sentence' : 'word';
-  const dailyResult = recordDailyPractice(appState, { kind: dailyKind });
+  const dailyResult = recordDailyPractice(appState, { kind: dailyKind, count: dictationCount });
   const grantsDailyStreakAnimal = dailyStreakOn && dailyResult.justCompletedGoal && dailyResult.dailyStreak >= 2;
 
   // Advance cumulative animal unlock counter (configurable, not reset by mistakes or daily bonus animals!)
   const answersPerAnimal = getAnswersPerAnimal();
-  const nextAnimalProgress = (Number(appState.animalProgress) || 0) + 1;
+  const nextAnimalProgress = (Number(appState.animalProgress) || 0) + dictationCount;
   const unlocksAnimalNow = nextAnimalProgress >= answersPerAnimal;
-  appState.animalProgress = unlocksAnimalNow ? 0 : nextAnimalProgress;
+  appState.animalProgress = unlocksAnimalNow ? (nextAnimalProgress % answersPerAnimal) : nextAnimalProgress;
 
   // Spawn regular animal when cumulative answers threshold is reached
   let animal = null;
@@ -1452,13 +1516,13 @@ function handleSuccess({ exactMatch, expected }) {
     );
   }
   if (sentenceBonus > 0) {
-    breakdownChips.push(`<span class="points-chip">${currentTask.mode === 'dictation' ? 'Diktat-Satz' : 'Ganzer Satz'} +${sentenceBonus}</span>`);
+    breakdownChips.push(`<span class="points-chip">${currentTask.mode === 'dictation' ? 'Diktat' : 'Ganzer Satz'} +${sentenceBonus}</span>`);
   }
   if (dictationCompleteBonus > 0) breakdownChips.push(`<span class="points-chip">📖 Diktat geschafft +${dictationCompleteBonus}</span>`);
   if (noHintBonus > 0) breakdownChips.push(`<span class="points-chip">Ohne Hilfe +${noHintBonus}</span>`);
 
   sessionPoints += earnedPoints;
-  appState.totalCorrect = (appState.totalCorrect || 0) + 1;
+  appState.totalCorrect = (appState.totalCorrect || 0) + dictationCount;
   appState.totalPoints = (appState.totalPoints || 0) + earnedPoints;
 
   saveState(appState);
@@ -1639,7 +1703,10 @@ function handleMistake({ rawTyped, expected }) {
   }
 
   // Friendly, non-shaming LRS feedback (animalProgress stays preserved!)
-  let headline = 'Fast! Schau dir das Wort genau an und probier es noch einmal:';
+  const isDictationMistake = currentTask?.mode === 'dictation';
+  let headline = isDictationMistake
+    ? 'Fast! Schau dir dein Diktat genau an und verbessere die markierten Stellen:'
+    : 'Fast! Schau dir das Wort genau an und probier es noch einmal:';
   if (fledAnimal) {
     const mistakeWord = threshold === 1 ? '1 Fehler' : `${threshold} Fehlern`;
     headline = `Ups, nach ${mistakeWord} hat sich ${fledAnimal.defArticle.toLowerCase()} ${fledAnimal.name} erschreckt und ist verschwunden! Schreib es richtig — dein Tier-Fortschritt bleibt erhalten:`;
@@ -1653,25 +1720,29 @@ function handleMistake({ rawTyped, expected }) {
 
   const diffHtml = buildDiffHtml(rawTyped, expected);
   const correctHtml = renderSyllableHtml(expected, currentTask.syllables, appState.options.syllableColors);
+  const diffClass = isDictationMistake ? 'diff-letters is-long-diff' : 'diff-letters';
 
   dom.feedbackBox.className = 'feedback-box mistake';
   dom.feedbackMain.textContent = headline;
   dom.feedbackDetail.innerHTML = `
     <div class="diff-row">
       <span class="diff-label">Geschrieben:</span>
-      <span class="diff-letters">${diffHtml}</span>
+      <span class="${diffClass}">${diffHtml}</span>
     </div>
     <div class="diff-row">
       <span class="diff-label">Richtig so:</span>
-      <span class="diff-letters">${correctHtml}</span>
+      <span class="${diffClass}">${correctHtml}</span>
     </div>
   `;
   dom.spellingForm.classList.remove('has-success');
   dom.spellingForm.classList.add('has-mistake');
 
   // Let child immediately correct their spelling to experience mastery!
+  // Never selectAll in Diktat mode so a keypress won't wipe the whole multi-sentence text.
   dom.spellingInput.focus({ preventScroll: true });
-  dom.spellingInput.select();
+  if (!isDictationMistake) {
+    dom.spellingInput.select();
+  }
 }
 
 // ============================================================================
@@ -2240,8 +2311,7 @@ function bindEvents() {
     hasUserInteracted = true;
     if (currentMode === 'dictation') {
       stopDictationPlayback();
-      const nextIdx = dictationIndex < dictationSentences.length - 1 ? dictationIndex + 1 : 0;
-      loadDictationSentence(nextIdx, { shouldSpeak: true });
+      cycleToNextDictation({ shouldSpeak: false });
       return;
     }
     nextTask({ shouldSpeak: true });
@@ -2260,7 +2330,7 @@ function bindEvents() {
     hasUserInteracted = true;
     stopDictationPlayback();
     if (dictationIndex > 0) {
-      loadDictationSentence(dictationIndex - 1, { shouldSpeak: true });
+      selectDictationSentence(dictationIndex - 1, { shouldSpeak: true });
     }
   });
 
@@ -2268,15 +2338,24 @@ function bindEvents() {
     hasUserInteracted = true;
     stopDictationPlayback();
     if (dictationIndex < dictationSentences.length - 1) {
-      loadDictationSentence(dictationIndex + 1, { shouldSpeak: true });
+      selectDictationSentence(dictationIndex + 1, { shouldSpeak: true });
     }
   });
 
   dom.btnDictationRestart?.addEventListener('click', () => {
     hasUserInteracted = true;
     stopDictationPlayback();
-    dictationCompletedSet = new Set();
-    loadDictationSentence(0, { shouldSpeak: true });
+    selectDictationSentence(0, { shouldSpeak: true });
+  });
+
+  dom.dictationDots?.addEventListener('click', (e) => {
+    const dot = e.target.closest('.dictation-dot[data-dict-idx]');
+    if (!dot) return;
+    const idx = Number(dot.dataset.dictIdx);
+    if (!Number.isFinite(idx)) return;
+    hasUserInteracted = true;
+    stopDictationPlayback();
+    selectDictationSentence(idx, { shouldSpeak: true });
   });
 
   dom.dictationRateSlider?.addEventListener('input', () => {
@@ -2422,7 +2501,7 @@ function bindEvents() {
     syncDictationSentences({ resetProgress: true });
     persistAndSyncSettings(statusMsg);
     if (currentMode === 'dictation') {
-      loadDictationSentence(0, { shouldSpeak: false });
+      loadFullDictation({ shouldSpeak: false });
     }
   };
 

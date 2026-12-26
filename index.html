@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=23">
+  <link rel="stylesheet" href="css/styles.css?v=24">
 </head>
 <body>
   <div class="app-shell">
@@ -341,22 +341,22 @@
           <div class="dictation-bar hidden" id="dictation-bar" aria-label="Diktat-Steuerung">
             <div class="dictation-bar-top">
               <div class="dictation-meta">
-                <span class="dictation-title-chip" id="dictation-title-display">📖 Morgen in der Savanne</span>
-                <span class="dictation-step-label" id="dictation-progress-text">Satz 1 von 5</span>
+                <span class="dictation-title-chip" id="dictation-title-display">📖 Herbst am Feld</span>
+                <span class="dictation-step-label" id="dictation-progress-text">Vorlesen: Satz 1 von 5</span>
               </div>
-              <div class="dictation-dots" id="dictation-dots" aria-hidden="true"></div>
+              <div class="dictation-dots" id="dictation-dots" aria-label="Satz zum Vorlesen auswählen"></div>
             </div>
 
             <div class="dictation-controls-row">
               <button type="button" class="audio-btn dictation-play-btn" id="btn-dictation-play">
                 <span id="dictation-play-icon" aria-hidden="true">▶</span>
-                <span id="dictation-play-label">Diktat mit Pausen abspielen</span>
+                <span id="dictation-play-label">Diktat abspielen</span>
               </button>
 
               <div class="dictation-nav-group">
-                <button type="button" class="btn-ghost-small" id="btn-dictation-prev" title="Vorheriger Satz">← Zurück</button>
-                <button type="button" class="btn-ghost-small" id="btn-dictation-next" title="Nächster Satz">Weiter →</button>
-                <button type="button" class="btn-ghost-small" id="btn-dictation-restart" title="Diktat von Satz 1 neu starten">↺ Neu</button>
+                <button type="button" class="btn-ghost-small" id="btn-dictation-prev" title="Vorherigen Satz vorlesen">← Satz zurück</button>
+                <button type="button" class="btn-ghost-small" id="btn-dictation-next" title="Nächsten Satz vorlesen">Nächster Satz →</button>
+                <button type="button" class="btn-ghost-small" id="btn-dictation-restart" title="Vorlesen wieder bei Satz 1 starten (dein Text bleibt erhalten)">↺ Ab Satz 1</button>
               </div>
             </div>
 
@@ -378,7 +378,7 @@
               </label>
 
               <button type="button" class="btn-ghost-small" id="btn-dictation-reveal" aria-expanded="false">
-                📄 Text vergleichen
+                📄 Lösung zeigen
               </button>
             </div>
 
@@ -402,22 +402,22 @@
                 <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
                 <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
               </svg>
-              <span>Vorlesen</span>
+              <span id="btn-speak-label">Vorlesen</span>
             </button>
 
             <button type="button" class="audio-btn secondary-audio" id="btn-speak-slow" title="Extra langsam vorlesen">
               <span class="btn-emoji" aria-hidden="true">🐢</span>
-              <span>Langsam</span>
+              <span id="btn-speak-slow-label">Langsam</span>
             </button>
 
             <button type="button" class="audio-btn helper-btn" id="btn-peek" title="Kurz anschauen und merken (Blitzlesen)">
               <span class="btn-emoji" aria-hidden="true">👀</span>
-              <span>Kurz zeigen</span>
+              <span id="btn-peek-label">Kurz zeigen</span>
             </button>
 
             <button type="button" class="audio-btn helper-btn" id="btn-hint" title="Anfangsbuchstabe & Silben-Tipp anzeigen">
               <span class="btn-emoji" aria-hidden="true">💡</span>
-              <span>Tipp</span>
+              <span id="btn-hint-label">Tipp</span>
             </button>
           </div>
 
@@ -1139,6 +1139,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=34"></script>
+  <script type="module" src="js/app.js?v=35"></script>
 </body>
 </html>

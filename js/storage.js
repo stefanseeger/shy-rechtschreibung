@@ -150,14 +150,15 @@ export function evaluateDailyGoal(state, now = new Date()) {
  * Record a correct answer ('word' or 'sentence') for today and advance the daily streak
  * once today's configurable goal (e.g. 10 words OR 5 sentences) is reached.
  */
-export function recordDailyPractice(state, { kind = 'word', now = new Date() } = {}) {
+export function recordDailyPractice(state, { kind = 'word', count = 1, now = new Date() } = {}) {
   const today = getLocalDateKey(now);
+  const inc = Math.max(1, Math.floor(Number(count) || 1));
 
   if (!state.practiceHistory || typeof state.practiceHistory !== 'object') {
     state.practiceHistory = {};
   }
 
-  state.practiceHistory[today] = (Number(state.practiceHistory[today]) || 0) + 1;
+  state.practiceHistory[today] = (Number(state.practiceHistory[today]) || 0) + inc;
 
   // Keep practiceHistory trimmed to the last 60 entries
   const keys = Object.keys(state.practiceHistory).sort();
@@ -170,8 +171,8 @@ export function recordDailyPractice(state, { kind = 'word', now = new Date() } =
   const prog = getTodayDailyProgress(state, now);
   state.dailyProgress = {
     date: today,
-    words: prog.words + (kind === 'sentence' ? 0 : 1),
-    sentences: prog.sentences + (kind === 'sentence' ? 1 : 0),
+    words: prog.words + (kind === 'sentence' ? 0 : inc),
+    sentences: prog.sentences + (kind === 'sentence' ? inc : 0),
     completed: prog.completed
   };
 
