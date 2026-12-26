@@ -271,6 +271,7 @@ export function getDefaultState() {
     options: clone(DEFAULT_OPTIONS),
     discoveredAnimals: [],
     sceneAnimals: {},
+    currentStreak: 0,
     bestStreak: 0,
     totalCorrect: 0,
     totalPoints: 0,
@@ -350,9 +351,16 @@ export function loadState() {
       }
     }
 
-    const bestStreak = Number.isFinite(Number(parsed.bestStreak)) && Number(parsed.bestStreak) > 0
-      ? Math.floor(Number(parsed.bestStreak))
+    const currentStreak = Number.isFinite(Number(parsed.currentStreak)) && Number(parsed.currentStreak) > 0
+      ? Math.floor(Number(parsed.currentStreak))
       : 0;
+
+    const bestStreak = Math.max(
+      currentStreak,
+      Number.isFinite(Number(parsed.bestStreak)) && Number(parsed.bestStreak) > 0
+        ? Math.floor(Number(parsed.bestStreak))
+        : 0
+    );
 
     const totalCorrect = Number.isFinite(Number(parsed.totalCorrect)) && Number(parsed.totalCorrect) > 0
       ? Math.floor(Number(parsed.totalCorrect))
@@ -423,6 +431,7 @@ export function loadState() {
       options,
       discoveredAnimals,
       sceneAnimals,
+      currentStreak,
       bestStreak,
       totalCorrect,
       totalPoints,

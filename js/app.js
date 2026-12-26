@@ -21,14 +21,14 @@ import {
   getTodayDailyProgress,
   evaluateDailyGoal,
   recordDailyPractice
-} from './storage.js?v=18';
+} from './storage.js?v=19';
 import { audio } from './audio.js?v=9';
 import { SavannaEngine } from './savanna.js?v=11';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=9';
+} from './share.js?v=10';
 import { createQrSvg, downloadQrPng } from './qrcode.js?v=1';
 import { MiniGameController } from './minigames.js?v=2';
 
@@ -221,7 +221,7 @@ let taskQueue = [];
 let currentTask = null;
 let awaitingNext = false;
 let nextActionLabel = 'Weiter zum nächsten Wort';
-let streak = 0;
+let streak = Math.max(0, Math.floor(Number(appState.currentStreak) || 0));
 let sessionPoints = 0;
 let usedHelperOnCurrentTask = false;
 let consecutiveMistakes = 0;
@@ -1305,6 +1305,7 @@ function handleSuccess({ exactMatch, expected }) {
   hidePeek();
   awaitingNext = true;
   streak += 1;
+  appState.currentStreak = streak;
   consecutiveMistakes = 0;
 
   const wordStreakOn = isGamificationEnabled('enableWordStreak');
@@ -1592,6 +1593,10 @@ function handleSuccess({ exactMatch, expected }) {
 function handleMistake({ rawTyped, expected }) {
   hidePeek();
   streak = 0;
+  if ((appState.currentStreak || 0) !== 0) {
+    appState.currentStreak = 0;
+    saveState(appState);
+  }
   consecutiveMistakes += 1;
   updateStreakDisplay();
 
@@ -2734,8 +2739,12 @@ function bindEvents() {
         if (Array.isArray(imported.discoveredAnimals)) {
           appState.discoveredAnimals = [...new Set([...appState.discoveredAnimals, ...imported.discoveredAnimals])];
         }
+        if (Number.isFinite(Number(imported.currentStreak))) {
+          streak = Math.max(0, Math.floor(Number(imported.currentStreak)));
+          appState.currentStreak = streak;
+        }
         if (Number.isFinite(Number(imported.bestStreak))) {
-          appState.bestStreak = Math.max(appState.bestStreak || 0, Math.floor(Number(imported.bestStreak)));
+          appState.bestStreak = Math.max(appState.bestStreak || 0, streak, Math.floor(Number(imported.bestStreak)));
         }
         if (Number.isFinite(Number(imported.totalCorrect))) {
           appState.totalCorrect = Math.max(appState.totalCorrect || 0, Math.floor(Number(imported.totalCorrect)));
@@ -2787,6 +2796,7 @@ function bindEvents() {
     );
     if (!confirmed) return;
     const keepAnimals = [...appState.discoveredAnimals];
+    const keepCurrentStreak = appState.currentStreak || 0;
     const keepBestStreak = appState.bestStreak || 0;
     const keepTotalCorrect = appState.totalCorrect || 0;
     const keepTotalPoints = appState.totalPoints || 0;
@@ -2797,6 +2807,8 @@ function bindEvents() {
     const keepPracticeHistory = { ...(appState.practiceHistory || {}) };
     appState = getDefaultState();
     appState.discoveredAnimals = keepAnimals;
+    appState.currentStreak = keepCurrentStreak;
+    streak = keepCurrentStreak;
     appState.bestStreak = keepBestStreak;
     appState.totalCorrect = keepTotalCorrect;
     appState.totalPoints = keepTotalPoints;
