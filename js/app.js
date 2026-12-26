@@ -220,6 +220,7 @@ let currentMode = 'words'; // 'words' | 'cloze' | 'sentences' | 'dictation'
 let taskQueue = [];
 let currentTask = null;
 let awaitingNext = false;
+let nextActionLabel = 'Weiter zum nächsten Wort';
 let streak = 0;
 let sessionPoints = 0;
 let usedHelperOnCurrentTask = false;
@@ -310,6 +311,7 @@ const dom = {
   hintBanner: document.getElementById('hint-banner'),
 
   spellingForm: document.getElementById('spelling-form'),
+  inputRow: document.getElementById('input-row'),
   spellingInput: document.getElementById('spelling-input'),
   btnSubmit: document.getElementById('btn-submit'),
   charKeys: document.querySelectorAll('.char-key'),
@@ -318,8 +320,6 @@ const dom = {
   feedbackBox: document.getElementById('feedback-box'),
   feedbackMain: document.getElementById('feedback-main'),
   feedbackDetail: document.getElementById('feedback-detail'),
-  feedbackActions: document.getElementById('feedback-actions'),
-  btnNextTask: document.getElementById('btn-next-task'),
 
   // Scoreboard
   scoreboardSection: document.getElementById('scoreboard-section'),
@@ -701,7 +701,7 @@ function setSubmitButtonMode(isNext) {
         <polyline points="12 5 19 12 12 19"/>
       </svg>
     `;
-    dom.btnSubmit.setAttribute('aria-label', dom.btnNextTask?.textContent || 'Weiter');
+    dom.btnSubmit.setAttribute('aria-label', nextActionLabel || 'Weiter');
   } else {
     dom.btnSubmit.innerHTML = `
       <span>Prüfen</span>
@@ -718,6 +718,8 @@ function loadDictationSentence(index, { shouldSpeak = true } = {}) {
   if (total === 0) {
     awaitingNext = false;
     setSubmitButtonMode(false);
+    dom.feedbackBox.classList.add('hidden');
+    dom.inputRow?.classList.remove('has-feedback');
     currentTask = null;
     renderDictationBar();
     dom.taskDisplay.innerHTML = '<span>Noch kein Diktattext hinterlegt. Öffne „Einstellungen → Diktat“!</span>';
@@ -732,7 +734,7 @@ function loadDictationSentence(index, { shouldSpeak = true } = {}) {
   hidePeek();
   dom.hintBanner.classList.add('hidden');
   dom.feedbackBox.classList.add('hidden');
-  dom.feedbackActions.classList.add('hidden');
+  dom.inputRow?.classList.remove('has-feedback');
   dom.spellingInput.disabled = false;
   dom.spellingInput.value = '';
   dom.spellingInput.classList.remove('input-success', 'input-gentle-warn');
@@ -748,9 +750,9 @@ function loadDictationSentence(index, { shouldSpeak = true } = {}) {
   };
 
   dom.spellingInput.placeholder = `Satz ${dictationIndex + 1} schreiben…`;
-  dom.btnNextTask.textContent = dictationIndex < total - 1
-    ? `Weiter zu Satz ${dictationIndex + 2} →`
-    : 'Diktat von vorn starten ↺';
+  nextActionLabel = dictationIndex < total - 1
+    ? `Weiter zu Satz ${dictationIndex + 2}`
+    : 'Diktat von vorn starten';
   dom.btnSkip.textContent = dictationIndex < total - 1 ? 'Nächster Satz →' : 'Von vorn ↺';
   dom.taskDisplay.innerHTML = `
     <span>Satz ${dictationIndex + 1} von ${total}: Höre genau zu und schreibe mit.</span>
@@ -889,7 +891,7 @@ function nextTask({ shouldSpeak = true } = {}) {
   hidePeek();
   dom.hintBanner.classList.add('hidden');
   dom.feedbackBox.classList.add('hidden');
-  dom.feedbackActions.classList.add('hidden');
+  dom.inputRow?.classList.remove('has-feedback');
   dom.spellingInput.disabled = false;
   dom.spellingInput.value = '';
   dom.spellingInput.classList.remove('input-success', 'input-gentle-warn');
@@ -926,7 +928,7 @@ function nextTask({ shouldSpeak = true } = {}) {
       speakText: rawItem.word
     };
     dom.spellingInput.placeholder = 'Schreibe das Wort…';
-    dom.btnNextTask.textContent = 'Weiter zum nächsten Wort →';
+    nextActionLabel = 'Weiter zum nächsten Wort';
     dom.btnSkip.textContent = 'Anderes Wort ↻';
     dom.taskDisplay.innerHTML = `
       <span>Höre das Wort und schreibe es auf.</span>
@@ -952,7 +954,7 @@ function nextTask({ shouldSpeak = true } = {}) {
       parsedSentence: parsed
     };
     dom.spellingInput.placeholder = 'Fehlendes Wort schreiben…';
-    dom.btnNextTask.textContent = 'Weiter zum nächsten Satz →';
+    nextActionLabel = 'Weiter zum nächsten Satz';
     dom.btnSkip.textContent = 'Anderer Satz ↻';
     dom.taskDisplay.innerHTML = `
       <div>
@@ -970,7 +972,7 @@ function nextTask({ shouldSpeak = true } = {}) {
       speakText: parsed.fullText
     };
     dom.spellingInput.placeholder = 'Schreibe den ganzen Satz…';
-    dom.btnNextTask.textContent = 'Weiter zum nächsten Satz →';
+    nextActionLabel = 'Weiter zum nächsten Satz';
     dom.btnSkip.textContent = 'Anderer Satz ↻';
     dom.taskDisplay.innerHTML = `
       <span>Höre den ganzen Satz und schreibe ihn auf.</span>
@@ -1562,7 +1564,7 @@ function handleSuccess({ exactMatch, expected }) {
   dom.feedbackBox.className = 'feedback-box success';
   dom.feedbackMain.textContent = `✓ ${praise}`;
   dom.feedbackDetail.innerHTML = detailHtml;
-  dom.feedbackActions.classList.remove('hidden');
+  dom.inputRow?.classList.add('has-feedback');
 
   const miniGameAnimal = dailyBonusAnimal || animal;
   if (miniGameAnimal && isGamificationEnabled('enableMiniGames')) {
@@ -1638,7 +1640,7 @@ function handleMistake({ rawTyped, expected }) {
       <span class="diff-letters">${correctHtml}</span>
     </div>
   `;
-  dom.feedbackActions.classList.add('hidden');
+  dom.inputRow?.classList.add('has-feedback');
 
   // Let child immediately correct their spelling to experience mastery!
   dom.spellingInput.focus({ preventScroll: true });
@@ -2263,10 +2265,6 @@ function bindEvents() {
 
   // Spelling submission
   dom.spellingForm.addEventListener('submit', handleSpellingSubmit);
-  dom.btnNextTask.addEventListener('click', () => {
-    hasUserInteracted = true;
-    nextTask({ shouldSpeak: true });
-  });
 
   // Umlaut / ß quick insert buttons
   dom.charKeys.forEach(btn => {

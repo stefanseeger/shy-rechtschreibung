@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=19">
+  <link rel="stylesheet" href="css/styles.css?v=20">
 </head>
 <body>
   <div class="app-shell">
@@ -439,7 +439,7 @@
 
         <!-- Spelling Input Form -->
         <form class="spelling-form" id="spelling-form" autocomplete="off" novalidate>
-          <div class="input-row">
+          <div class="input-row" id="input-row">
             <label for="spelling-input" class="sr-only">Schreibe das Wort oder den Satz hier hinein</label>
             <input
               type="text"
@@ -452,6 +452,11 @@
               spellcheck="false"
               enterkeyhint="done"
             >
+            <!-- Constructive, LRS-Friendly Feedback Box -->
+            <div class="feedback-box hidden" id="feedback-box" role="status" aria-live="polite">
+              <div class="feedback-main" id="feedback-main"></div>
+              <div class="feedback-detail" id="feedback-detail"></div>
+            </div>
             <button type="submit" class="submit-btn" id="btn-submit">
               <span>Prüfen</span>
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -476,15 +481,6 @@
             </button>
           </div>
         </form>
-
-        <!-- Constructive, LRS-Friendly Feedback Box -->
-        <div class="feedback-box hidden" id="feedback-box" role="status" aria-live="polite">
-          <div class="feedback-main" id="feedback-main"></div>
-          <div class="feedback-detail" id="feedback-detail"></div>
-          <div class="feedback-actions hidden" id="feedback-actions">
-            <button type="button" class="next-btn" id="btn-next-task">Weiter zum nächsten Wort →</button>
-          </div>
-        </div>
       </section>
 
       <!-- =========================================================
@@ -1134,6 +1130,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=24"></script>
+  <script type="module" src="js/app.js?v=25"></script>
 </body>
 </html>

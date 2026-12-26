@@ -1279,6 +1279,14 @@ html, body {
   align-items: stretch;
 }
 
+.input-row.has-feedback {
+  flex-direction: column;
+}
+
+.input-row.has-feedback .submit-btn {
+  padding: 13px 24px;
+}
+
 .spelling-input {
   flex: 1;
   min-width: 0;
@@ -1427,7 +1435,7 @@ html, body {
 
 /* Feedback Box (Constructive & Encouraging) */
 .feedback-box {
-  margin-top: 16px;
+  margin-top: 0;
   padding: 15px 18px;
   border-radius: var(--radius-md);
   border: 1.5px solid transparent;
@@ -1493,30 +1501,6 @@ html, body {
   border-bottom: 3px solid #C6673A;
   border-radius: 4px;
   padding: 0 2px;
-}
-
-.feedback-actions {
-  margin-top: 12px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.next-btn {
-  border: none;
-  background: var(--accent-acacia);
-  color: #FFFFFF;
-  font-family: var(--font-display);
-  font-size: 0.98rem;
-  font-weight: 600;
-  padding: 9px 18px;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  transition: background var(--transition-fast), transform var(--transition-fast);
-}
-
-.next-btn:hover {
-  background: var(--accent-acacia-hover);
-  transform: translateY(-1px);
 }
 
 @keyframes fadeSlideIn {
