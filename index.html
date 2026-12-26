@@ -449,7 +449,7 @@
               autocorrect="off"
               autocapitalize="off"
               spellcheck="false"
-              enterkeyhint="done"
+              enterkeyhint="enter"
             >
             <!-- Constructive, LRS-Friendly Feedback Box -->
             <div class="feedback-box hidden" id="feedback-box" role="status" aria-live="polite">
@@ -928,6 +928,17 @@
 
             <div class="option-card toggle-card">
               <div>
+                <div class="option-title">Mit Enter-Taste prüfen</div>
+                <p class="option-desc">Wenn ausgeschaltet, prüft nur die „Prüfen“-Taste — schützt vor versehentlichem Drücken der Enter-Taste.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-enter-to-submit">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="option-card toggle-card">
+              <div>
                 <div class="option-title">Zweifarbige Silbenschrift</div>
                 <p class="option-desc">Zeigt Tipps, Blitzlesen und Korrekturen in blauen und roten Silben.</p>
               </div>
@@ -1129,6 +1140,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=27"></script>
+  <script type="module" src="js/app.js?v=28"></script>
 </body>
 </html>

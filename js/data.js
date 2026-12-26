@@ -661,6 +661,7 @@ export const DEFAULT_OPTIONS = {
   scareMode: 'threshold', // 'threshold' | 'pause' (legacy 'classic'/'gentle' auto-mapped)
   mistakesBeforeFlee: 3,  // Number of mistakes before an animal disappears (1 - 10)
   caseMode: 'strict',     // 'strict' | 'lenient'
+  enterToSubmit: false,   // Whether pressing Enter in the text field submits/checks the answer
   syllableColors: true,
   autoSpeak: true,
   speechRate: 0.86,

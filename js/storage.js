@@ -3,7 +3,7 @@
  * Keeps custom words, sentences, LRS/savanna options, and discovered Tierbuch animals.
  */
 
-import { DEFAULT_WORDS, WORD_PRESETS, DEFAULT_SENTENCES, DEFAULT_DICTATION, DEFAULT_OPTIONS } from './data.js?v=16';
+import { DEFAULT_WORDS, WORD_PRESETS, DEFAULT_SENTENCES, DEFAULT_DICTATION, DEFAULT_OPTIONS } from './data.js?v=17';
 
 const STORAGE_KEY = 'savannen_woerter_data_v1';
 
@@ -337,6 +337,7 @@ export function loadState() {
     if (options.scareMode !== 'pause' && options.scareMode !== 'threshold') {
       options.scareMode = 'threshold';
     }
+    options.enterToSubmit = Boolean(options.enterToSubmit);
 
     const discoveredAnimals = Array.isArray(parsed.discoveredAnimals)
       ? [...new Set(parsed.discoveredAnimals.map(String))]

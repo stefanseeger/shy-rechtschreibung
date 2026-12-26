@@ -4,7 +4,7 @@
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
-import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=16';
+import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=17';
 import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=2';
 import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=2';
 import {
@@ -21,14 +21,14 @@ import {
   getTodayDailyProgress,
   evaluateDailyGoal,
   recordDailyPractice
-} from './storage.js?v=19';
+} from './storage.js?v=20';
 import { audio } from './audio.js?v=9';
 import { SavannaEngine } from './savanna.js?v=11';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=10';
+} from './share.js?v=11';
 import { createQrSvg, downloadQrPng } from './qrcode.js?v=1';
 import { MiniGameController } from './minigames.js?v=2';
 
@@ -419,6 +419,7 @@ const dom = {
   mistakesFleeInputs: document.getElementById('mistakes-flee-inputs'),
   optMistakesBeforeFlee: document.getElementById('opt-mistakes-before-flee'),
   optCaseMode: document.getElementById('opt-case-mode'),
+  optEnterToSubmit: document.getElementById('opt-enter-to-submit'),
   optSyllableColors: document.getElementById('opt-syllable-colors'),
   optAutoSpeak: document.getElementById('opt-auto-speak'),
   optSpeechRate: document.getElementById('opt-speech-rate'),
@@ -1254,7 +1255,7 @@ function updateAnimalProgressDisplay({ unlocked = false, animal = null } = {}) {
 }
 
 function handleSpellingSubmit(event) {
-  event.preventDefault();
+  if (event) event.preventDefault();
   hasUserInteracted = true;
 
   if (awaitingNext) {
@@ -2114,12 +2115,20 @@ function populateVoiceOptions() {
   }
 }
 
+function syncEnterKeyHint() {
+  if (dom.spellingInput) {
+    dom.spellingInput.setAttribute('enterkeyhint', appState.options.enterToSubmit ? 'done' : 'enter');
+  }
+}
+
 function renderSettingsOptions() {
   const normalizedScareMode = appState.options.scareMode === 'pause' ? 'pause' : 'threshold';
   dom.optScareMode.value = normalizedScareMode;
   if (dom.optMistakesBeforeFlee) dom.optMistakesBeforeFlee.value = String(getMistakesBeforeFlee());
   if (dom.mistakesFleeInputs) dom.mistakesFleeInputs.classList.toggle('is-muted', normalizedScareMode === 'pause');
   dom.optCaseMode.value = appState.options.caseMode;
+  if (dom.optEnterToSubmit) dom.optEnterToSubmit.checked = Boolean(appState.options.enterToSubmit);
+  syncEnterKeyHint();
   dom.optSyllableColors.checked = Boolean(appState.options.syllableColors);
   dom.optAutoSpeak.checked = Boolean(appState.options.autoSpeak);
   dom.optSpeechRate.value = String(appState.options.speechRate);
@@ -2271,8 +2280,22 @@ function bindEvents() {
     renderDictationFulltext();
   });
 
-  // Spelling submission
-  dom.spellingForm.addEventListener('submit', handleSpellingSubmit);
+  // Spelling submission (Enter submits only when enabled in settings; clicking Prüfen/Weiter always works)
+  dom.spellingInput.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.code === 'NumpadEnter') && !appState.options.enterToSubmit && !awaitingNext) {
+      e.preventDefault();
+    }
+  });
+  dom.spellingForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (awaitingNext || appState.options.enterToSubmit) {
+      handleSpellingSubmit();
+    }
+  });
+  dom.btnSubmit.addEventListener('click', (e) => {
+    e.preventDefault();
+    handleSpellingSubmit();
+  });
 
   // Umlaut / ß quick insert buttons
   dom.charKeys.forEach(btn => {
@@ -2663,6 +2686,16 @@ function bindEvents() {
   dom.optCaseMode.addEventListener('change', () => {
     appState.options.caseMode = dom.optCaseMode.value;
     persistAndSyncSettings();
+  });
+
+  dom.optEnterToSubmit?.addEventListener('change', () => {
+    appState.options.enterToSubmit = dom.optEnterToSubmit.checked;
+    syncEnterKeyHint();
+    persistAndSyncSettings(
+      appState.options.enterToSubmit
+        ? '✓ Prüfen mit Enter-Taste aktiviert'
+        : '✓ Prüfen mit Enter-Taste deaktiviert'
+    );
   });
 
   dom.optSyllableColors.addEventListener('change', () => {
@@ -3165,6 +3198,7 @@ function applyIncomingShare() {
     syncDictationSentences({ resetProgress: true });
     syncDictationTuningControls();
     updateSoundToggleIcon();
+    syncEnterKeyHint();
     applyGamificationVisibility();
     applyTheme(appState.options.theme || 'savanna', { persist: false });
     updateStreakDisplay();
@@ -3431,6 +3465,7 @@ function init() {
   syncDictationSentences({ resetProgress: true });
   syncDictationTuningControls();
   updateSoundToggleIcon();
+  syncEnterKeyHint();
   applyTheme(appState.options.theme || 'savanna', { persist: false });
   updateStreakDisplay();
   updatePointsDisplay();
