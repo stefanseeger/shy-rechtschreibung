@@ -240,9 +240,13 @@ let dictationAutoPlaying = false;
 let dictationPauseTimer = null;
 let dictationCountdownInterval = null;
 let dictationFulltextOpen = false;
+let isSceneFullscreen = false;
 
 const dom = {
   // Savanna / Climate Stage
+  savannaStage: document.getElementById('savanna-stage'),
+  btnSceneFullscreen: document.getElementById('btn-scene-fullscreen'),
+  btnExitFullscreen: document.getElementById('btn-exit-fullscreen'),
   savannaBackdrop: document.getElementById('savanna-backdrop'),
   themeSwitcherBar: document.getElementById('theme-switcher-bar'),
   animalsLayer: document.getElementById('animals-layer'),
@@ -709,6 +713,10 @@ function renderDictationFulltext() {
 function autoResizeSpellingInput() {
   const el = dom.spellingInput;
   if (!el) return;
+  if (!el.value) {
+    el.style.height = '';
+    return;
+  }
   el.style.height = 'auto';
   const borderY = el.offsetHeight - el.clientHeight;
   el.style.height = `${el.scrollHeight + borderY}px`;
@@ -2464,8 +2472,66 @@ function bindEvents() {
     });
   });
 
+  const enterSceneFullscreen = () => {
+    if (!dom.savannaStage || isSceneFullscreen) return;
+    isSceneFullscreen = true;
+    dom.savannaStage.classList.add('is-fullscreen');
+    document.body.classList.add('scene-fullscreen-open');
+    dom.btnSceneFullscreen?.setAttribute('aria-pressed', 'true');
+    dom.btnExitFullscreen?.focus();
+
+    const req = dom.savannaStage.requestFullscreen || dom.savannaStage.webkitRequestFullscreen;
+    if (typeof req === 'function') {
+      try {
+        const p = req.call(dom.savannaStage);
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch {
+        // CSS viewport fullscreen fallback remains active seamlessly
+      }
+    }
+  };
+
+  const exitSceneFullscreen = ({ restoreFocus = true } = {}) => {
+    if (!dom.savannaStage) return;
+    const wasFullscreen = isSceneFullscreen;
+    isSceneFullscreen = false;
+    dom.savannaStage.classList.remove('is-fullscreen');
+    document.body.classList.remove('scene-fullscreen-open');
+    dom.btnSceneFullscreen?.setAttribute('aria-pressed', 'false');
+
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl === dom.savannaStage) {
+      const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (typeof exitFn === 'function') {
+        try {
+          const p = exitFn.call(document);
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch {
+          // Ignore browser exit errors
+        }
+      }
+    }
+
+    if (wasFullscreen && restoreFocus) {
+      dom.btnSceneFullscreen?.focus();
+    }
+  };
+
+  dom.btnSceneFullscreen?.addEventListener('click', () => enterSceneFullscreen());
+  dom.btnExitFullscreen?.addEventListener('click', () => exitSceneFullscreen());
+
+  const handleNativeFullscreenChange = () => {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (isSceneFullscreen && !fsEl) {
+      exitSceneFullscreen();
+    }
+  };
+  document.addEventListener('fullscreenchange', handleNativeFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', handleNativeFullscreenChange);
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      if (isSceneFullscreen) exitSceneFullscreen();
       if (!dom.modalGuide.classList.contains('hidden')) closeModal(dom.modalGuide);
       if (!dom.modalSettings.classList.contains('hidden')) closeModal(dom.modalSettings);
     }
