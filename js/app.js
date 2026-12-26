@@ -220,6 +220,7 @@ let currentMode = 'words'; // 'words' | 'cloze' | 'sentences' | 'dictation'
 let taskQueue = [];
 let currentTask = null;
 let awaitingNext = false;
+let awaitingNextSince = 0;
 let nextActionLabel = 'Weiter zum nächsten Wort';
 let streak = Math.max(0, Math.floor(Number(appState.currentStreak) || 0));
 let sessionPoints = 0;
@@ -1259,6 +1260,7 @@ function handleSpellingSubmit(event) {
   hasUserInteracted = true;
 
   if (awaitingNext) {
+    if (Date.now() - awaitingNextSince < 250) return;
     nextTask({ shouldSpeak: true });
     return;
   }
@@ -1305,6 +1307,7 @@ function recordAnimalInState(spawnedAnimal) {
 function handleSuccess({ exactMatch, expected }) {
   hidePeek();
   awaitingNext = true;
+  awaitingNextSince = Date.now();
   streak += 1;
   appState.currentStreak = streak;
   consecutiveMistakes = 0;
@@ -1586,8 +1589,12 @@ function handleSuccess({ exactMatch, expected }) {
       dom.btnSubmit.focus({ preventScroll: true });
     });
   } else {
-    // Focus transformed "Weiter" button right next to the input without jumping scroll
-    dom.btnSubmit.focus({ preventScroll: true });
+    // Focus transformed "Weiter" button after current key event turn so the same Enter press won't advance
+    window.setTimeout(() => {
+      if (awaitingNext) {
+        dom.btnSubmit.focus({ preventScroll: true });
+      }
+    }, 0);
   }
 }
 
@@ -2284,6 +2291,7 @@ function bindEvents() {
   dom.spellingInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.code === 'NumpadEnter' || e.keyCode === 13) {
       e.preventDefault();
+      if (e.repeat) return;
       if (awaitingNext || appState.options.enterToSubmit) {
         handleSpellingSubmit();
       }
