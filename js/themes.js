@@ -1,14 +1,13 @@
 /**
- * 6 Climate Zone Themes for Savannen-Wörter (Shy Safari Spelling Practice):
+ * 7 Worlds / Climate Zones for Savannen-Wörter (Shy Safari Spelling Practice):
  *   1. savanna    — Savanne (30 animals from data.js)
  *   2. arctic     — Arktis & Polarwelt (30 animals)
  *   3. rainforest — Tropischer Regenwald (30 animals)
  *   4. forest     — Heimischer Wald (30 animals)
  *   5. desert     — Wüste & Oase (30 animals)
- *   6. ocean      — Korallenriff & Ozean (30 animals)
- *   7. underwater — Unterwasserwelt (30 Fische)
- *   8. aquarium   — Aquarium (30 Aquarienfische & -bewohner)
- * Total: 240 unique unlockable animals across 4 rarity tiers (11/9/6/4 per theme).
+ *   6. ocean      — Korallenriff & Ozean (30 animals, merged with Unterwasserwelt)
+ *   7. aquarium   — Aquarium (30 typical aquarium fish & inhabitants)
+ * Total: 210 unique unlockable animals across 4 rarity tiers (11/9/6/4 per theme).
  */
 
 import { SAVANNA_ANIMALS, RARITY_TIERS } from './data.js?v=11';
@@ -217,7 +216,7 @@ const OCEAN_ANIMALS = [
   makeAnimal('oc_pufferfish', 'Kugelfisch', 'Ein', 'Der', 'common', 'plainsFront', 'walk', true, 0.88, 'Wenn der Kugelfisch erschrickt, pumpt er sich blitzschnell zu einer stacheligen Kugel auf!'),
   makeAnimal('oc_jellyfish', 'Leuchtqualle', 'Eine', 'Die', 'common', 'acaciaTree', 'pop', false, 0.9, 'Quallen schweben sanft wie durchsichtige kleine Regenschirme durch den Ozean.'),
   makeAnimal('oc_angel', 'Kaiserfisch', 'Ein', 'Der', 'common', 'plainsFar', 'walk', true, 0.9, 'Der blau-gelb gestreifte Kaiserfisch funkelt im Sonnenlicht unter Wasser.'),
-  makeAnimal('oc_shrimp', 'Putzergarnele', 'Eine', 'Die', 'common', 'burrowFront', 'pop', false, 0.8, 'Putzergarnelen betreiben kleine „Waschanlagen“ im Riff und putzen große Fische blitzblank!'),
+  makeAnimal('oc_herring', 'Hering', 'Ein', 'Der', 'common', 'plainsFar', 'walk', true, 0.86, 'Heringe schwimmen in riesigen, silbern glitzernden Schwärmen eng zusammen.'),
   makeAnimal('oc_hermit', 'Einsiedlerkrebs', 'Ein', 'Der', 'common', 'burrowFront', 'walk', true, 0.84, 'Wenn der Einsiedlerkrebs wächst, sucht er sich ein größeres Schneckenhaus zum Umziehen.'),
 
   // Ungewöhnlich (9)
@@ -227,16 +226,16 @@ const OCEAN_ANIMALS = [
   makeAnimal('oc_stingray', 'Stachelrochen', 'Ein', 'Der', 'uncommon', 'plainsFront', 'walk', true, 0.98, 'Rochen schweben mit wellenden Flossen sanft über den hellen Meeresboden.'),
   makeAnimal('oc_lionfish', 'Rotfeuerfisch', 'Ein', 'Der', 'uncommon', 'plainsMid', 'walk', true, 0.92, 'Der Rotfeuerfisch breitet seine gestreiften Flossen wie einen prächtigen Fächer aus.'),
   makeAnimal('oc_moray', 'Muräne', 'Eine', 'Die', 'uncommon', 'burrowFront', 'pop', false, 0.92, 'Muränen schauen neugierig aus gemütlichen Korallenhöhlen heraus.'),
-  makeAnimal('oc_lobster', 'Hummer', 'Ein', 'Der', 'uncommon', 'burrowFront', 'walk', true, 0.92, 'Hummer tasten mit ihren super langen Fühlern vorsichtig den Meeresboden ab.'),
+  makeAnimal('oc_parrotfish', 'Papageifisch', 'Ein', 'Der', 'uncommon', 'plainsMid', 'walk', true, 0.94, 'Nachts hüllt sich der bunte Papageifisch in eine durchsichtige Schlafblase!'),
   makeAnimal('oc_swordfish', 'Schwertfisch', 'Ein', 'Der', 'uncommon', 'plainsFar', 'walk', true, 1.04, 'Der Schwertfisch ist einer der schnellsten Schwimmer im ganzen Ozean!'),
   makeAnimal('oc_sealion', 'Seelöwe', 'Ein', 'Der', 'uncommon', 'wateringHole', 'pop', false, 0.98, 'Seelöwen drehen unter Wasser verspielte Saltos und jagen Luftblasen.'),
 
   // Selten (6)
   makeAnimal('oc_manta', 'Mantarochen', 'Ein', 'Der', 'rare', 'plainsFar', 'walk', true, 1.12, 'Der friedliche Mantarochen hat eine Flügelspannweite bis zu sieben Metern – ein sanfter Riese!'),
   makeAnimal('oc_hammerhead', 'Hammerhai', 'Ein', 'Der', 'rare', 'plainsMid', 'walk', true, 1.08, 'Durch seinen breiten Kopf kann der Hammerhai fast rundherum alles sehen!'),
-  makeAnimal('oc_manatee', 'Seekuh', 'Eine', 'Die', 'rare', 'wateringHole', 'walk', true, 1.04, 'Seekühe sind super gemütliche Pflanzenfresser und knabbern am liebsten Seegras.'),
-  makeAnimal('oc_nautilus', 'Nautilus', 'Ein', 'Der', 'rare', 'acaciaTree', 'pop', false, 0.9, 'Der Nautilus schwebt seit über 400 Millionen Jahren mit seinem spiralförmigen Haus durch die Meere!'),
-  makeAnimal('oc_seadragon', 'Fetzenfisch', 'Ein', 'Der', 'rare', 'acaciaTree', 'pop', false, 0.94, 'Der goldene Fetzenfisch sieht aus wie treibender Seetang – eine meisterhafte Tarnung!'),
+  makeAnimal('oc_sunfish', 'Mondfisch', 'Ein', 'Der', 'rare', 'plainsFar', 'walk', true, 1.08, 'Der riesige, runde Mondfisch lässt sich an der Meeresoberfläche gern von der Sonne wärmen!'),
+  makeAnimal('oc_anglerfish', 'Anglerfisch', 'Ein', 'Der', 'rare', 'wateringHole', 'pop', false, 0.96, 'In der dunklen Tiefsee trägt der Anglerfisch seine eigene kleine leuchtende Laterne am Kopf!'),
+  makeAnimal('oc_flyingfish', 'Fliegender Fisch', 'Ein', 'Der', 'rare', 'plainsFar', 'walk', true, 0.96, 'Mit seinen großen Flügelflossen kann der Fliegende Fisch über 100 Meter über die Wellen gleiten!'),
   makeAnimal('oc_reefshark', 'Riffhai', 'Ein', 'Der', 'rare', 'plainsFar', 'walk', true, 1.06, 'Riffhaie patrouillieren elegant durch das blaue Wasser und halten das Korallenriff gesund.'),
 
   // Sehr selten (4)
@@ -246,51 +245,9 @@ const OCEAN_ANIMALS = [
   makeAnimal('oc_goldenturtle', 'Goldene Riff-Schildkröte', 'Eine', 'Die', 'legendary', 'plainsMid', 'walk', true, 1.1, 'Eine sagenhafte goldene Meeresschildkröte, die nur bei einer 8er-Serie am Riff vorbeischwimmt!')
 ];
 
-// ============================================================================
-// 7. UNTERWASSERWELT — 30 FISCHE (11 Häufig, 9 Ungewöhnlich, 6 Selten, 4 Sehr selten)
-// ============================================================================
-const UNDERWATER_FISH = [
-  // Häufig (11)
-  makeAnimal('uw_clownfish', 'Clownfisch', 'Ein', 'Der', 'common', 'plainsFront', 'walk', true, 0.86, 'Clownfische kuscheln sich sicher zwischen die bunten Arme von Seeanemonen!'),
-  makeAnimal('uw_goldfish', 'Goldfisch', 'Ein', 'Der', 'common', 'plainsMid', 'walk', true, 0.88, 'Goldfische haben ein erstaunlich gutes Gedächtnis und merken sich sogar kleine Tricks!'),
-  makeAnimal('uw_guppy', 'Guppy', 'Ein', 'Der', 'common', 'plainsFront', 'walk', true, 0.82, 'Guppys tragen prächtige bunte Schwanzflossen in allen Regenbogenfarben.'),
-  makeAnimal('uw_neon', 'Neonsalmler', 'Ein', 'Der', 'common', 'acaciaTree', 'walk', true, 0.8, 'Der kleine Neonsalmler leuchtet blau und rot wie ein winziger Unterwasser-Stern!'),
-  makeAnimal('uw_bluetang', 'Doktorfisch', 'Ein', 'Der', 'common', 'plainsMid', 'walk', true, 0.9, 'Der blaue Doktorfisch knabbert Algen von den Korallen und hält das Riff blitzsauber.'),
-  makeAnimal('uw_trout', 'Regenbogenforelle', 'Eine', 'Die', 'common', 'plainsFar', 'walk', true, 0.94, 'Regenbogenforellen lieben kühles, glasklares Wasser und schimmern rosa an den Seiten.'),
-  makeAnimal('uw_carp', 'Karpfen', 'Ein', 'Der', 'common', 'burrowFront', 'walk', true, 0.94, 'Karpfen sind friedliche, schlaue Fische und können über 40 Jahre alt werden!'),
-  makeAnimal('uw_butterflyfish', 'Falterfisch', 'Ein', 'Der', 'common', 'plainsMid', 'walk', true, 0.88, 'Der gelbe Falterfisch trägt eine dunkle Augenbinde und schwimmt oft zu zweit.'),
-  makeAnimal('uw_puffer', 'Kugelfisch', 'Ein', 'Der', 'common', 'plainsFront', 'walk', true, 0.88, 'Bei Gefahr schluckt der Kugelfisch Wasser und wird blitzschnell kugelrund!'),
-  makeAnimal('uw_seahorse', 'Seepferdchen', 'Ein', 'Das', 'common', 'acaciaTree', 'pop', false, 0.86, 'Seepferdchen sind echte Fische – sie halten sich mit ihrem Ringelschwanz an Seegras fest.'),
-  makeAnimal('uw_herring', 'Hering', 'Ein', 'Der', 'common', 'plainsFar', 'walk', true, 0.86, 'Heringe schwimmen in riesigen, silbern glitzernden Schwärmen eng zusammen.'),
-
-  // Ungewöhnlich (9)
-  makeAnimal('uw_angelfish', 'Skalar', 'Ein', 'Der', 'uncommon', 'acaciaTree', 'walk', true, 0.94, 'Der elegante Skalar hat hohe dreieckige Flossen wie kleine Segel!'),
-  makeAnimal('uw_betta', 'Kampffisch', 'Ein', 'Der', 'uncommon', 'plainsFront', 'walk', true, 0.92, 'Der bunte Kampffisch baut ein kleines Schaumnest aus winzigen Luftblasen für seine Eier.'),
-  makeAnimal('uw_lionfish', 'Rotfeuerfisch', 'Ein', 'Der', 'uncommon', 'plainsMid', 'walk', true, 0.94, 'Mit seinen gestreiften Fächerflossen schwebt der Rotfeuerfisch majestätisch durchs Wasser.'),
-  makeAnimal('uw_parrotfish', 'Papageifisch', 'Ein', 'Der', 'uncommon', 'plainsMid', 'walk', true, 0.94, 'Nachts hüllt sich der bunte Papageifisch in eine durchsichtige Schlafblase!'),
-  makeAnimal('uw_triggerfish', 'Drückerfisch', 'Ein', 'Der', 'uncommon', 'plainsFront', 'walk', true, 0.92, 'Der bunte Drückerfisch pustet Wasserstrahlen in den Sand, um verstecktes Futter zu finden.'),
-  makeAnimal('uw_salmon', 'Lachs', 'Ein', 'Der', 'uncommon', 'plainsFar', 'walk', true, 0.98, 'Lachse schwimmen tausende Kilometer zurück in genau den Fluss, in dem sie geboren wurden!'),
-  makeAnimal('uw_pike', 'Hecht', 'Ein', 'Der', 'uncommon', 'plainsFar', 'walk', true, 1.0, 'Der lange Hecht steht regungslos zwischen Wasserpflanzen und schießt blitzschnell los.'),
-  makeAnimal('uw_catfish', 'Wels', 'Ein', 'Der', 'uncommon', 'burrowFront', 'walk', true, 0.98, 'Mit seinen langen Barteln schmeckt und tastet der gemütliche Wels am dunklen Grund.'),
-  makeAnimal('uw_moray', 'Muräne', 'Eine', 'Die', 'uncommon', 'burrowFront', 'pop', false, 0.92, 'Die grüne Muräne ist ein langer Knochenfisch und lugt neugierig aus ihrer Felshöhle.'),
-
-  // Selten (6)
-  makeAnimal('uw_swordfish', 'Schwertfisch', 'Ein', 'Der', 'rare', 'plainsFar', 'walk', true, 1.06, 'Der Schwertfisch kann fast 100 km/h schnell schwimmen – schneller als die meisten Fische!'),
-  makeAnimal('uw_flyingfish', 'Fliegender Fisch', 'Ein', 'Der', 'rare', 'plainsFar', 'walk', true, 0.96, 'Mit seinen großen Flügelflossen kann der Fliegende Fisch über 100 Meter über die Wellen gleiten!'),
-  makeAnimal('uw_discus', 'Diskusfisch', 'Ein', 'Der', 'rare', 'plainsMid', 'walk', true, 0.94, 'Der scheibenrunde Diskusfisch leuchtet in Türkis und Orange wie ein gemaltes Kunstwerk.'),
-  makeAnimal('uw_sunfish', 'Mondfisch', 'Ein', 'Der', 'rare', 'plainsFar', 'walk', true, 1.08, 'Der riesige, runde Mondfisch lässt sich an der Meeresoberfläche gern von der Sonne wärmen!'),
-  makeAnimal('uw_anglerfish', 'Anglerfisch', 'Ein', 'Der', 'rare', 'wateringHole', 'pop', false, 0.96, 'In der dunklen Tiefsee trägt der Anglerfisch seine eigene kleine leuchtende Laterne am Kopf!'),
-  makeAnimal('uw_barracuda', 'Barrakuda', 'Ein', 'Der', 'rare', 'plainsFar', 'walk', true, 1.04, 'Der silberne Barrakuda ist schlank wie ein Pfeil und blitzt blitzschnell durchs blaue Meer.'),
-
-  // Sehr selten (4)
-  makeAnimal('uw_whaleshark', 'Walhai', 'Ein', 'Der', 'legendary', 'plainsFar', 'walk', true, 1.24, 'Der Walhai ist der größte Fisch der ganzen Erde – völlig friedlich und mit weißen Sternenpunkten!'),
-  makeAnimal('uw_manta', 'Mantarochen', 'Ein', 'Der', 'legendary', 'plainsFar', 'walk', true, 1.16, 'Der riesige Mantarochen ist ein eleganter Knorpelfisch, der wie ein Vogel durchs Wasser fliegt.'),
-  makeAnimal('uw_koi', 'Goldener Koi', 'Ein', 'Der', 'legendary', 'plainsMid', 'walk', true, 1.06, 'Der edle Goldene Koi gilt in vielen Ländern als Zeichen für Glück, Mut und Ausdauer!'),
-  makeAnimal('uw_oarfish', 'Riemenfisch', 'Ein', 'Der', 'legendary', 'plainsMid', 'walk', true, 1.18, 'Der sagenhafte silberne Riemenfisch mit roter Krone ist der längste Knochenfisch der Welt!')
-];
 
 // ============================================================================
-// 8. AQUARIUM — 30 TYPISCHE AQUARIENFISCHE & -BEWOHNER (11 / 9 / 6 / 4)
+// 7. AQUARIUM — 30 TYPISCHE AQUARIENFISCHE & -BEWOHNER (11 / 9 / 6 / 4)
 // ============================================================================
 const AQUARIUM_FISH = [
   // Häufig (11)
@@ -476,111 +433,6 @@ export const THEME_BACKDROPS = {
     <polygon points="60,40 150,40 70,520 20,520" fill="url(#aq-glass)" opacity="0.6"/>
     <polygon points="1260,40 1300,40 1240,520 1220,520" fill="url(#aq-glass)" opacity="0.4"/>
   `,
-  underwater: `
-    <defs>
-      <linearGradient id="uw-water" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#2BB5D6"/>
-        <stop offset="35%" stop-color="#1782B0"/>
-        <stop offset="72%" stop-color="#0E5685"/>
-        <stop offset="100%" stop-color="#08365C"/>
-      </linearGradient>
-      <linearGradient id="uw-sand" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#E6CE9E"/>
-        <stop offset="60%" stop-color="#D1B47E"/>
-        <stop offset="100%" stop-color="#B8965E"/>
-      </linearGradient>
-    </defs>
-    <rect width="1440" height="540" fill="url(#uw-water)"/>
-    <!-- Rippling sunlit surface & underwater god rays -->
-    <path d="M0 24 Q180 6 360 24 T720 24 T1080 24 T1440 24 L1440 0 L0 0Z" fill="#9CF2FC" opacity="0.48"/>
-    <polygon points="240,0 380,0 560,440 340,440" fill="#8AEBF8" opacity="0.14"/>
-    <polygon points="740,0 890,0 1070,440 840,440" fill="#8AEBF8" opacity="0.16"/>
-    <polygon points="1120,0 1240,0 1360,440 1190,440" fill="#8AEBF8" opacity="0.11"/>
-    <!-- Distant silhouette school of tiny fish -->
-    <g fill="#5CD2E8" opacity="0.32" class="cloud-drift-slow">
-      <ellipse cx="520" cy="180" rx="12" ry="5"/><polygon points="508,180 500,174 500,186"/>
-      <ellipse cx="552" cy="166" rx="10" ry="4"/><polygon points="542,166 535,161 535,171"/>
-      <ellipse cx="568" cy="192" rx="11" ry="4.5"/><polygon points="557,192 550,187 550,197"/>
-      <ellipse cx="600" cy="176" rx="9" ry="3.8"/><polygon points="591,176 585,172 585,180"/>
-    </g>
-    <!-- Rising sparkling bubbles -->
-    <g fill="#D8FAFF" opacity="0.52">
-      <circle cx="190" cy="280" r="7"/><circle cx="206" cy="232" r="4.5"/><circle cx="182" cy="184" r="9"/>
-      <circle cx="1180" cy="296" r="8"/><circle cx="1198" cy="244" r="5"/><circle cx="1172" cy="192" r="6.5"/>
-      <circle cx="720" cy="220" r="5.5"/><circle cx="736" cy="172" r="3.5"/>
-    </g>
-    <!-- Underwater rock arches & sandy floor -->
-    <path d="M0 370 Q280 318 580 358 T1160 338 T1440 364 L1440 465 L0 465Z" fill="#0E4A73" opacity="0.72"/>
-    <path d="M0 408 Q360 378 720 404 T1440 392 L1440 540 L0 540Z" fill="url(#uw-sand)"/>
-
-    <!-- Seabed rock formations & mossy boulders -->
-    <g class="scenery-rocks">
-      <!-- Left reef outcrop -->
-      <path d="M208 424 Q226 364 274 358 Q314 352 338 394 L350 424 Z" fill="#2A5B75"/>
-      <path d="M224 388 Q254 360 296 366 Q304 374 282 384 Q248 386 224 388 Z" fill="#3D7B91" opacity="0.72"/>
-      <ellipse cx="322" cy="422" rx="28" ry="13" fill="#214B63"/>
-      <!-- Midground mossy stone arch & boulders -->
-      <path d="M614 426 Q642 362 694 366 Q734 370 756 426 Z" fill="#24536C"/>
-      <path d="M634 426 Q664 382 696 386 Q718 390 732 426 Z" fill="#0E5685" opacity="0.68"/>
-      <path d="M634 386 Q668 362 710 370 Q704 379 634 386 Z" fill="#2F8E79" opacity="0.7"/>
-      <ellipse cx="752" cy="426" rx="26" ry="12" fill="#2E647D"/>
-      <!-- Right rocky shelf behind treasure chest -->
-      <path d="M1042 424 Q1066 372 1118 370 Q1172 368 1222 388 L1246 426 Z" fill="#26546C"/>
-      <path d="M1066 388 Q1112 370 1168 378 Q1142 390 1066 388 Z" fill="#3B7991" opacity="0.68"/>
-    </g>
-
-    <!-- Lush swaying kelp forests (left, mid-left & far right) -->
-    <g class="kelp-sway">
-      <path d="M56 436 Q42 356 64 276 Q80 220 58 168" stroke="#187358" stroke-width="11" stroke-linecap="round" fill="none"/>
-      <path d="M56 350 Q30 338 26 318 M62 292 Q88 282 96 260 M60 232 Q36 220 34 198" stroke="#289C76" stroke-width="6.5" stroke-linecap="round" fill="none"/>
-      <path d="M96 424 Q80 342 104 268 Q120 218 98 172" stroke="#1F8A68" stroke-width="11" stroke-linecap="round" fill="none"/>
-      <path d="M96 340 Q122 328 128 306 M102 278 Q78 266 74 246" stroke="#30AD83" stroke-width="6" stroke-linecap="round" fill="none"/>
-      <path d="M132 424 Q152 348 128 278 Q112 228 138 188" stroke="#2CA67D" stroke-width="10" stroke-linecap="round" fill="none"/>
-      <path d="M168 424 Q154 360 172 302 Q184 260 168 232" stroke="#39BA8E" stroke-width="8.5" stroke-linecap="round" fill="none"/>
-      <path d="M204 426 Q216 376 202 332" stroke="#2EA67D" stroke-width="7.5" stroke-linecap="round" fill="none"/>
-    </g>
-    <g class="kelp-sway">
-      <path d="M372 428 Q358 372 378 320 Q390 284 374 252" stroke="#208C6A" stroke-width="9" stroke-linecap="round" fill="none"/>
-      <path d="M406 430 Q420 378 402 332" stroke="#32B086" stroke-width="7.5" stroke-linecap="round" fill="none"/>
-      <path d="M376 346 Q400 334 406 314 M372 300 Q348 288 346 270" stroke="#3BC095" stroke-width="5.5" stroke-linecap="round" fill="none"/>
-    </g>
-    <g class="kelp-sway">
-      <path d="M1302 436 Q1286 358 1308 286 Q1322 232 1302 184" stroke="#1C8061" stroke-width="10.5" stroke-linecap="round" fill="none"/>
-      <path d="M1340 438 Q1358 360 1334 290 Q1320 242 1344 198" stroke="#2CA67D" stroke-width="9.5" stroke-linecap="round" fill="none"/>
-      <path d="M1382 440 Q1368 374 1388 314 Q1400 274 1384 242" stroke="#39BA8E" stroke-width="8.5" stroke-linecap="round" fill="none"/>
-      <path d="M1304 338 Q1278 326 1274 306 M1340 318 Q1366 306 1370 286" stroke="#3BC095" stroke-width="6" stroke-linecap="round" fill="none"/>
-    </g>
-
-    <!-- Swaying seagrass meadows across the seafloor -->
-    <g class="grass-sway">
-      <path d="M292 438 Q284 406 296 382 M306 440 Q314 402 302 376 M320 442 Q328 412 318 390" stroke="#2FA37A" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-      <path d="M460 448 Q452 414 466 392 M474 448 Q484 410 472 384 M488 448 Q496 420 488 398 M512 452 Q504 422 518 398" stroke="#28946E" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-      <path d="M674 464 Q664 430 676 404 M690 464 Q702 428 690 400 M710 464 Q720 434 712 412" stroke="#34AF84" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-      <path d="M810 454 Q802 422 814 398 M826 454 Q836 418 824 392 M842 454 Q852 426 842 404 M864 452 Q874 422 864 400" stroke="#28946E" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-      <path d="M966 444 Q958 412 970 388 M982 444 Q992 408 980 382 M998 444 Q1008 416 998 396" stroke="#34AF84" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-      <path d="M1344 466 Q1336 434 1348 410 M1360 466 Q1370 430 1358 406 M1396 468 Q1406 434 1396 412" stroke="#2CA077" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-    </g>
-
-    <!-- Colorful sea anemones & fan corals -->
-    <g>
-      <ellipse cx="222" cy="408" rx="34" ry="16" fill="#F27A68"/>
-      <ellipse cx="268" cy="416" rx="24" ry="12" fill="#F7B844"/>
-      <path d="M560 436 V390 M560 412 Q540 400 536 382 M560 406 Q582 394 586 376" stroke="#E86FA0" stroke-width="8" stroke-linecap="round" fill="none"/>
-      <path d="M926 426 Q914 392 930 374 Q946 392 934 426" stroke="#FF926B" stroke-width="7" stroke-linecap="round" fill="none"/>
-      <ellipse cx="1032" cy="422" rx="26" ry="12" fill="#F27A68"/>
-    </g>
-
-    <!-- Right cozy sunken treasure chest & glowing pearl shells -->
-    <g>
-      <rect x="1116" y="388" width="76" height="44" rx="8" fill="#8C582B" stroke="#5A3616" stroke-width="3"/>
-      <path d="M1112 392 Q1154 366 1196 392Z" fill="#A66A36" stroke="#5A3616" stroke-width="3"/>
-      <rect x="1146" y="392" width="16" height="14" rx="3" fill="#FFD24C"/>
-      <circle cx="1154" cy="399" r="2.6" fill="#5A3616"/>
-      <ellipse cx="1264" cy="420" rx="26" ry="12" fill="#8D6ED6"/>
-      <circle cx="1264" cy="415" r="5" fill="#FFFDF5"/>
-    </g>
-  `,
-
   arctic: `
     <defs>
       <linearGradient id="arc-sky" x1="0" y1="0" x2="0" y2="1">
@@ -1108,7 +960,7 @@ export const THEME_BACKDROPS = {
 };
 
 // ============================================================================
-// UNIFIED THEMES REGISTRY (6 Climate Zones × 30 Animals = 180 Animals)
+// UNIFIED THEMES REGISTRY (7 Worlds × 30 Animals = 210 Animals)
 // ============================================================================
 
 export const THEMES = [
@@ -1179,17 +1031,6 @@ export const THEMES = [
     animals: OCEAN_ANIMALS
   },
   {
-    id: 'underwater',
-    name: 'Unterwasserwelt (30 Fische)',
-    shortName: 'Unterwasser',
-    icon: '🐠',
-    locationLabel: 'in der Unterwasserwelt',
-    destinationLabel: 'in deine Unterwasserwelt',
-    scoreboardTitle: 'Unterwasser-Scoreboard (30 Fische)',
-    guideTitle: 'Mein Fisch-Tierbuch',
-    animals: UNDERWATER_FISH
-  },
-  {
     id: 'aquarium',
     name: 'Aquarium',
     shortName: 'Aquarium',
@@ -1206,6 +1047,67 @@ export const THEMES_BY_ID = Object.fromEntries(THEMES.map(t => [t.id, t]));
 export const ALL_ANIMALS = THEMES.flatMap(t => t.animals);
 export const ALL_ANIMALS_BY_ID = Object.fromEntries(ALL_ANIMALS.map(a => [a.id, a]));
 
+// ============================================================================
+// LEGACY MIGRATION MAPS (preserve localStorage & share-link progress when
+// merging Unterwasserwelt into Ozean / Aquarium)
+// ============================================================================
+export const LEGACY_THEME_ID_MAP = {
+  underwater: 'ocean'
+};
+
+export const LEGACY_ANIMAL_ID_MAP = {
+  // Direct Ocean matches
+  uw_clownfish: 'oc_clownfish',
+  uw_bluetang: 'oc_bluetang',
+  uw_butterflyfish: 'oc_butterflyfish',
+  uw_puffer: 'oc_pufferfish',
+  uw_seahorse: 'oc_seahorse',
+  uw_herring: 'oc_herring',
+  uw_lionfish: 'oc_lionfish',
+  uw_parrotfish: 'oc_parrotfish',
+  uw_moray: 'oc_moray',
+  uw_swordfish: 'oc_swordfish',
+  uw_flyingfish: 'oc_flyingfish',
+  uw_sunfish: 'oc_sunfish',
+  uw_anglerfish: 'oc_anglerfish',
+  uw_whaleshark: 'oc_whaleshark',
+  uw_manta: 'oc_manta',
+  // Aquarium counterparts
+  uw_goldfish: 'aq_platy',
+  uw_guppy: 'aq_swordtail',
+  uw_neon: 'aq_redneon',
+  uw_angelfish: 'aq_hatchetfish',
+  uw_betta: 'aq_halfmoon',
+  uw_catfish: 'aq_corydoras',
+  uw_discus: 'aq_royaldiscus',
+  uw_koi: 'aq_arowana',
+  // Remaining Underwater fish -> Ocean counterparts
+  uw_trout: 'oc_angel',
+  uw_carp: 'oc_crab',
+  uw_triggerfish: 'oc_stingray',
+  uw_salmon: 'oc_dolphin',
+  uw_pike: 'oc_reefshark',
+  uw_barracuda: 'oc_hammerhead',
+  uw_oarfish: 'oc_giantsquid',
+  // Replaced Ocean animals -> newly merged Ocean fish
+  oc_shrimp: 'oc_herring',
+  oc_lobster: 'oc_parrotfish',
+  oc_manatee: 'oc_sunfish',
+  oc_nautilus: 'oc_anglerfish',
+  oc_seadragon: 'oc_flyingfish'
+};
+
+export function migrateAnimalId(id) {
+  const key = String(id || '');
+  return LEGACY_ANIMAL_ID_MAP[key] || key;
+}
+
+export function migrateThemeId(themeId) {
+  const key = String(themeId || '');
+  return LEGACY_THEME_ID_MAP[key] || key;
+}
+
 export function getThemeById(themeId) {
-  return THEMES_BY_ID[themeId] || THEMES_BY_ID.savanna;
+  const mapped = migrateThemeId(themeId);
+  return THEMES_BY_ID[mapped] || THEMES_BY_ID.savanna;
 }

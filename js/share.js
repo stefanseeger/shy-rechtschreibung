@@ -11,8 +11,8 @@ import {
   DEFAULT_DICTATION,
   DEFAULT_OPTIONS
 } from './data.js?v=18';
-import { ALL_ANIMALS } from './themes.js?v=4';
-import { getLocalDateKey, normalizeWordItem } from './storage.js?v=22';
+import { ALL_ANIMALS, migrateAnimalId, migrateThemeId } from './themes.js?v=5';
+import { getLocalDateKey, normalizeWordItem } from './storage.js?v=23';
 
 const VALID_ANIMAL_IDS = new Set(ALL_ANIMALS.map(a => a.id));
 
@@ -301,14 +301,15 @@ export async function parseShareFromHash(rawHash) {
 
     if (kind === 'score' && raw.t === 'score') {
       const discoveredAnimals = Array.isArray(raw.da)
-        ? [...new Set(raw.da.map(String).filter(id => VALID_ANIMAL_IDS.has(id)))]
+        ? [...new Set(raw.da.map(id => migrateAnimalId(String(id))).filter(id => VALID_ANIMAL_IDS.has(id)))]
         : [];
       const animalCounts = {};
       if (raw.ac && typeof raw.ac === 'object') {
-        for (const [id, count] of Object.entries(raw.ac)) {
+        for (const [rawId, count] of Object.entries(raw.ac)) {
           const n = Math.floor(Number(count));
+          const id = migrateAnimalId(String(rawId));
           if (VALID_ANIMAL_IDS.has(id) && Number.isFinite(n) && n > 0) {
-            animalCounts[id] = n;
+            animalCounts[id] = (animalCounts[id] || 0) + n;
           }
         }
       }

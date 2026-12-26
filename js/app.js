@@ -5,8 +5,8 @@
  */
 
 import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=18';
-import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=4';
-import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=3';
+import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=5';
+import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=4';
 import {
   loadState,
   saveState,
@@ -21,16 +21,16 @@ import {
   getTodayDailyProgress,
   evaluateDailyGoal,
   recordDailyPractice
-} from './storage.js?v=22';
+} from './storage.js?v=23';
 import { audio } from './audio.js?v=9';
-import { SavannaEngine } from './savanna.js?v=13';
+import { SavannaEngine } from './savanna.js?v=14';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=14';
+} from './share.js?v=15';
 import { createQrSvg, downloadQrPng } from './qrcode.js?v=1';
-import { MiniGameController } from './minigames.js?v=4';
+import { MiniGameController } from './minigames.js?v=5';
 
 // ============================================================================
 // UTILITY HELPERS (Escaping, German Syllables, Constructive Diff)
@@ -1931,7 +1931,7 @@ function renderScoreboard({ justUnlockedId = null } = {}) {
   }
 
   const allThemesNote = totalAllThemes > discoveredCount
-    ? ` (Gesamt über alle 6 Klimazonen: ${totalAllThemes} / ${ALL_ANIMALS.length})`
+    ? ` (Gesamt über alle ${THEMES.length} Welten: ${totalAllThemes} / ${ALL_ANIMALS.length})`
     : '';
 
   if (discoveredCount === total) {

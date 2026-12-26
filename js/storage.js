@@ -4,6 +4,7 @@
  */
 
 import { DEFAULT_WORDS, WORD_PRESETS, DEFAULT_SENTENCES, DEFAULT_DICTATION, DEFAULT_OPTIONS } from './data.js?v=18';
+import { migrateAnimalId, migrateThemeId } from './themes.js?v=5';
 
 const STORAGE_KEY = 'savannen_woerter_data_v1';
 
@@ -351,7 +352,7 @@ function migrateStateToV3({ words, sentences, dictation }) {
 
 export function getDefaultState() {
   return {
-    version: 3,
+    version: 4,
     words: clone(DEFAULT_WORDS),
     sentences: clone(DEFAULT_SENTENCES),
     dictation: clone(DEFAULT_DICTATION),
@@ -434,15 +435,36 @@ export function loadState() {
     }
     options.enterToSubmit = Boolean(options.enterToSubmit);
 
-    const discoveredAnimals = Array.isArray(parsed.discoveredAnimals)
-      ? [...new Set(parsed.discoveredAnimals.map(String))]
+    let needsV4Migration = storedVersion < 4;
+    const migratedTheme = migrateThemeId(options.theme);
+    if (migratedTheme !== options.theme) {
+      options.theme = migratedTheme;
+      needsV4Migration = true;
+    }
+
+    const rawDiscovered = Array.isArray(parsed.discoveredAnimals)
+      ? parsed.discoveredAnimals.map(String).filter(Boolean)
       : [];
+    const discoveredAnimals = [...new Set(rawDiscovered.map(id => {
+      const mapped = migrateAnimalId(id);
+      if (mapped !== id) needsV4Migration = true;
+      return mapped;
+    }))];
 
     const sceneAnimals = {};
     if (parsed.sceneAnimals && typeof parsed.sceneAnimals === 'object') {
       for (const [themeKey, list] of Object.entries(parsed.sceneAnimals)) {
         if (Array.isArray(list)) {
-          sceneAnimals[String(themeKey)] = list.map(String).filter(Boolean).slice(0, 15);
+          const targetTheme = migrateThemeId(themeKey);
+          if (targetTheme !== themeKey) needsV4Migration = true;
+          const existing = sceneAnimals[targetTheme] || [];
+          const mappedList = list.map(rawId => {
+            const id = String(rawId || '');
+            const mapped = migrateAnimalId(id);
+            if (mapped !== id) needsV4Migration = true;
+            return mapped;
+          }).filter(Boolean);
+          sceneAnimals[targetTheme] = [...new Set([...existing, ...mappedList])].slice(0, 15);
         }
       }
     }
@@ -473,10 +495,13 @@ export function loadState() {
 
     const animalCounts = {};
     if (parsed.animalCounts && typeof parsed.animalCounts === 'object') {
-      for (const [id, count] of Object.entries(parsed.animalCounts)) {
+      for (const [rawId, count] of Object.entries(parsed.animalCounts)) {
         const n = Math.floor(Number(count));
         if (Number.isFinite(n) && n > 0) {
-          animalCounts[String(id)] = n;
+          const id = String(rawId);
+          const targetId = migrateAnimalId(id);
+          if (targetId !== id) needsV4Migration = true;
+          animalCounts[targetId] = (animalCounts[targetId] || 0) + n;
         }
       }
     }
@@ -520,7 +545,7 @@ export function loadState() {
     }
 
     const result = {
-      version: 3,
+      version: 4,
       words: words.length > 0 ? words : base.words,
       sentences: sentences.length > 0 ? sentences : base.sentences,
       dictation,
@@ -540,7 +565,7 @@ export function loadState() {
       practiceHistory
     };
 
-    if (needsV2Migration || needsV3Migration) {
+    if (needsV2Migration || needsV3Migration || needsV4Migration) {
       saveState(result);
     }
 
