@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=25">
+  <link rel="stylesheet" href="css/styles.css?v=26">
 </head>
 <body>
   <div class="app-shell">
@@ -201,8 +201,13 @@
         <!-- Far rolling hill -->
         <path d="M0 318 Q260 272 520 302 T1040 296 T1440 310 L1440 420 L0 420Z" fill="url(#hill-far-grad)"/>
 
-        <!-- Distant Baobab & Acacia silhouettes on far ridge -->
+        <!-- Distant Baobab, Fever Tree & Acacia silhouettes on far ridge -->
         <g opacity="0.72">
+          <!-- Distant Fever Tree (left-center ridge) -->
+          <path d="M352 308 C354 282 356 266 344 252 M355 268 C368 258 378 248 386 244" stroke="#8C6E42" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <ellipse cx="348" cy="247" rx="22" ry="7" fill="url(#canopy-far-grad)"/>
+          <ellipse cx="380" cy="242" rx="18" ry="6" fill="url(#canopy-far-grad)"/>
+
           <!-- Distant Baobab (right-center) -->
           <path d="M890 302 C892 276 894 256 892 242 C884 236 876 232 872 226 M898 242 C906 234 916 230 924 226 M895 244 C896 230 899 222 902 216" stroke="#805E3B" stroke-width="4" stroke-linecap="round" fill="none"/>
           <path d="M887 302 L890 244 L904 244 L907 302 Z" fill="#805E3B"/>
@@ -222,6 +227,43 @@
         <path d="M120 405 Q440 380 780 406 T1320 398" stroke="#EBC375" stroke-width="18" stroke-linecap="round" fill="none" opacity="0.22"/>
         <path d="M0 448 Q380 422 760 448 T1440 436 L1440 540 L0 540Z" fill="url(#plains-front-grad)" opacity="0.55"/>
 
+        <!-- Mid-distance Acacia tree (right plains) -->
+        <g opacity="0.88" class="plant-sway-slow">
+          <ellipse cx="1016" cy="368" rx="46" ry="7" fill="#8B6027" opacity="0.2"/>
+          <path d="M1014 368 C1014 338 1016 318 1012 298 C998 286 984 278 968 274 M1014 298 C1028 286 1044 278 1060 274" stroke="#6E4D2D" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <ellipse cx="1014" cy="272" rx="52" ry="12" fill="url(#canopy-grad)"/>
+          <ellipse cx="980" cy="276" rx="26" ry="8" fill="url(#canopy-grad)"/>
+          <ellipse cx="1048" cy="276" rx="26" ry="8" fill="url(#canopy-grad)"/>
+          <ellipse cx="1012" cy="267" rx="34" ry="6" fill="#8EAD52" opacity="0.45"/>
+        </g>
+
+        <!-- Savanna Kopje Rock Formations -->
+        <g class="scenery-rocks">
+          <!-- Left-mid Kopje boulder cluster -->
+          <ellipse cx="390" cy="398" rx="68" ry="13" fill="#7D5428" opacity="0.26"/>
+          <path d="M332 394 Q342 356 382 352 Q418 348 438 378 L446 394 Z" fill="#9E734E"/>
+          <path d="M342 372 Q368 352 406 356 Q418 362 424 374 Q392 368 342 372 Z" fill="#C69A70" opacity="0.72"/>
+          <path d="M396 396 Q412 368 442 374 Q456 378 460 396 Z" fill="#875E3D"/>
+          <ellipse cx="348" cy="396" rx="22" ry="11" fill="#AB7F59"/>
+          <ellipse cx="344" cy="392" rx="14" ry="5" fill="#CFA57B" opacity="0.65"/>
+
+          <!-- Right-mid stacked boulders near watering hole -->
+          <ellipse cx="924" cy="410" rx="46" ry="9" fill="#7D5428" opacity="0.24"/>
+          <path d="M884 408 Q896 378 928 380 Q954 382 964 408 Z" fill="#9C704A"/>
+          <path d="M896 392 Q920 378 946 384 Q944 391 896 392 Z" fill="#C5986D" opacity="0.68"/>
+          <ellipse cx="954" cy="410" rx="18" ry="9" fill="#825A39"/>
+
+          <!-- Foreground smooth accent stones -->
+          <ellipse cx="620" cy="492" rx="34" ry="9" fill="#6F4A22" opacity="0.24"/>
+          <path d="M590 490 Q602 472 626 474 Q648 476 652 490 Z" fill="#9C7350"/>
+          <ellipse cx="614" cy="479" rx="16" ry="4.5" fill="#C49B74" opacity="0.62"/>
+          <ellipse cx="644" cy="492" rx="13" ry="6.5" fill="#805B3C"/>
+
+          <ellipse cx="1282" cy="498" rx="30" ry="8" fill="#6F4A22" opacity="0.24"/>
+          <path d="M1256 496 Q1268 480 1288 482 Q1306 484 1310 496 Z" fill="#946C49"/>
+          <ellipse cx="1280" cy="486" rx="13" ry="4" fill="#BD946E" opacity="0.6"/>
+        </g>
+
         <!-- Shimmering Watering Hole (right side) -->
         <g id="watering-hole">
           <ellipse cx="1155" cy="434" rx="192" ry="38" fill="#B5894B" opacity="0.65"/>
@@ -233,6 +275,19 @@
           <ellipse cx="994" cy="436" rx="16" ry="7" fill="#9D7D5A"/>
           <ellipse cx="1012" cy="442" rx="10" ry="5" fill="#8C6E4D"/>
           <ellipse cx="1318" cy="442" rx="14" ry="6" fill="#9D7D5A"/>
+          <!-- Papyrus & cattail reeds flanking watering hole -->
+          <g class="plant-sway-slow">
+            <path d="M972 444 Q968 412 964 388 M984 446 Q988 410 994 382 M996 444 Q1002 418 1008 400" stroke="#5A7A34" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <ellipse cx="964" cy="388" rx="4" ry="9" fill="#6E4427"/>
+            <ellipse cx="994" cy="382" rx="4.2" ry="9.5" fill="#6E4427"/>
+            <path d="M1002 400 Q1008 392 1014 398 M1008 400 Q1010 390 1016 392 M1008 400 Q1002 392 998 398" stroke="#6E9440" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </g>
+          <g class="plant-sway-slow">
+            <path d="M1302 448 Q1298 416 1294 394 M1314 450 Q1318 414 1326 386 M1328 450 Q1336 422 1344 402" stroke="#557531" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <ellipse cx="1294" cy="394" rx="3.8" ry="8.5" fill="#6E4427"/>
+            <ellipse cx="1326" cy="386" rx="4.2" ry="9.5" fill="#6E4427"/>
+            <path d="M1338 402 Q1344 394 1350 400 M1344 402 Q1346 392 1352 394 M1344 402 Q1338 394 1334 400" stroke="#6E9440" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </g>
         </g>
 
         <!-- Iconic Hero Acacia Tree (left) -->
@@ -263,17 +318,44 @@
         <!-- Foreground bushes & swaying savanna grass tufts -->
         <g class="grass-sway">
           <path d="M36 518 Q42 478 52 518 M46 518 Q56 470 68 518 M60 518 Q72 486 78 518" stroke="#7E6B2C" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M136 502 Q142 468 152 502 M148 502 Q156 462 166 502" stroke="#85712E" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+          <path d="M222 476 Q226 448 234 476 M232 476 Q238 442 246 476" stroke="#7D6C2C" stroke-width="3" stroke-linecap="round" fill="none"/>
           <path d="M298 486 Q304 456 312 486 M308 486 Q316 450 324 486" stroke="#8C7430" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <path d="M430 492 Q436 460 444 492 M440 492 Q448 452 458 492 M454 492 Q462 468 468 492" stroke="#806E2C" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+          <path d="M518 468 Q522 440 530 468 M528 468 Q534 434 542 468" stroke="#8A7632" stroke-width="3" stroke-linecap="round" fill="none"/>
           <path d="M640 508 Q646 474 654 508 M650 508 Q660 468 670 508 M662 508 Q674 480 680 508" stroke="#7E6B2C" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+          <path d="M760 486 Q766 454 774 486 M770 486 Q778 448 788 486" stroke="#82702D" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <path d="M862 510 Q868 476 878 510 M874 510 Q882 468 892 510" stroke="#796929" stroke-width="3.4" stroke-linecap="round" fill="none"/>
           <path d="M944 476 Q950 448 958 476 M954 476 Q962 442 972 476" stroke="#73692A" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <path d="M1062 516 Q1068 484 1076 516 M1072 516 Q1080 478 1090 516" stroke="#7E6B2C" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+          <path d="M1192 508 Q1198 478 1206 508 M1204 508 Q1212 470 1222 508" stroke="#86722E" stroke-width="3.2" stroke-linecap="round" fill="none"/>
           <path d="M1368 514 Q1374 476 1384 514 M1380 514 Q1390 470 1400 514" stroke="#7E6B2C" stroke-width="4" stroke-linecap="round" fill="none"/>
         </g>
-        <!-- Soft shrub clusters -->
-        <g opacity="0.9">
+
+        <!-- Aloe / agave rosettes & flowering savanna shrubs -->
+        <g opacity="0.94">
           <ellipse cx="78" cy="404" rx="34" ry="15" fill="#7D8F43"/>
           <ellipse cx="104" cy="408" rx="22" ry="11" fill="#687B36"/>
+          <circle cx="70" cy="396" r="4" fill="#F29E4C"/><circle cx="88" cy="400" r="3.4" fill="#FFD166"/>
+
+          <!-- Aloe rosette near hero acacia -->
+          <path d="M192 414 Q174 390 162 400 Q180 404 188 416 M192 414 Q190 382 198 378 Q200 398 196 416 M196 414 Q212 388 226 398 Q210 406 200 416" fill="#5D844C"/>
+          <!-- Aloe rosette near Kopje boulders -->
+          <path d="M416 412 Q400 390 388 398 Q404 404 412 414 M416 412 Q414 382 422 378 Q424 398 420 414 M420 412 Q436 390 448 398 Q432 406 424 414" fill="#557C45"/>
+
+          <!-- Midground flowering shrub -->
+          <ellipse cx="564" cy="422" rx="28" ry="12" fill="#74883E"/>
+          <ellipse cx="584" cy="426" rx="18" ry="9" fill="#5E7332"/>
+          <circle cx="556" cy="416" r="3.6" fill="#F08A5D"/><circle cx="574" cy="418" r="3" fill="#FFD166"/>
+
+          <!-- Right shrub clusters & wildflowers -->
+          <ellipse cx="1248" cy="472" rx="24" ry="10" fill="#70843B"/>
+          <circle cx="1240" cy="466" r="3.2" fill="#FFD166"/><circle cx="1256" cy="468" r="3" fill="#F29E4C"/>
           <ellipse cx="1312" cy="456" rx="26" ry="12" fill="#76893F"/>
           <ellipse cx="1334" cy="460" rx="18" ry="9" fill="#637632"/>
+          <circle cx="1316" cy="449" r="3.5" fill="#F29E4C"/>
+          <ellipse cx="1396" cy="430" rx="28" ry="12" fill="#6B7E38"/>
+          <circle cx="1386" cy="422" r="3.6" fill="#FFD166"/>
         </g>
       </svg>
 
@@ -1162,6 +1244,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=37"></script>
+  <script type="module" src="js/app.js?v=38"></script>
 </body>
 </html>

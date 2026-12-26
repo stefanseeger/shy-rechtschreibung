@@ -326,17 +326,67 @@ export const THEME_BACKDROPS = {
       <circle cx="1180" cy="296" r="8"/><circle cx="1198" cy="244" r="5"/><circle cx="1172" cy="192" r="6.5"/>
       <circle cx="720" cy="220" r="5.5"/><circle cx="736" cy="172" r="3.5"/>
     </g>
-    <!-- Underwater rock arches & seagrass meadows -->
+    <!-- Underwater rock arches & sandy floor -->
     <path d="M0 370 Q280 318 580 358 T1160 338 T1440 364 L1440 465 L0 465Z" fill="#0E4A73" opacity="0.72"/>
     <path d="M0 408 Q360 378 720 404 T1440 392 L1440 540 L0 540Z" fill="url(#uw-sand)"/>
-    <!-- Left lush kelp forest & sea anemones -->
-    <g>
-      <path d="M96 420 Q80 342 104 268 Q120 218 98 172" stroke="#1F8A68" stroke-width="11" stroke-linecap="round" fill="none"/>
-      <path d="M132 422 Q152 348 128 278 Q112 228 138 188" stroke="#2CA67D" stroke-width="10" stroke-linecap="round" fill="none"/>
-      <path d="M168 420 Q154 360 172 302" stroke="#39BA8E" stroke-width="8" stroke-linecap="round" fill="none"/>
-      <ellipse cx="222" cy="406" rx="34" ry="16" fill="#F27A68"/>
-      <ellipse cx="268" cy="414" rx="24" ry="12" fill="#F7B844"/>
+
+    <!-- Seabed rock formations & mossy boulders -->
+    <g class="scenery-rocks">
+      <!-- Left reef outcrop -->
+      <path d="M208 424 Q226 364 274 358 Q314 352 338 394 L350 424 Z" fill="#2A5B75"/>
+      <path d="M224 388 Q254 360 296 366 Q304 374 282 384 Q248 386 224 388 Z" fill="#3D7B91" opacity="0.72"/>
+      <ellipse cx="322" cy="422" rx="28" ry="13" fill="#214B63"/>
+      <!-- Midground mossy stone arch & boulders -->
+      <path d="M614 426 Q642 362 694 366 Q734 370 756 426 Z" fill="#24536C"/>
+      <path d="M634 426 Q664 382 696 386 Q718 390 732 426 Z" fill="#0E5685" opacity="0.68"/>
+      <path d="M634 386 Q668 362 710 370 Q704 379 634 386 Z" fill="#2F8E79" opacity="0.7"/>
+      <ellipse cx="752" cy="426" rx="26" ry="12" fill="#2E647D"/>
+      <!-- Right rocky shelf behind treasure chest -->
+      <path d="M1042 424 Q1066 372 1118 370 Q1172 368 1222 388 L1246 426 Z" fill="#26546C"/>
+      <path d="M1066 388 Q1112 370 1168 378 Q1142 390 1066 388 Z" fill="#3B7991" opacity="0.68"/>
     </g>
+
+    <!-- Lush swaying kelp forests (left, mid-left & far right) -->
+    <g class="kelp-sway">
+      <path d="M56 436 Q42 356 64 276 Q80 220 58 168" stroke="#187358" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <path d="M56 350 Q30 338 26 318 M62 292 Q88 282 96 260 M60 232 Q36 220 34 198" stroke="#289C76" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+      <path d="M96 424 Q80 342 104 268 Q120 218 98 172" stroke="#1F8A68" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <path d="M96 340 Q122 328 128 306 M102 278 Q78 266 74 246" stroke="#30AD83" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M132 424 Q152 348 128 278 Q112 228 138 188" stroke="#2CA67D" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <path d="M168 424 Q154 360 172 302 Q184 260 168 232" stroke="#39BA8E" stroke-width="8.5" stroke-linecap="round" fill="none"/>
+      <path d="M204 426 Q216 376 202 332" stroke="#2EA67D" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+    </g>
+    <g class="kelp-sway">
+      <path d="M372 428 Q358 372 378 320 Q390 284 374 252" stroke="#208C6A" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <path d="M406 430 Q420 378 402 332" stroke="#32B086" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+      <path d="M376 346 Q400 334 406 314 M372 300 Q348 288 346 270" stroke="#3BC095" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+    </g>
+    <g class="kelp-sway">
+      <path d="M1302 436 Q1286 358 1308 286 Q1322 232 1302 184" stroke="#1C8061" stroke-width="10.5" stroke-linecap="round" fill="none"/>
+      <path d="M1340 438 Q1358 360 1334 290 Q1320 242 1344 198" stroke="#2CA67D" stroke-width="9.5" stroke-linecap="round" fill="none"/>
+      <path d="M1382 440 Q1368 374 1388 314 Q1400 274 1384 242" stroke="#39BA8E" stroke-width="8.5" stroke-linecap="round" fill="none"/>
+      <path d="M1304 338 Q1278 326 1274 306 M1340 318 Q1366 306 1370 286" stroke="#3BC095" stroke-width="6" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- Swaying seagrass meadows across the seafloor -->
+    <g class="grass-sway">
+      <path d="M292 438 Q284 406 296 382 M306 440 Q314 402 302 376 M320 442 Q328 412 318 390" stroke="#2FA37A" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <path d="M460 448 Q452 414 466 392 M474 448 Q484 410 472 384 M488 448 Q496 420 488 398 M512 452 Q504 422 518 398" stroke="#28946E" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <path d="M674 464 Q664 430 676 404 M690 464 Q702 428 690 400 M710 464 Q720 434 712 412" stroke="#34AF84" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <path d="M810 454 Q802 422 814 398 M826 454 Q836 418 824 392 M842 454 Q852 426 842 404 M864 452 Q874 422 864 400" stroke="#28946E" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <path d="M966 444 Q958 412 970 388 M982 444 Q992 408 980 382 M998 444 Q1008 416 998 396" stroke="#34AF84" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <path d="M1344 466 Q1336 434 1348 410 M1360 466 Q1370 430 1358 406 M1396 468 Q1406 434 1396 412" stroke="#2CA077" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- Colorful sea anemones & fan corals -->
+    <g>
+      <ellipse cx="222" cy="408" rx="34" ry="16" fill="#F27A68"/>
+      <ellipse cx="268" cy="416" rx="24" ry="12" fill="#F7B844"/>
+      <path d="M560 436 V390 M560 412 Q540 400 536 382 M560 406 Q582 394 586 376" stroke="#E86FA0" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M926 426 Q914 392 930 374 Q946 392 934 426" stroke="#FF926B" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <ellipse cx="1032" cy="422" rx="26" ry="12" fill="#F27A68"/>
+    </g>
+
     <!-- Right cozy sunken treasure chest & glowing pearl shells -->
     <g>
       <rect x="1116" y="388" width="76" height="44" rx="8" fill="#8C582B" stroke="#5A3616" stroke-width="3"/>
@@ -389,20 +439,86 @@ export const THEME_BACKDROPS = {
     <!-- Snow hills -->
     <path d="M0 332 Q320 296 660 326 T1440 318 L1440 540 L0 540Z" fill="url(#arc-ice)"/>
     <path d="M0 426 Q380 398 760 426 T1440 412 L1440 540 L0 540Z" fill="#D5ECF7" opacity="0.72"/>
+
+    <!-- Snow-dusted dwarf Arctic spruce / pine clusters -->
+    <g class="plant-sway-slow">
+      <!-- Left ridge pines -->
+      <rect x="330" y="330" width="7" height="18" fill="#52463E"/>
+      <polygon points="310,332 333.5,274 357,332" fill="#2E5D66"/>
+      <polygon points="320,300 333.5,274 347,300" fill="#F0FAFF"/>
+      <rect x="364" y="336" width="6" height="16" fill="#52463E"/>
+      <polygon points="348,338 367,292 386,338" fill="#356B75"/>
+      <polygon points="356,314 367,292 378,314" fill="#F2FBFF"/>
+      <!-- Center-right pines -->
+      <rect x="706" y="326" width="7" height="18" fill="#52463E"/>
+      <polygon points="688,328 709.5,272 731,328" fill="#2D5C66"/>
+      <polygon points="698,298 709.5,272 721,298" fill="#F0FAFF"/>
+      <rect x="734" y="332" width="6" height="14" fill="#52463E"/>
+      <polygon points="719,334 737,290 755,334" fill="#376E78"/>
+      <polygon points="727,310 737,290 747,310" fill="#F2FBFF"/>
+      <!-- Right shore pines -->
+      <rect x="1296" y="346" width="8" height="20" fill="#52463E"/>
+      <polygon points="1272,348 1300,278 1328,348" fill="#295660"/>
+      <polygon points="1285,310 1300,278 1315,310" fill="#F0FAFF"/>
+      <rect x="1340" y="354" width="7" height="18" fill="#52463E"/>
+      <polygon points="1320,356 1343.5,296 1367,356" fill="#336973"/>
+      <polygon points="1331,322 1343.5,296 1356,322" fill="#F4FBFF"/>
+    </g>
+
+    <!-- Polar granite rocks & snow-capped boulders -->
+    <g class="scenery-rocks">
+      <!-- Left midground rock outcrop -->
+      <path d="M358 398 Q376 352 422 350 Q456 348 470 398 Z" fill="#53687D"/>
+      <path d="M372 370 Q398 348 440 354 Q432 364 372 370 Z" fill="#F4FBFF"/>
+      <ellipse cx="458" cy="398" rx="22" ry="11" fill="#435669"/>
+      <path d="M442 392 Q458 384 474 392 Z" fill="#EEF8FD"/>
+
+      <!-- Center-right ridge boulders -->
+      <path d="M846 392 Q866 352 908 352 Q942 354 956 392 Z" fill="#50657A"/>
+      <path d="M862 368 Q892 348 930 356 Q924 366 862 368 Z" fill="#F2FAFE"/>
+      <ellipse cx="836" cy="396" rx="20" ry="10" fill="#63788D"/>
+
+      <!-- Foreground shoreline rocks -->
+      <path d="M972 440 Q986 414 1014 416 Q1034 418 1038 440 Z" fill="#4B6075"/>
+      <path d="M984 422 Q1004 412 1024 418 Z" fill="#F4FBFF"/>
+      <path d="M1274 468 Q1290 436 1326 438 Q1350 440 1356 468 Z" fill="#4D6277"/>
+      <path d="M1288 446 Q1312 434 1340 442 Z" fill="#F4FBFF"/>
+    </g>
+
     <!-- Arctic icy lagoon (right wateringHole zone) -->
     <ellipse cx="1155" cy="434" rx="205" ry="44" fill="#A6CEE3"/>
     <ellipse cx="1158" cy="432" rx="184" ry="34" fill="url(#arc-water)"/>
     <ellipse cx="1108" cy="428" rx="46" ry="11" fill="#F2FAFE" opacity="0.9"/>
     <ellipse cx="1238" cy="440" rx="34" ry="8" fill="#E8F6FC" opacity="0.85"/>
+
+    <!-- Frosted reeds poking through snow by the lagoon -->
+    <g class="grass-sway">
+      <path d="M966 446 Q962 418 960 398 M978 446 Q982 416 986 394 M990 444 Q996 422 1002 406" stroke="#6E95A0" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <path d="M1326 456 Q1322 428 1318 408 M1338 456 Q1344 424 1348 402 M1352 456 Q1358 432 1364 414" stroke="#6E95A0" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+    </g>
+
     <!-- Hero Iceberg / Glacial Arch (left acaciaTree zone) -->
     <g>
       <path d="M40 396 L112 224 L184 252 L248 206 L312 318 L344 396 Z" fill="#E9F7FD"/>
       <path d="M112 224 L168 396 L40 396 Z" fill="#C9E5F4"/>
       <path d="M248 206 L278 396 L344 396 L312 318 Z" fill="#B5D9EE"/>
     </g>
-    <!-- Snow mounds & frost crystals -->
-    <ellipse cx="86" cy="412" rx="54" ry="16" fill="#FFFFFF" opacity="0.85"/>
-    <ellipse cx="1324" cy="466" rx="48" ry="14" fill="#FFFFFF" opacity="0.8"/>
+
+    <!-- Hardy tundra berry bushes & snow mounds -->
+    <g>
+      <ellipse cx="86" cy="412" rx="54" ry="16" fill="#FFFFFF" opacity="0.85"/>
+      <ellipse cx="78" cy="414" rx="22" ry="10" fill="#4C7A74"/>
+      <circle cx="70" cy="410" r="2.8" fill="#E05B5B"/><circle cx="86" cy="412" r="2.6" fill="#5CA4D6"/>
+      <ellipse cx="236" cy="412" rx="20" ry="9" fill="#51807A"/>
+      <circle cx="230" cy="408" r="2.5" fill="#E05B5B"/><circle cx="242" cy="410" r="2.4" fill="#5CA4D6"/>
+      <ellipse cx="534" cy="442" rx="24" ry="10" fill="#4A7772"/>
+      <circle cx="526" cy="438" r="2.6" fill="#E05B5B"/><circle cx="542" cy="440" r="2.6" fill="#5CA4D6"/>
+      <ellipse cx="868" cy="448" rx="20" ry="9" fill="#53827B"/>
+      <circle cx="862" cy="444" r="2.5" fill="#E05B5B"/>
+      <ellipse cx="1324" cy="466" rx="48" ry="14" fill="#FFFFFF" opacity="0.8"/>
+      <ellipse cx="1352" cy="472" rx="22" ry="10" fill="#487570"/>
+      <circle cx="1344" cy="468" r="2.6" fill="#E05B5B"/><circle cx="1360" cy="470" r="2.4" fill="#5CA4D6"/>
+    </g>
   `,
 
   rainforest: `
@@ -430,12 +546,49 @@ export const THEME_BACKDROPS = {
     <polygon points="560,0 670,0 790,380 620,380" fill="#FFF7C8" opacity="0.12"/>
     <!-- Misty jungle hills -->
     <path d="M0 306 Q260 225 540 276 T1080 258 T1440 288 L1440 400 L0 400Z" fill="#43805B" opacity="0.72"/>
+    <!-- Misty midground jungle palms -->
+    <g opacity="0.62">
+      <path d="M482 326 Q474 282 486 244" stroke="#366348" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M486 244 Q456 232 440 248 M486 244 Q472 218 456 222 M486 244 Q514 224 532 242 M486 244 Q508 240 520 258" stroke="#33754C" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <path d="M838 318 Q846 276 836 240" stroke="#366348" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M836 240 Q808 228 794 244 M836 240 Q824 214 810 218 M836 240 Q864 220 882 238" stroke="#33754C" stroke-width="7" stroke-linecap="round" fill="none"/>
+    </g>
     <path d="M0 342 Q350 296 710 330 T1440 316 L1440 540 L0 540Z" fill="url(#rf-ground)"/>
+
     <!-- Waterfall feeding tropical river (right wateringHole zone) -->
     <path d="M1215 268 Q1230 345 1218 418 L1264 418 Q1272 345 1255 268Z" fill="#B5EFEF" opacity="0.65"/>
     <ellipse cx="1158" cy="434" rx="196" ry="38" fill="#2A5E3B" opacity="0.6"/>
     <ellipse cx="1158" cy="432" rx="174" ry="30" fill="url(#rf-water)"/>
     <ellipse cx="1238" cy="420" rx="34" ry="9" fill="#E3FAFA" opacity="0.75" class="water-shimmer"/>
+
+    <!-- Floating lily pads & lotus blossoms -->
+    <g>
+      <ellipse cx="1046" cy="436" rx="16" ry="6" fill="#469948"/>
+      <circle cx="1048" cy="432" r="4" fill="#FF8FA3"/>
+      <ellipse cx="1112" cy="442" rx="19" ry="7" fill="#3D8A40"/>
+      <ellipse cx="1192" cy="438" rx="15" ry="5.5" fill="#4BA14D"/>
+      <circle cx="1194" cy="434" r="3.6" fill="#FFF0F3"/>
+    </g>
+
+    <!-- Moss-draped jungle boulders & river stones -->
+    <g class="scenery-rocks">
+      <!-- Mid-left mossy rock formation -->
+      <path d="M366 408 Q384 360 428 358 Q462 356 476 408 Z" fill="#4C5950"/>
+      <path d="M380 374 Q408 352 448 360 Q438 370 380 374 Z" fill="#4C9A46"/>
+      <ellipse cx="464" cy="408" rx="22" ry="11" fill="#3D4A42"/>
+      <ellipse cx="460" cy="401" rx="14" ry="4.5" fill="#52A34B"/>
+
+      <!-- Waterfall base boulders -->
+      <path d="M1170 422 Q1186 382 1218 384 Q1238 386 1244 422 Z" fill="#4B574F"/>
+      <path d="M1180 392 Q1204 380 1228 388 Z" fill="#4C9A46"/>
+      <path d="M1254 424 Q1270 386 1298 388 Q1314 392 1318 424 Z" fill="#3F4B43"/>
+      <path d="M1264 394 Q1286 384 1304 392 Z" fill="#54A84D"/>
+
+      <!-- Foreground stream stones -->
+      <path d="M956 456 Q970 432 998 434 Q1018 436 1022 456 Z" fill="#525E55"/>
+      <path d="M968 438 Q988 430 1008 436 Z" fill="#56A84E"/>
+    </g>
+
     <!-- Giant Kapok Jungle Tree & Hanging Vines (left acaciaTree zone) -->
     <g>
       <path d="M138 408 C144 335 148 270 144 218 L188 218 C184 270 190 335 204 408Z" fill="#5A3D28"/>
@@ -443,14 +596,31 @@ export const THEME_BACKDROPS = {
       <ellipse cx="220" cy="196" rx="115" ry="44" fill="#378244"/>
       <ellipse cx="168" cy="176" rx="95" ry="34" fill="#4D9C52"/>
       <!-- Hanging lianas -->
-      <path d="M95 230 Q82 290 96 346 M260 226 Q278 282 262 342" stroke="#3D783B" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M95 230 Q82 290 96 346 M260 226 Q278 282 262 342 M302 220 Q314 268 302 318" stroke="#3D783B" stroke-width="4" stroke-linecap="round" fill="none"/>
     </g>
-    <!-- Tropical broad leaves & colorful jungle flowers -->
+
+    <!-- Right-side jungle palm & canopy cluster -->
+    <g class="plant-sway-slow">
+      <path d="M1368 424 Q1380 338 1356 246" stroke="#5E4029" stroke-width="12" stroke-linecap="round" fill="none"/>
+      <path d="M1356 246 Q1306 218 1272 252 M1356 246 Q1322 198 1292 204 M1356 246 Q1398 202 1432 232 M1356 246 Q1396 238 1424 272" stroke="#2D7E3F" stroke-width="12" stroke-linecap="round" fill="none"/>
+      <ellipse cx="1398" cy="206" rx="68" ry="26" fill="#286634"/>
+    </g>
+
+    <!-- Broad Monstera/banana leaves, arching ferns & colorful jungle flowers -->
+    <g class="plant-sway-slow">
+      <path d="M62 478 Q38 430 68 394 Q92 426 78 478 M76 478 Q106 436 138 416 Q132 456 92 478" fill="#2F7D3E"/>
+      <path d="M292 486 Q272 444 300 416 Q320 444 308 486 M308 486 Q334 452 360 434 Q354 466 320 486" fill="#378C46"/>
+      <path d="M642 496 Q622 456 648 426 Q668 454 656 496 M656 496 Q682 462 708 446 Q702 476 668 496" fill="#2B733A"/>
+      <path d="M1336 492 Q1312 444 1344 412 Q1368 444 1352 492 M1352 492 Q1382 448 1412 428 Q1404 468 1364 492" fill="#2E7C3E"/>
+    </g>
     <g>
       <ellipse cx="78" cy="410" rx="44" ry="18" fill="#2C7038"/>
       <ellipse cx="1340" cy="460" rx="46" ry="18" fill="#2C7038"/>
       <circle cx="96" cy="402" r="7" fill="#FF6F61"/><circle cx="1325" cy="452" r="7" fill="#FFD166"/>
       <circle cx="62" cy="416" r="5.5" fill="#FFD166"/>
+      <circle cx="304" cy="442" r="6" fill="#FF6F61"/><circle cx="326" cy="452" r="5" fill="#E07BE0"/>
+      <circle cx="654" cy="454" r="5.5" fill="#FFD166"/><circle cx="676" cy="466" r="5" fill="#FF6F61"/>
+      <circle cx="1376" cy="448" r="6" fill="#E07BE0"/>
     </g>
   `,
 
@@ -492,10 +662,55 @@ export const THEME_BACKDROPS = {
     <!-- Rolling woodland meadow -->
     <path d="M0 342 Q350 314 700 338 T1440 328 L1440 540 L0 540Z" fill="url(#for-meadow)"/>
     <path d="M0 444 Q380 420 760 446 T1440 434 L1440 540 L0 540Z" fill="#537A37" opacity="0.55"/>
+
+    <!-- Silver Birch Tree (mid-left) & Right spruce cluster -->
+    <g class="plant-sway-slow">
+      <rect x="330" y="250" width="12" height="122" rx="4" fill="#F2F0EA"/>
+      <path d="M330 274 H338 M334 302 H342 M330 330 H337 M335 352 H342" stroke="#5A5854" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="322" cy="242" r="28" fill="#6DA34B"/>
+      <circle cx="350" cy="236" r="26" fill="#7FB55B"/>
+      <circle cx="336" cy="214" r="30" fill="#8CC266"/>
+    </g>
+    <g class="plant-sway-slow">
+      <rect x="1324" y="318" width="10" height="46" fill="#63452C"/>
+      <polygon points="1294,328 1329,254 1364,328" fill="#3D6B3B"/>
+      <polygon points="1302,292 1329,232 1356,292" fill="#497D45"/>
+      <rect x="1372" y="328" width="10" height="42" fill="#63452C"/>
+      <polygon points="1346,336 1377,268 1408,336" fill="#376235"/>
+      <polygon points="1354,304 1377,246 1400,304" fill="#467843"/>
+    </g>
+
+    <!-- Mossy woodland granite boulders & river rocks -->
+    <g class="scenery-rocks">
+      <!-- Boulders near oak tree roots -->
+      <path d="M248 408 Q264 374 298 374 Q324 376 334 408 Z" fill="#787F76"/>
+      <path d="M260 384 Q284 370 314 378 Q304 386 260 384 Z" fill="#5D9142"/>
+      <ellipse cx="328" cy="408" rx="18" ry="9" fill="#616860"/>
+      <!-- Mid-meadow mossy rock cluster -->
+      <path d="M632 426 Q652 382 690 384 Q718 386 726 426 Z" fill="#7E847C"/>
+      <path d="M648 394 Q676 378 708 388 Q700 398 648 394 Z" fill="#629947"/>
+      <ellipse cx="624" cy="426" rx="16" ry="8" fill="#686F67"/>
+      <!-- Pond shoreline rocks -->
+      <path d="M972 442 Q986 416 1012 418 Q1030 420 1034 442 Z" fill="#767D75"/>
+      <path d="M982 424 Q1002 414 1020 420 Z" fill="#5D9142"/>
+      <path d="M1288 450 Q1302 426 1328 428 Q1344 430 1348 450 Z" fill="#6E756D"/>
+    </g>
+
     <!-- Clear forest pond (right wateringHole zone) -->
     <ellipse cx="1158" cy="434" rx="192" ry="38" fill="#5B7842" opacity="0.55"/>
     <ellipse cx="1158" cy="432" rx="172" ry="30" fill="url(#for-stream)"/>
     <ellipse cx="1136" cy="426" rx="88" ry="10" fill="#CBEBF4" opacity="0.45" class="water-shimmer"/>
+    <!-- Pond cattails & lily pads -->
+    <g>
+      <ellipse cx="1058" cy="438" rx="15" ry="5.5" fill="#4E8F43"/>
+      <ellipse cx="1196" cy="442" rx="17" ry="6" fill="#44823A"/>
+      <g class="plant-sway-slow">
+        <path d="M998 446 Q994 416 990 394 M1010 446 Q1014 414 1018 390" stroke="#4D7834" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+        <ellipse cx="990" cy="394" rx="3.8" ry="8.5" fill="#6D4325"/>
+        <ellipse cx="1018" cy="390" rx="3.8" ry="9" fill="#6D4325"/>
+      </g>
+    </g>
+
     <!-- Hero Oak Tree (left acaciaTree zone) -->
     <g>
       <ellipse cx="176" cy="396" rx="112" ry="16" fill="#3B5926" opacity="0.32"/>
@@ -505,11 +720,27 @@ export const THEME_BACKDROPS = {
       <circle cx="242" cy="226" r="54" fill="#4E7D3A"/>
       <circle cx="174" cy="182" r="46" fill="#77AD53" opacity="0.55"/>
     </g>
-    <!-- Cute woodland ferns & red-cap toadstools -->
+
+    <!-- Woodland ferns, berry bushes, wildflowers & red-cap toadstools -->
+    <g class="plant-sway-slow">
+      <path d="M56 468 Q40 432 62 406 M58 468 Q76 436 86 414 M222 464 Q206 430 228 408 M224 464 Q242 436 254 416" stroke="#467A34" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <path d="M472 486 Q456 452 478 428 M474 486 Q492 456 504 436 M762 490 Q746 456 768 432 M764 490 Q782 460 794 440" stroke="#4C8239" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <path d="M1264 492 Q1248 456 1270 432 M1266 492 Q1284 460 1296 440 M1374 486 Q1358 448 1382 422 M1376 486 Q1396 452 1408 430" stroke="#3F702E" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    </g>
     <g>
+      <!-- Toadstools -->
       <rect x="82" y="408" width="6" height="10" rx="2" fill="#FFF4E0"/>
       <path d="M74 410 Q85 397 96 410Z" fill="#D94B3D"/>
       <circle cx="82" cy="405" r="1.5" fill="#FFFFFF"/><circle cx="89" cy="406" r="1.5" fill="#FFFFFF"/>
+      <rect x="278" y="420" width="5" height="9" rx="2" fill="#FFF4E0"/>
+      <path d="M271 422 Q280.5 411 290 422Z" fill="#D94B3D"/>
+      <circle cx="278" cy="418" r="1.3" fill="#FFFFFF"/>
+      <!-- Wildflowers (daisies, buttercups, bluebells) -->
+      <circle cx="136" cy="458" r="4" fill="#FFFDF5"/><circle cx="152" cy="466" r="3.6" fill="#FFD166"/>
+      <circle cx="426" cy="456" r="3.8" fill="#70B5F9"/><circle cx="442" cy="462" r="3.6" fill="#FFFDF5"/>
+      <circle cx="584" cy="472" r="4" fill="#FFD166"/><circle cx="602" cy="466" r="3.5" fill="#FFFDF5"/>
+      <circle cx="888" cy="466" r="3.8" fill="#70B5F9"/><circle cx="908" cy="472" r="4" fill="#FFD166"/>
+      <circle cx="1340" cy="476" r="3.8" fill="#FFFDF5"/>
     </g>
   `,
 
@@ -544,16 +775,70 @@ export const THEME_BACKDROPS = {
     <!-- Sweeping golden dunes -->
     <path d="M0 326 Q280 264 580 314 T1180 296 T1440 320 L1440 430 L0 430Z" fill="url(#des-dune-far)"/>
     <path d="M0 356 Q340 316 690 350 T1440 338 L1440 540 L0 540Z" fill="url(#des-dune-front)"/>
+
+    <!-- Red-ochre sandstone boulders & desert arch -->
+    <g class="scenery-rocks">
+      <!-- Mid-left sandstone rock cluster -->
+      <path d="M322 406 Q340 354 388 352 Q426 350 444 406 Z" fill="#B86B40"/>
+      <path d="M338 370 Q368 348 412 356 Q400 368 338 370 Z" fill="#DC8F5A" opacity="0.74"/>
+      <ellipse cx="436" cy="406" rx="22" ry="11" fill="#9E5631"/>
+
+      <!-- Center-right sculpted desert arch / hoodoo -->
+      <path d="M792 404 Q818 334 860 336 Q896 338 910 404 Z" fill="#B5683E"/>
+      <path d="M820 404 Q842 362 862 364 Q878 366 888 404 Z" fill="#E6A866" opacity="0.82"/>
+      <path d="M812 354 Q846 334 886 344 Q876 356 812 354 Z" fill="#DC8F5A" opacity="0.7"/>
+
+      <!-- Foreground accent sandstone rocks -->
+      <path d="M548 492 Q562 466 590 468 Q610 470 614 492 Z" fill="#A96038"/>
+      <ellipse cx="576" cy="474" rx="14" ry="4" fill="#D58A55" opacity="0.65"/>
+      <path d="M1252 496 Q1268 470 1298 472 Q1320 474 1326 496 Z" fill="#A65D36"/>
+    </g>
+
     <!-- Shimmering Desert Oasis (right wateringHole zone) -->
     <ellipse cx="1158" cy="434" rx="194" ry="38" fill="#8FA855" opacity="0.58"/>
     <ellipse cx="1158" cy="432" rx="170" ry="30" fill="url(#des-oasis)"/>
     <ellipse cx="1136" cy="426" rx="84" ry="10" fill="#B8F0F0" opacity="0.48" class="water-shimmer"/>
-    <!-- Hero Date Palms & Desert Rock (left acaciaTree zone) -->
+
+    <!-- Oasis Date Palm Grove & reeds -->
+    <g class="plant-sway-slow">
+      <path d="M992 430 Q978 352 998 286" stroke="#855832" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <path d="M998 286 Q952 264 924 294 M998 286 Q970 248 946 254 M998 286 Q1040 250 1068 282 M998 286 Q1034 280 1054 310" stroke="#4D843C" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <path d="M1292 426 Q1306 356 1288 294" stroke="#7D522E" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <path d="M1288 294 Q1246 274 1222 302 M1288 294 Q1264 258 1242 264 M1288 294 Q1328 260 1354 290 M1288 294 Q1322 288 1340 314" stroke="#467A36" stroke-width="10" stroke-linecap="round" fill="none"/>
+    </g>
+    <g class="grass-sway">
+      <path d="M1018 446 Q1014 422 1012 406 M1030 446 Q1034 420 1038 402 M1268 446 Q1264 422 1262 404 M1280 446 Q1286 420 1290 400" stroke="#628C43" stroke-width="3" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- Hero Date Palm & Saguaro Cacti -->
     <g>
       <path d="M168 396 Q156 310 176 232" stroke="#8A5D36" stroke-width="14" stroke-linecap="round" fill="none"/>
       <path d="M176 232 Q122 206 86 242 M176 232 Q144 186 112 194 M176 232 Q226 190 268 228 M176 232 Q216 226 248 264" stroke="#4D843C" stroke-width="14" stroke-linecap="round" fill="none"/>
-      <!-- Saguaro cactus silhouette -->
+      <!-- Saguaro cacti -->
       <path d="M1344 374 V268 M1344 326 H1320 V294 M1344 312 H1368 V284" stroke="#538243" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M420 398 V324 M420 364 H402 V340 M420 356 H438 V336" stroke="#4C7A3D" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+
+    <!-- Flowering prickly-pear, barrel cacti, agave rosettes & dry desert grass -->
+    <g>
+      <!-- Prickly-pear clusters -->
+      <ellipse cx="246" cy="412" rx="14" ry="18" fill="#5B8C46"/><ellipse cx="264" cy="404" rx="11" ry="14" fill="#679B50"/>
+      <circle cx="246" cy="393" r="4" fill="#FF7B9C"/><circle cx="266" cy="390" r="3.5" fill="#FFD166"/>
+      <ellipse cx="642" cy="442" rx="13" ry="17" fill="#5B8C46"/><ellipse cx="658" cy="434" rx="10" ry="13" fill="#679B50"/>
+      <circle cx="642" cy="424" r="3.8" fill="#FFD166"/>
+      <ellipse cx="910" cy="446" rx="12" ry="16" fill="#568542"/>
+      <circle cx="910" cy="429" r="3.6" fill="#FF7B9C"/>
+      <!-- Barrel cacti -->
+      <ellipse cx="492" cy="434" rx="14" ry="13" fill="#4D7A3C"/><circle cx="492" cy="420" r="3.2" fill="#FFD166"/>
+      <ellipse cx="1234" cy="480" rx="13" ry="12" fill="#4D7A3C"/><circle cx="1234" cy="467" r="3" fill="#FF7B9C"/>
+      <!-- Agave rosette -->
+      <path d="M114 432 Q94 406 82 418 Q100 422 110 434 M114 432 Q112 398 122 394 Q124 414 118 434 M118 432 Q136 406 150 416 Q132 424 122 434" fill="#5F8B52"/>
+    </g>
+    <g class="grass-sway">
+      <path d="M62 492 Q68 464 76 492 M72 492 Q80 458 88 492" stroke="#A68C3F" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M358 486 Q364 460 372 486 M368 486 Q376 454 384 486" stroke="#A68C3F" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M746 496 Q752 468 760 496 M756 496 Q764 462 772 496" stroke="#A68C3F" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M1374 494 Q1380 466 1388 494 M1384 494 Q1392 460 1400 494" stroke="#A68C3F" stroke-width="3" stroke-linecap="round" fill="none"/>
     </g>
   `,
 
@@ -586,19 +871,55 @@ export const THEME_BACKDROPS = {
     <path d="M0 364 Q260 318 540 352 T1120 338 T1440 356 L1440 460 L0 460Z" fill="#176186" opacity="0.7"/>
     <!-- Sandy seafloor -->
     <path d="M0 404 Q360 374 720 400 T1440 388 L1440 540 L0 540Z" fill="url(#oc-sand)"/>
-    <!-- Hero Coral Garden & Kelp (left acaciaTree zone) -->
-    <g>
-      <path d="M110 410 Q96 340 116 276 Q130 232 112 192" stroke="#2D8F68" stroke-width="10" stroke-linecap="round" fill="none"/>
+
+    <!-- Layered limestone & volcanic reef rocks -->
+    <g class="scenery-rocks">
+      <path d="M156 418 Q182 360 238 358 Q282 356 308 416 Z" fill="#316178"/>
+      <path d="M178 378 Q216 356 266 364 Q246 378 178 378 Z" fill="#4B8CA3" opacity="0.72"/>
+      <path d="M590 422 Q616 368 662 368 Q700 368 720 422 Z" fill="#2A586E"/>
+      <path d="M610 384 Q644 364 686 372 Q668 384 610 384 Z" fill="#3D7F96" opacity="0.7"/>
+      <path d="M998 424 Q1022 374 1068 376 Q1104 378 1118 424 Z" fill="#2F6078"/>
+      <path d="M1268 426 Q1290 374 1336 376 Q1362 378 1376 426 Z" fill="#285369"/>
+    </g>
+
+    <!-- Tall swaying kelp ribbons (left & far right) -->
+    <g class="kelp-sway">
+      <path d="M62 426 Q46 346 68 272 Q82 222 62 178" stroke="#228562" stroke-width="10.5" stroke-linecap="round" fill="none"/>
+      <path d="M110 412 Q96 340 116 276 Q130 232 112 192" stroke="#2D8F68" stroke-width="10" stroke-linecap="round" fill="none"/>
       <path d="M142 414 Q158 346 138 286 Q126 244 148 206" stroke="#3AA87B" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <path d="M64 330 Q40 318 36 296 M112 288 Q138 276 144 256" stroke="#3DBB8D" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+    </g>
+    <g class="kelp-sway">
+      <path d="M1364 432 Q1348 358 1368 292 Q1382 246 1364 202" stroke="#228562" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <path d="M1402 436 Q1418 368 1398 308" stroke="#34A176" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <path d="M1366 324 Q1342 312 1338 292 M1400 344 Q1422 332 1426 312" stroke="#3DBB8D" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- Swaying seagrass beds across the reef floor -->
+    <g class="grass-sway">
+      <path d="M316 440 Q308 408 320 384 M332 440 Q342 404 330 378 M348 440 Q358 412 348 390" stroke="#2FA37A" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <path d="M448 444 Q440 412 452 388 M464 444 Q474 408 462 382" stroke="#28946E" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+      <path d="M578 448 Q570 416 582 392 M734 452 Q726 420 738 396 M750 452 Q760 416 748 390" stroke="#34AF84" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <path d="M872 446 Q864 414 876 390 M888 446 Q898 410 886 384 M966 444 Q976 414 966 392" stroke="#28946E" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <path d="M1162 448 Q1154 416 1166 394 M1178 448 Q1188 414 1176 390 M1228 450 Q1238 420 1228 398" stroke="#34AF84" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- Hero Coral Garden (left acaciaTree zone) -->
+    <g>
       <!-- Pink & orange branching coral -->
       <path d="M196 410 V336 M196 368 Q170 352 164 326 M196 356 Q226 342 232 316" stroke="#F0736E" stroke-width="13" stroke-linecap="round" fill="none"/>
       <ellipse cx="254" cy="402" rx="34" ry="18" fill="#F2A541"/>
+      <!-- Mid-reef sea fans & tube sponges -->
+      <path d="M642 414 Q626 376 644 352 Q662 376 650 414" stroke="#FF926B" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <rect x="676" y="378" width="12" height="36" rx="6" fill="#F2B84B"/>
+      <rect x="692" y="388" width="10" height="26" rx="5" fill="#E09B38"/>
     </g>
     <!-- Right Reef Arch & Anemones (right wateringHole zone) -->
     <g>
       <path d="M1040 426 Q1160 358 1288 426" stroke="#3688A8" stroke-width="18" stroke-linecap="round" fill="none" opacity="0.65"/>
       <path d="M1292 418 V352 M1292 382 Q1268 368 1264 344 M1292 374 Q1318 362 1322 338" stroke="#E86FA0" stroke-width="11" stroke-linecap="round" fill="none"/>
       <ellipse cx="1032" cy="422" rx="28" ry="14" fill="#9A72D1"/>
+      <ellipse cx="1096" cy="424" rx="20" ry="10" fill="#F27A68"/>
     </g>
   `
 };

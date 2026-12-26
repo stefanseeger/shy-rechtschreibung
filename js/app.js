@@ -5,7 +5,7 @@
  */
 
 import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=18';
-import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=2';
+import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=3';
 import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=2';
 import {
   loadState,
@@ -23,7 +23,7 @@ import {
   recordDailyPractice
 } from './storage.js?v=22';
 import { audio } from './audio.js?v=9';
-import { SavannaEngine } from './savanna.js?v=11';
+import { SavannaEngine } from './savanna.js?v=12';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
