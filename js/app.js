@@ -1278,6 +1278,24 @@ function handleSpellingSubmit(event) {
   }
 }
 
+function recordAnimalInState(spawnedAnimal) {
+  if (!spawnedAnimal) return false;
+  if (!appState.animalCounts || typeof appState.animalCounts !== 'object') {
+    appState.animalCounts = {};
+  }
+  appState.animalCounts[spawnedAnimal.id] = (appState.animalCounts[spawnedAnimal.id] || 0) + 1;
+  const isNew = !appState.discoveredAnimals.includes(spawnedAnimal.id);
+  if (isNew) {
+    appState.discoveredAnimals.push(spawnedAnimal.id);
+    updateTierbuchBadge();
+  }
+  if (!appState.sceneAnimals || typeof appState.sceneAnimals !== 'object') {
+    appState.sceneAnimals = {};
+  }
+  appState.sceneAnimals[getActiveTheme().id] = savanna.getActiveAnimalIds();
+  return isNew;
+}
+
 function handleSuccess({ exactMatch, expected }) {
   hidePeek();
   awaitingNext = true;
@@ -1327,20 +1345,37 @@ function handleSuccess({ exactMatch, expected }) {
     `;
   }
 
-  // Advance cumulative animal unlock counter (configurable, not reset by mistakes!)
+  // Record daily practice first so Day 2+ daily-streak bonus animals can trigger immediately
+  const prevRank = getRankInfo(appState.totalPoints || 0);
+  const dailyKind = (currentTask.mode === 'sentences' || currentTask.mode === 'dictation') ? 'sentence' : 'word';
+  const dailyResult = recordDailyPractice(appState, { kind: dailyKind });
+  const grantsDailyStreakAnimal = dailyStreakOn && dailyResult.justCompletedGoal && dailyResult.dailyStreak >= 2;
+
+  // Advance cumulative animal unlock counter (configurable, not reset by mistakes or daily bonus animals!)
   const answersPerAnimal = getAnswersPerAnimal();
   const nextAnimalProgress = (Number(appState.animalProgress) || 0) + 1;
   const unlocksAnimalNow = nextAnimalProgress >= answersPerAnimal;
   appState.animalProgress = unlocksAnimalNow ? 0 : nextAnimalProgress;
 
-  // Only spawn & unlock an animal every 5 correct answers
+  // Spawn regular animal when cumulative answers threshold is reached
   let animal = null;
   let isNewDiscovery = false;
   if (unlocksAnimalNow) {
     animal = savanna.spawnAnimal(streak, appState.discoveredAnimals, {
       rarityGating: rarityGatingOn
     });
-    isNewDiscovery = !appState.discoveredAnimals.includes(animal.id);
+    isNewDiscovery = recordAnimalInState(animal);
+  }
+
+  // Spawn an additional bonus animal when completing the daily goal on Day 2+
+  let dailyBonusAnimal = null;
+  let isDailyAnimalNewDiscovery = false;
+  if (grantsDailyStreakAnimal) {
+    const dailyEffectiveStreak = Math.max(streak, dailyResult.dailyStreak);
+    dailyBonusAnimal = savanna.spawnAnimal(dailyEffectiveStreak, appState.discoveredAnimals, {
+      rarityGating: rarityGatingOn
+    });
+    isDailyAnimalNewDiscovery = recordAnimalInState(dailyBonusAnimal);
   }
 
   updateAnimalProgressDisplay({ unlocked: unlocksAnimalNow, animal });
@@ -1363,15 +1398,13 @@ function handleSuccess({ exactMatch, expected }) {
     }
   }
 
-  // Record daily practice & calculate encouraging Savanna points (saved in background even when hidden!)
-  const prevRank = getRankInfo(appState.totalPoints || 0);
-  const dailyKind = (currentTask.mode === 'sentences' || currentTask.mode === 'dictation') ? 'sentence' : 'word';
-  const dailyResult = recordDailyPractice(appState, { kind: dailyKind });
-
+  // Calculate encouraging Savanna points (saved in background even when hidden!)
+  const primaryAnimal = animal || dailyBonusAnimal;
   const pointsByRarity = { common: 10, uncommon: 20, rare: 35, legendary: 50 };
-  const basePoints = animal ? (pointsByRarity[animal.rarity] || 10) : 10;
+  const basePoints = primaryAnimal ? (pointsByRarity[primaryAnimal.rarity] || 10) : 10;
   const streakBonus = wordStreakOn ? (streak >= 8 ? 15 : (streak >= 5 ? 10 : (streak >= 3 ? 5 : 0))) : 0;
-  const discoveryBonus = isNewDiscovery ? 25 : 0;
+  const newDiscoveriesCount = (isNewDiscovery ? 1 : 0) + (isDailyAnimalNewDiscovery ? 1 : 0);
+  const discoveryBonus = newDiscoveriesCount * 25;
   const sentenceBonus = (currentTask.mode === 'sentences' || currentTask.mode === 'dictation') ? 10 : 0;
   const dictationCompleteBonus = dictationFinishedNow ? 25 : 0;
   const noHintBonus = !usedHelperOnCurrentTask ? 5 : 0;
@@ -1380,16 +1413,25 @@ function handleSuccess({ exactMatch, expected }) {
 
   const breakdownChips = [
     `<span class="points-chip total">+${earnedPoints} ⭐</span>`,
-    animal
-      ? `<span class="points-chip">${escapeHtml(animal.rarityLabel)} +${basePoints}</span>`
+    primaryAnimal
+      ? `<span class="points-chip">${escapeHtml(primaryAnimal.rarityLabel)} +${basePoints}</span>`
       : `<span class="points-chip">Richtig +${basePoints}</span>`
   ];
   if (dailyBonus > 0) {
     const dayLabel = dailyResult.dailyStreak === 1 ? 'Heute geübt' : `Tag ${dailyResult.dailyStreak}`;
     breakdownChips.push(`<span class="points-chip">📅 ${dayLabel} +${dailyBonus}</span>`);
   }
+  if (dailyBonusAnimal) {
+    breakdownChips.push(`<span class="points-chip">🐾 Tage-Serie-Tier</span>`);
+  }
   if (streakBonus > 0) breakdownChips.push(`<span class="points-chip">Serie +${streakBonus}</span>`);
-  if (discoveryBonus > 0) breakdownChips.push(`<span class="points-chip">Neues Tier +${discoveryBonus}</span>`);
+  if (discoveryBonus > 0) {
+    breakdownChips.push(
+      newDiscoveriesCount > 1
+        ? `<span class="points-chip">${newDiscoveriesCount} neue Tiere +${discoveryBonus}</span>`
+        : `<span class="points-chip">Neues Tier +${discoveryBonus}</span>`
+    );
+  }
   if (sentenceBonus > 0) {
     breakdownChips.push(`<span class="points-chip">${currentTask.mode === 'dictation' ? 'Diktat-Satz' : 'Ganzer Satz'} +${sentenceBonus}</span>`);
   }
@@ -1400,21 +1442,6 @@ function handleSuccess({ exactMatch, expected }) {
   appState.totalCorrect = (appState.totalCorrect || 0) + 1;
   appState.totalPoints = (appState.totalPoints || 0) + earnedPoints;
 
-  if (animal) {
-    if (!appState.animalCounts || typeof appState.animalCounts !== 'object') {
-      appState.animalCounts = {};
-    }
-    appState.animalCounts[animal.id] = (appState.animalCounts[animal.id] || 0) + 1;
-
-    if (isNewDiscovery) {
-      appState.discoveredAnimals.push(animal.id);
-      updateTierbuchBadge();
-    }
-    if (!appState.sceneAnimals || typeof appState.sceneAnimals !== 'object') {
-      appState.sceneAnimals = {};
-    }
-    appState.sceneAnimals[getActiveTheme().id] = savanna.getActiveAnimalIds();
-  }
   saveState(appState);
 
   const nextRank = getRankInfo(appState.totalPoints);
@@ -1422,9 +1449,20 @@ function handleSuccess({ exactMatch, expected }) {
 
   updatePointsDisplay({ gained: pointsOn ? earnedPoints : 0 });
   renderDailyStreak({ justStamped: dailyStreakOn && dailyResult.isFirstToday });
-  renderScoreboard({ justUnlockedId: isNewDiscovery && animal ? animal.id : null });
+  renderScoreboard({
+    justUnlockedId: isDailyAnimalNewDiscovery && dailyBonusAnimal
+      ? dailyBonusAnimal.id
+      : (isNewDiscovery && animal ? animal.id : null)
+  });
 
-  if (dailyStreakOn && dailyResult.justCompletedGoal && !isLegendaryMilestone && !isRareMilestone && !isUncommonMilestone) {
+  if (dailyBonusAnimal) {
+    const bonusNote = pointsOn && dailyBonus > 0 ? ` (+${dailyBonus} ⭐)` : '';
+    savanna.showToast(
+      `🔥 ${dailyResult.dailyStreak} Tage in Folge! Bonus-Tier: ${dailyBonusAnimal.article} ${dailyBonusAnimal.name} kommt!${bonusNote}`,
+      'rare',
+      5000
+    );
+  } else if (dailyStreakOn && dailyResult.justCompletedGoal && !isLegendaryMilestone && !isRareMilestone && !isUncommonMilestone) {
     const bonusNote = pointsOn ? ` (+${dailyBonus} ⭐ Tages-Bonus)` : '';
     const streakMsg = dailyResult.dailyStreak >= 2
       ? `🔥 Tagesziel geschafft! ${dailyResult.dailyStreak} Tage in Folge!${bonusNote}`
@@ -1432,11 +1470,11 @@ function handleSuccess({ exactMatch, expected }) {
     savanna.showToast(streakMsg, 'rare', 4200);
   }
 
-  if (isLegendaryMilestone || animal?.rarity === 'legendary' || rankedUp || dictationFinishedNow) {
+  if (isLegendaryMilestone || animal?.rarity === 'legendary' || dailyBonusAnimal?.rarity === 'legendary' || rankedUp || dictationFinishedNow) {
     audio.playStreakMilestone(true);
-  } else if (isRareMilestone || animal?.rarity === 'rare') {
+  } else if (isRareMilestone || animal?.rarity === 'rare' || dailyBonusAnimal?.rarity === 'rare') {
     audio.playRareSuccess();
-  } else if (isUncommonMilestone || unlocksAnimalNow) {
+  } else if (isUncommonMilestone || unlocksAnimalNow || Boolean(dailyBonusAnimal)) {
     audio.playStreakMilestone(false);
   } else {
     audio.playSuccess();
@@ -1454,6 +1492,10 @@ function handleSuccess({ exactMatch, expected }) {
     praise = `Fantastisch! Du hast das ganze Diktat „${appState.dictation?.title || 'Diktat'}“ geschafft!`;
   } else if (rankedUp) {
     praise = `Neuer Rang erreicht: ${nextRank.current.icon} ${nextRank.current.title}!`;
+  } else if (dailyBonusAnimal && animal) {
+    praise = `🔥 ${dailyResult.dailyStreak} Tage in Folge! Doppelter Besuch — zusätzlich kommt ein Bonus-Tier!`;
+  } else if (dailyBonusAnimal) {
+    praise = `🔥 ${dailyResult.dailyStreak} Tage in Folge! Du bekommst direkt ein Bonus-Tier!`;
   } else if (animal && isLegendaryMilestone) {
     praise = `Unglaubliche ${streak}er-Serie! Ein sehr seltener Savannen-König kommt!`;
   } else if (animal && isRareMilestone) {
@@ -1468,16 +1510,37 @@ function handleSuccess({ exactMatch, expected }) {
     praise = 'Starke 3er-Serie! Ungewöhnliche Tiere trauen sich jetzt heraus!';
   }
 
+  const formatRarityPrefix = (a) => {
+    if (!rarityGatingOn || !a) return '';
+    if (a.rarity === 'legendary') return '👑 Sehr selten: ';
+    if (a.rarity === 'rare') return '✨ Selten: ';
+    if (a.rarity === 'uncommon') return '🌾 Ungewöhnlich: ';
+    return '';
+  };
+
   let detailHtml = '';
-  if (animal) {
-    const theme = getActiveTheme();
-    const rarityPrefix = rarityGatingOn
-      ? (animal.rarity === 'legendary'
-        ? '👑 Sehr selten: '
-        : (animal.rarity === 'rare' ? '✨ Selten: ' : (animal.rarity === 'uncommon' ? '🌾 Ungewöhnlich: ' : '')))
-      : '';
-    detailHtml = `${rarityPrefix}${animal.article} <strong>${escapeHtml(animal.name)}</strong> ist ${escapeHtml(theme.destinationLabel)} gekommen.`;
-    if (isNewDiscovery && (isGamificationEnabled('enableScoreboard') || isGamificationEnabled('enableTierbuch'))) {
+  const theme = getActiveTheme();
+  const canShowUnlockedBadge = isGamificationEnabled('enableScoreboard') || isGamificationEnabled('enableTierbuch');
+  if (animal && dailyBonusAnimal) {
+    detailHtml = `${formatRarityPrefix(animal)}${animal.article} <strong>${escapeHtml(animal.name)}</strong> ist ${escapeHtml(theme.destinationLabel)} gekommen.`;
+    if (isNewDiscovery && canShowUnlockedBadge) {
+      detailHtml += ` <strong>Neu freigeschaltet!</strong>`;
+    }
+    detailHtml += `<br>🔥 <strong>Tage-Serie (Tag ${dailyResult.dailyStreak}) Bonus-Tier:</strong> ${formatRarityPrefix(dailyBonusAnimal)}${dailyBonusAnimal.article} <strong>${escapeHtml(dailyBonusAnimal.name)}</strong> ist zusätzlich gekommen!`;
+    if (isDailyAnimalNewDiscovery && canShowUnlockedBadge) {
+      detailHtml += ` <strong>Neu freigeschaltet!</strong>`;
+    }
+  } else if (dailyBonusAnimal) {
+    const remaining = answersPerAnimal - nextAnimalProgress;
+    const remLabel = remaining === 1 ? 'noch 1 richtige Antwort' : `noch ${remaining} richtige Antworten`;
+    detailHtml = `🔥 <strong>Tage-Serie (Tag ${dailyResult.dailyStreak}) Bonus-Tier:</strong> ${formatRarityPrefix(dailyBonusAnimal)}${dailyBonusAnimal.article} <strong>${escapeHtml(dailyBonusAnimal.name)}</strong> ist ${escapeHtml(theme.destinationLabel)} gekommen!`;
+    if (isDailyAnimalNewDiscovery && canShowUnlockedBadge) {
+      detailHtml += ` <strong>Neu freigeschaltet!</strong>`;
+    }
+    detailHtml += `<br>🐾 <strong>${nextAnimalProgress} von ${answersPerAnimal}</strong> richtig — ${remLabel} bis zum nächsten regulären Tier!`;
+  } else if (animal) {
+    detailHtml = `${formatRarityPrefix(animal)}${animal.article} <strong>${escapeHtml(animal.name)}</strong> ist ${escapeHtml(theme.destinationLabel)} gekommen.`;
+    if (isNewDiscovery && canShowUnlockedBadge) {
       detailHtml += ` <strong>Neu freigeschaltet!</strong>`;
     }
   } else {
@@ -1501,9 +1564,10 @@ function handleSuccess({ exactMatch, expected }) {
   dom.feedbackDetail.innerHTML = detailHtml;
   dom.feedbackActions.classList.remove('hidden');
 
-  if (animal && isGamificationEnabled('enableMiniGames')) {
+  const miniGameAnimal = dailyBonusAnimal || animal;
+  if (miniGameAnimal && isGamificationEnabled('enableMiniGames')) {
     const activeTheme = getActiveTheme();
-    miniGame.play({ theme: activeTheme, animal }).then(({ won }) => {
+    miniGame.play({ theme: activeTheme, animal: miniGameAnimal }).then(({ won }) => {
       if (won && pointsOn) {
         const bonus = 10;
         sessionPoints += bonus;
@@ -1685,7 +1749,7 @@ function renderDailyStreak({ justStamped = false } = {}) {
       const remW = Math.max(0, prog.goalWords - prog.words);
       const remS = Math.max(0, prog.goalSentences - prog.sentences);
       const actionHint = status.canExtendToday
-        ? `um deine ${status.count}-Tage-Serie fortzusetzen`
+        ? `um Tag ${status.count + 1} zu erreichen (+Bonus-Tier 🐾)`
         : 'für die heutige Tage-Serie (+15 ⭐)';
       dom.dailySubtitle.textContent = `Tagesziel: ${prog.words}/${prog.goalWords} ${wWord} oder ${prog.sentences}/${prog.goalSentences} ${sWord} — noch ${remW} ${remW === 1 ? 'Wort' : 'Wörter'} oder ${remS} ${remS === 1 ? 'Satz' : 'Sätze'} ${actionHint}!`;
     }
@@ -2797,9 +2861,29 @@ function bindEvents() {
       sessionPoints += evalRes.dailyBonusPoints;
       updatePointsDisplay({ gained: evalRes.dailyBonusPoints });
     }
+    let unlockedBonusId = null;
+    if (evalRes.justCompletedGoal && evalRes.dailyStreak >= 2 && isGamificationEnabled('enableDailyStreak')) {
+      const bonusAnimal = savanna.spawnAnimal(Math.max(streak, evalRes.dailyStreak), appState.discoveredAnimals, {
+        rarityGating: isGamificationEnabled('enableRarityGating')
+      });
+      const isNew = recordAnimalInState(bonusAnimal);
+      if (isNew) {
+        unlockedBonusId = bonusAnimal.id;
+        if (isGamificationEnabled('enablePoints')) {
+          appState.totalPoints = (appState.totalPoints || 0) + 25;
+          sessionPoints += 25;
+          updatePointsDisplay({ gained: 25 });
+        }
+      }
+      savanna.showToast(
+        `🔥 ${evalRes.dailyStreak} Tage in Folge! Bonus-Tier: ${bonusAnimal.article} ${bonusAnimal.name} kommt!`,
+        'rare',
+        5000
+      );
+    }
     saveState(appState);
     renderDailyStreak({ justStamped: evalRes.justCompletedGoal });
-    renderScoreboard();
+    renderScoreboard({ justUnlockedId: unlockedBonusId });
     flashSaveStatus(`✓ Tagesziel gespeichert (${appState.options.dailyGoalWords} Wörter oder ${appState.options.dailyGoalSentences} Sätze)`);
   };
   dom.optDailyGoalWords?.addEventListener('change', handleDailyGoalChange);
