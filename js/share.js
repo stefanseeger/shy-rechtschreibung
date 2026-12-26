@@ -10,9 +10,9 @@ import {
   DEFAULT_SENTENCES,
   DEFAULT_DICTATION,
   DEFAULT_OPTIONS
-} from './data.js?v=15';
+} from './data.js?v=16';
 import { ALL_ANIMALS } from './themes.js?v=2';
-import { getLocalDateKey, normalizeWordItem } from './storage.js?v=17';
+import { getLocalDateKey, normalizeWordItem } from './storage.js?v=18';
 
 const VALID_ANIMAL_IDS = new Set(ALL_ANIMALS.map(a => a.id));
 

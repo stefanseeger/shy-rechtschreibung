@@ -669,7 +669,7 @@ export const DEFAULT_OPTIONS = {
   voiceName: '',          // '' = automatic best German voice, or exact SpeechSynthesisVoice.voiceURI/name
   soundEnabled: true,
   // Individual Gamification toggles
-  answersPerAnimal: 5,    // How many correct answers until a new animal arrives (1 - 20)
+  answersPerAnimal: 4,    // How many correct answers until a new animal arrives (1 - 20)
   enableMiniGames: true,  // Play a short animal mini-game (fishing, photo, feeding) on arrival
   enableWordStreak: true,
   enableRarityGating: true,

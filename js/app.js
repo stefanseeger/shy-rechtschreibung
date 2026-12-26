@@ -4,7 +4,7 @@
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
-import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=15';
+import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=16';
 import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=2';
 import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=2';
 import {
@@ -21,14 +21,14 @@ import {
   getTodayDailyProgress,
   evaluateDailyGoal,
   recordDailyPractice
-} from './storage.js?v=17';
+} from './storage.js?v=18';
 import { audio } from './audio.js?v=9';
 import { SavannaEngine } from './savanna.js?v=11';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=8';
+} from './share.js?v=9';
 import { createQrSvg, downloadQrPng } from './qrcode.js?v=1';
 import { MiniGameController } from './minigames.js?v=2';
 
@@ -207,7 +207,7 @@ function getRankInfo(points) {
 
 function getAnswersPerAnimal() {
   const n = Math.round(Number(appState?.options?.answersPerAnimal));
-  return Number.isFinite(n) ? Math.min(20, Math.max(1, n)) : 5;
+  return Number.isFinite(n) ? Math.min(20, Math.max(1, n)) : 4;
 }
 
 function getMistakesBeforeFlee() {
@@ -1206,6 +1206,9 @@ function updateAnimalProgressDisplay({ unlocked = false, animal = null } = {}) {
 
   if (dom.animalProgressStrip) {
     dom.animalProgressStrip.classList.toggle('just-unlocked', unlocked);
+    dom.animalProgressStrip.title = goal === 1
+      ? 'Nach jeder richtigen Antwort kommt ein neues Tier'
+      : `Alle ${goal} richtigen Antworten kommt ein neues Tier (bleibt auch bei Fehlern erhalten)`;
   }
   if (dom.animalProgressLabel) {
     if (unlocked && animal) {
@@ -2889,7 +2892,7 @@ function bindEvents() {
 
   dom.optAnswersPerAnimal?.addEventListener('change', () => {
     const raw = Math.round(Number(dom.optAnswersPerAnimal.value));
-    const clamped = Number.isFinite(raw) ? Math.min(20, Math.max(1, raw)) : 5;
+    const clamped = Number.isFinite(raw) ? Math.min(20, Math.max(1, raw)) : 4;
     appState.options.answersPerAnimal = clamped;
     dom.optAnswersPerAnimal.value = String(clamped);
     if ((Number(appState.animalProgress) || 0) >= clamped) {

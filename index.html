@@ -259,7 +259,7 @@
 
       <!-- Empty Savanna Whisper Prompt (shown only when 0 animals are present) -->
       <div class="savanna-whisper" id="savanna-whisper">
-        <p id="savanna-whisper-text">Pssst… die Tiere sind scheu! Schreibe 5 Wörter richtig, dann traut sich das erste Tier heraus.</p>
+        <p id="savanna-whisper-text">Pssst… die Tiere sind scheu! Schreibe 4 Wörter richtig, dann traut sich das erste Tier heraus.</p>
       </div>
 
       <!-- Shy Safari Dusty Haze Overlay (appears briefly on spelling mistake) -->
@@ -321,18 +321,17 @@
           </div>
         </div>
 
-        <!-- 5-Answer Animal Unlock Progress Strip (independent of streak) -->
-        <div class="animal-progress-strip" id="animal-progress-strip" aria-live="polite" title="Alle 5 richtigen Antworten kommt ein neues Tier in deine Savanne (bleibt auch bei Fehlern erhalten)">
+        <!-- 4-Answer Animal Unlock Progress Strip (independent of streak) -->
+        <div class="animal-progress-strip" id="animal-progress-strip" aria-live="polite" title="Alle 4 richtigen Antworten kommt ein neues Tier in deine Savanne (bleibt auch bei Fehlern erhalten)">
           <div class="animal-progress-left">
             <span class="animal-progress-icon" aria-hidden="true">🐾</span>
-            <span class="animal-progress-label" id="animal-progress-label">Nächstes Tier: <strong>0 / 5</strong> richtige Antworten</span>
+            <span class="animal-progress-label" id="animal-progress-label">Nächstes Tier: <strong>0 / 4</strong> richtige Antworten</span>
           </div>
           <div class="animal-progress-steps" id="animal-progress-steps" aria-hidden="true">
             <span class="animal-step-dot" data-step="1"></span>
             <span class="animal-step-dot" data-step="2"></span>
             <span class="animal-step-dot" data-step="3"></span>
-            <span class="animal-step-dot" data-step="4"></span>
-            <span class="animal-step-dot animal-step-goal" data-step="5">🦁</span>
+            <span class="animal-step-dot animal-step-goal" data-step="4">🦁</span>
           </div>
         </div>
 
@@ -786,7 +785,7 @@
               <div class="daily-goal-inputs">
                 <label class="daily-goal-field" for="opt-answers-per-animal">
                   <span>Alle</span>
-                  <input type="number" id="opt-answers-per-animal" min="1" max="20" step="1" value="5">
+                  <input type="number" id="opt-answers-per-animal" min="1" max="20" step="1" value="4">
                   <span>richtigen Wörter / Sätze</span>
                 </label>
               </div>
@@ -1130,6 +1129,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=25"></script>
+  <script type="module" src="js/app.js?v=26"></script>
 </body>
 </html>
