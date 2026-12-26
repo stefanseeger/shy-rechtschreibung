@@ -2282,8 +2282,11 @@ function bindEvents() {
 
   // Spelling submission (Enter submits only when enabled in settings; clicking Prüfen/Weiter always works)
   dom.spellingInput.addEventListener('keydown', (e) => {
-    if ((e.key === 'Enter' || e.code === 'NumpadEnter') && !appState.options.enterToSubmit && !awaitingNext) {
+    if (e.key === 'Enter' || e.code === 'NumpadEnter' || e.keyCode === 13) {
       e.preventDefault();
+      if (awaitingNext || appState.options.enterToSubmit) {
+        handleSpellingSubmit();
+      }
     }
   });
   dom.spellingForm.addEventListener('submit', (e) => {
