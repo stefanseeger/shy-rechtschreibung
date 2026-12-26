@@ -725,8 +725,89 @@ const UNDERWATER_FISH_SVGS = {
   uw_oarfish: svgOarFish()
 };
 
+function svgSnail({ shell = '#F2C14E', spiral = '#B88224', body = '#F5DFB0' }) {
+  return `<svg viewBox="0 0 110 82" width="88" height="66" aria-hidden="true">
+    <path d="M18 66 Q52 72 94 64 Q100 62 96 56 Q88 50 76 54 L26 56 Q14 58 18 66 Z" fill="${body}"/>
+    <path d="M84 54 L94 36 M90 54 L102 42" stroke="${body}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="94" cy="35" r="2.6" fill="#1C1A16"/><circle cx="102" cy="41" r="2.2" fill="#1C1A16"/>
+    <circle cx="48" cy="42" r="24" fill="${shell}" stroke="${spiral}" stroke-width="2.5"/>
+    <path d="M48 42 m-13 0 a13 13 0 1 1 26 0 a9 9 0 1 1 -18 0 a5 5 0 1 1 10 0" stroke="${spiral}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function svgShrimp({ body = '#E8F2F0', stripe = '#B8D4CE', accent = '#5E8C84' }) {
+  return `<svg viewBox="0 0 124 72" width="98" height="58" aria-hidden="true">
+    <path d="M102 36 Q116 24 122 14 M104 40 Q118 36 122 30" stroke="${accent}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    <path d="M14 40 L4 30 L8 42 L4 52 Z" fill="${stripe}"/>
+    <path d="M16 42 Q44 24 88 32 Q102 34 106 42 Q98 48 80 46 Q46 44 16 42 Z" fill="${body}" stroke="${accent}" stroke-width="1.5"/>
+    <path d="M36 33 Q40 40 36 45 M54 29 Q58 37 54 45 M72 30 Q76 38 72 45" stroke="${stripe}" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+    <path d="M58 46 L52 58 M68 46 L66 58 M78 46 L80 58 M88 46 L94 56" stroke="${accent}" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="96" cy="36" r="2.4" fill="#161C22"/><circle cx="96.7" cy="35.3" r="0.8" fill="#FFF"/>
+  </svg>`;
+}
+
+function svgAxolotl() {
+  return `<svg viewBox="0 0 144 84" width="114" height="66" aria-hidden="true">
+    <!-- Feathery pink gills -->
+    <g stroke="#E85A8A" stroke-width="3.4" stroke-linecap="round">
+      <path d="M84 30 L74 14 M88 34 L76 24 M90 40 L78 36"/>
+      <path d="M114 30 L124 14 M110 34 L122 24 M108 40 L120 36"/>
+    </g>
+    <!-- Tail fin & body -->
+    <path d="M10 48 Q30 30 62 42 L62 56 Q30 66 10 48 Z" fill="#FFD1E1" opacity="0.9"/>
+    <ellipse cx="64" cy="48" rx="34" ry="14" fill="#FFC0D6"/>
+    <path d="M46 56 L40 68 M54 58 L52 70 M76 58 L74 70 M84 56 L90 68" stroke="#F49AB8" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Cute smiling head -->
+    <ellipse cx="100" cy="44" rx="18" ry="15" fill="#FFC8DC"/>
+    <circle cx="94" cy="41" r="2.7" fill="#1E1820"/><circle cx="107" cy="41" r="2.7" fill="#1E1820"/>
+    <circle cx="94.8" cy="40.2" r="0.9" fill="#FFF"/><circle cx="107.8" cy="40.2" r="0.9" fill="#FFF"/>
+    <path d="M95 49 Q101 54 107 49" stroke="#C94E78" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  </svg>`;
+}
+
+const AQUARIUM_FISH_SVGS = {
+  // Häufig (11)
+  aq_platy: svgFish({ body: '#FF7034', fin: '#FF9E44', stripe: '#E03E1A' }),
+  aq_molly: svgFlowFish({ body: '#232730', fin: '#3B4252', accent: '#14171F' }),
+  aq_swordtail: svgFish({ body: '#F25C2A', fin: '#FF9C4A', sword: true }),
+  aq_zebradanio: svgSleekFish({ body: '#C8DCE8', fin: '#92B4CC', belly: '#F2F7FA', stripe: '#264A7A' }),
+  aq_corydoras: svgSleekFish({ body: '#C4B39A', fin: '#8F7E66', belly: '#EFE5D6', spots: '#4A3F32', whiskers: true }),
+  aq_redneon: svgSleekFish({ body: '#1FB8F2', fin: '#76DCFF', belly: '#F22E38', stripe: '#38E8FF' }),
+  aq_harlequin: svgFish({ body: '#F09A6A', fin: '#D96B3B', stripe: '#242A36' }),
+  aq_whitecloud: svgSleekFish({ body: '#9CB28C', fin: '#E84D42', belly: '#E8F0DC', stripe: '#F5D05A' }),
+  aq_tigerbarb: svgFish({ body: '#F5B841', fin: '#E85D3B', stripe: '#1E222B' }),
+  aq_applesnail: svgSnail({ shell: '#F4C64E', spiral: '#B88424', body: '#F7E3B5' }),
+  aq_amanoshrimp: svgShrimp({ body: '#DDECE8', stripe: '#9EC2BA', accent: '#5A857C' }),
+
+  // Ungewöhnlich (9)
+  aq_gourami: svgFlowFish({ body: '#66B5E8', fin: '#8CD0F8', accent: '#4894CC', spots: '#265A85' }),
+  aq_pleco: svgSleekFish({ body: '#524438', fin: '#382E26', belly: '#8C7A68', spots: '#C4B094', whiskers: true }),
+  aq_clownloach: svgFish({ body: '#FF9829', fin: '#E8452A', stripe: '#1B1E24' }),
+  aq_siamesealgae: svgSleekFish({ body: '#C8D1C4', fin: '#9BA896', belly: '#EDF2EB', stripe: '#2A302B' }),
+  aq_ram: svgFlowFish({ body: '#F5C444', fin: '#4BC8E8', accent: '#E8628A', spots: '#28A6D6' }),
+  aq_congotetra: svgFlowFish({ body: '#7CB8D9', fin: '#F5B952', accent: '#F07A54' }),
+  aq_glowlight: svgSleekFish({ body: '#B8C4CC', fin: '#DCE6EC', belly: '#EBF2F5', stripe: '#FF6A1A' }),
+  aq_hatchetfish: svgAngelFish({ body: '#DCE8F0', fin: '#A2BACB', stripe: '#5E7A8F' }),
+  aq_redtail: svgSleekFish({ body: '#242830', fin: '#F03A32', belly: '#363C47', stripe: '#171A20' }),
+
+  // Selten (6)
+  aq_malawi: svgFish({ body: '#2E7CE8', fin: '#FFD43B', stripe: '#184A9E' }),
+  aq_kribensis: svgFlowFish({ body: '#B89E7A', fin: '#F2C94C', accent: '#D63E7A' }),
+  aq_peapuffer: svgFish({ body: '#E5D352', fin: '#C4B038', stripe: '#5E6830', puffer: true }),
+  aq_axolotl: svgAxolotl(),
+  aq_elephantnose: svgSleekFish({ body: '#4A4656', fin: '#2E2B38', belly: '#757085', stripe: '#DCD6E8', whiskers: true }),
+  aq_crystalshrimp: svgShrimp({ body: '#FFFFFF', stripe: '#E83B38', accent: '#C42826' }),
+
+  // Sehr selten (4)
+  aq_arowana: svgFlowFish({ body: '#E84A2C', fin: '#FFAE38', accent: '#FF7838', glow: '#FFB84D' }),
+  aq_royaldiscus: svgAngelFish({ body: '#249AD6', fin: '#E85A34', stripe: '#FFD952', round: true }),
+  aq_halfmoon: svgFlowFish({ body: '#3B66E8', fin: '#FF4582', accent: '#75A2FF', glow: '#FF8AB5' }),
+  aq_zebrapleco: svgSleekFish({ body: '#F7FAFC', fin: '#DCE4EC', belly: '#FFFFFF', stripe: '#161A22', whiskers: true })
+};
+
 export const ALL_ANIMAL_SVGS = {
   ...SAVANNA_SVGS,
   ...EXTRA_ANIMAL_SVGS,
-  ...UNDERWATER_FISH_SVGS
+  ...UNDERWATER_FISH_SVGS,
+  ...AQUARIUM_FISH_SVGS
 };

@@ -10,7 +10,7 @@
  *   7. melody  — 🎵 Tier-Melodie (Heimischer Wald, Regenwald)
  */
 
-import { ALL_ANIMAL_SVGS } from './theme-animals-svg.js?v=2';
+import { ALL_ANIMAL_SVGS } from './theme-animals-svg.js?v=3';
 
 export const ALL_MINIGAME_TYPES = ['fishing', 'bubbles', 'photo', 'tracks', 'snow', 'feed', 'melody'];
 
@@ -18,7 +18,7 @@ export function pickMiniGameType(themeId, animal, lastGameType = null) {
   let pool;
   if (themeId === 'underwater') {
     pool = ['fishing', 'bubbles'];
-  } else if (themeId === 'ocean') {
+  } else if (themeId === 'ocean' || themeId === 'aquarium') {
     pool = ['bubbles', 'fishing'];
   } else if (themeId === 'arctic') {
     pool = animal?.habitat === 'wateringHole' ? ['fishing', 'snow'] : ['snow', 'photo'];

@@ -4,8 +4,8 @@
  * dusty haze on mistakes, and startled fleeing animations.
  */
 
-import { getThemeById } from './themes.js?v=3';
-import { ALL_ANIMAL_SVGS } from './theme-animals-svg.js?v=2';
+import { getThemeById } from './themes.js?v=4';
+import { ALL_ANIMAL_SVGS } from './theme-animals-svg.js?v=3';
 
 const MAX_VISIBLE_ANIMALS = 15;
 
@@ -46,7 +46,7 @@ export class SavannaEngine {
   }
 
   _isAquaticTheme() {
-    return this.theme?.id === 'underwater' || this.theme?.id === 'ocean';
+    return this.theme?.id === 'underwater' || this.theme?.id === 'ocean' || this.theme?.id === 'aquarium';
   }
 
   _getEffectiveZone(animal) {

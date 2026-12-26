@@ -188,6 +188,21 @@ html, body {
   50% { transform: skewX(2.6deg) translateX(3px); }
 }
 
+.aq-bubbles {
+  animation: aqBubblesRise 5.5s linear infinite;
+}
+
+.aq-bubbles-late {
+  animation-delay: -2.7s;
+}
+
+@keyframes aqBubblesRise {
+  0% { transform: translateY(18px); opacity: 0.25; }
+  20% { opacity: 0.78; }
+  85% { opacity: 0.72; }
+  100% { transform: translateY(-28px); opacity: 0.15; }
+}
+
 /* Top translucent navigation overlay (Shy Safari minimalism) */
 .top-bar {
   position: relative;
@@ -3513,6 +3528,17 @@ html, body {
   --accent-acacia-soft: #D2EAF8;
   --accent-amber: #F08A2B;
   --accent-amber-soft: #FDECD8;
+}
+
+:root[data-theme="aquarium"] {
+  --bg-page: #EBF9FA;
+  --surface-warm: #DCF4F6;
+  --surface-border: #B0E2E7;
+  --accent-acacia: #148A96;
+  --accent-acacia-hover: #0E6A74;
+  --accent-acacia-soft: #D0F0F3;
+  --accent-amber: #EB7B35;
+  --accent-amber-soft: #FDEBD9;
 }
 
 .theme-switcher-bar {

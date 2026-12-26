@@ -5,8 +5,8 @@
  */
 
 import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=18';
-import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=3';
-import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=2';
+import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=4';
+import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=3';
 import {
   loadState,
   saveState,
@@ -23,14 +23,14 @@ import {
   recordDailyPractice
 } from './storage.js?v=22';
 import { audio } from './audio.js?v=9';
-import { SavannaEngine } from './savanna.js?v=12';
+import { SavannaEngine } from './savanna.js?v=13';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=13';
+} from './share.js?v=14';
 import { createQrSvg, downloadQrPng } from './qrcode.js?v=1';
-import { MiniGameController } from './minigames.js?v=3';
+import { MiniGameController } from './minigames.js?v=4';
 
 // ============================================================================
 // UTILITY HELPERS (Escaping, German Syllables, Constructive Diff)

@@ -6,7 +6,9 @@
  *   4. forest     — Heimischer Wald (30 animals)
  *   5. desert     — Wüste & Oase (30 animals)
  *   6. ocean      — Korallenriff & Ozean (30 animals)
- * Total: 180 unique unlockable animals across 4 rarity tiers (11/9/6/4 per theme).
+ *   7. underwater — Unterwasserwelt (30 Fische)
+ *   8. aquarium   — Aquarium (30 Aquarienfische & -bewohner)
+ * Total: 240 unique unlockable animals across 4 rarity tiers (11/9/6/4 per theme).
  */
 
 import { SAVANNA_ANIMALS, RARITY_TIERS } from './data.js?v=11';
@@ -288,11 +290,192 @@ const UNDERWATER_FISH = [
 ];
 
 // ============================================================================
+// 8. AQUARIUM — 30 TYPISCHE AQUARIENFISCHE & -BEWOHNER (11 / 9 / 6 / 4)
+// ============================================================================
+const AQUARIUM_FISH = [
+  // Häufig (11)
+  makeAnimal('aq_platy', 'Platy', 'Ein', 'Der', 'common', 'plainsFront', 'walk', true, 0.8, 'Platys sind kleine, friedliche Fische in Orange, Rot oder Gelb – perfekt für Anfänger!'),
+  makeAnimal('aq_molly', 'Black Molly', 'Ein', 'Der', 'common', 'plainsMid', 'walk', true, 0.84, 'Der samtschwarze Black Molly zupft am liebsten kleine Algen von Steinen und Blättern.'),
+  makeAnimal('aq_swordtail', 'Schwertträger', 'Ein', 'Der', 'common', 'plainsMid', 'walk', true, 0.88, 'Das Männchen vom Schwertträger hat eine lange Schwanzspitze wie ein kleines Schwert!'),
+  makeAnimal('aq_zebradanio', 'Zebrabärbling', 'Ein', 'Der', 'common', 'acaciaTree', 'walk', true, 0.78, 'Zebrabärblinge sind blau-weiß gestreift und flitzen am liebsten in Gruppen herum.'),
+  makeAnimal('aq_corydoras', 'Panzerwels', 'Ein', 'Der', 'common', 'burrowFront', 'walk', true, 0.8, 'Panzerwelse wühlen mit ihren Barteln im Kies und zwinkern dabei manchmal mit den Augen!'),
+  makeAnimal('aq_redneon', 'Roter Neon', 'Ein', 'Der', 'common', 'acaciaTree', 'walk', true, 0.76, 'Beim Roten Neon leuchtet der ganze Bauch rot und der Rücken glitzert blau.'),
+  makeAnimal('aq_harlequin', 'Keilfleckbärbling', 'Ein', 'Der', 'common', 'plainsFront', 'walk', true, 0.8, 'Der Keilfleckbärbling trägt einen dunklen Fleck, der aussieht wie ein kleines Dreieck.'),
+  makeAnimal('aq_whitecloud', 'Kardinälchen', 'Ein', 'Das', 'common', 'plainsFar', 'walk', true, 0.76, 'Das Kardinälchen mag es kühl und hat rote Flossen mit hübschen weißen Rändern.'),
+  makeAnimal('aq_tigerbarb', 'Sumatrabarbe', 'Eine', 'Die', 'common', 'plainsMid', 'walk', true, 0.82, 'Die Sumatrabarbe hat vier schwarze Streifen – wie ein kleiner Tiger im Wasser!'),
+  makeAnimal('aq_applesnail', 'Apfelschnecke', 'Eine', 'Die', 'common', 'burrowFront', 'pop', false, 0.78, 'Die Apfelschnecke atmet mit einem kleinen Rüssel, den sie wie einen Schnorchel nach oben streckt.'),
+  makeAnimal('aq_amanoshrimp', 'Amanogarnele', 'Eine', 'Die', 'common', 'burrowFront', 'walk', true, 0.74, 'Die fleißige Amanogarnele putzt den ganzen Tag Algen von Pflanzen und Steinen.'),
+
+  // Ungewöhnlich (9)
+  makeAnimal('aq_gourami', 'Fadenfisch', 'Ein', 'Der', 'uncommon', 'plainsMid', 'walk', true, 0.9, 'Der Fadenfisch tastet mit seinen langen, dünnen Bauchflossen wie mit Fühlern.'),
+  makeAnimal('aq_pleco', 'Antennenwels', 'Ein', 'Der', 'uncommon', 'burrowFront', 'walk', true, 0.88, 'Der Antennenwels saugt sich mit seinem Maul an der Scheibe fest und raspelt Algen ab.'),
+  makeAnimal('aq_clownloach', 'Prachtschmerle', 'Eine', 'Die', 'uncommon', 'burrowFront', 'walk', true, 0.88, 'Die Prachtschmerle legt sich zum Schlafen manchmal einfach auf die Seite!'),
+  makeAnimal('aq_siamesealgae', 'Rüsselbarbe', 'Eine', 'Die', 'uncommon', 'plainsFront', 'walk', true, 0.86, 'Die Rüsselbarbe ist eine echte Putzhilfe und knabbert lästige Algen weg.'),
+  makeAnimal('aq_ram', 'Schmetterlingsbuntbarsch', 'Ein', 'Der', 'uncommon', 'plainsFront', 'walk', true, 0.84, 'Der kleine Schmetterlingsbuntbarsch schimmert in allen Farben wie ein Schmetterling.'),
+  makeAnimal('aq_congotetra', 'Kongosalmler', 'Ein', 'Der', 'uncommon', 'plainsFar', 'walk', true, 0.88, 'Der Kongosalmler glitzert im Licht in Gold, Blau und Orange wie ein Regenbogen.'),
+  makeAnimal('aq_glowlight', 'Glühlichtsalmler', 'Ein', 'Der', 'uncommon', 'acaciaTree', 'walk', true, 0.76, 'Der Glühlichtsalmler hat einen leuchtend orangen Streifen – wie ein kleines Licht!'),
+  makeAnimal('aq_hatchetfish', 'Beilbauchfisch', 'Ein', 'Der', 'uncommon', 'acaciaTree', 'walk', true, 0.8, 'Der Beilbauchfisch schwimmt direkt unter der Wasseroberfläche und kann sogar springen.'),
+  makeAnimal('aq_redtail', 'Feuerschwanz', 'Ein', 'Der', 'uncommon', 'plainsMid', 'walk', true, 0.88, 'Der schwarze Feuerschwanz hat eine knallrote Schwanzflosse und verteidigt sein Revier.'),
+
+  // Selten (6)
+  makeAnimal('aq_malawi', 'Malawibuntbarsch', 'Ein', 'Der', 'rare', 'plainsMid', 'walk', true, 0.92, 'Malawibuntbarsche kommen aus einem riesigen See in Afrika und leuchten blau und gelb.'),
+  makeAnimal('aq_kribensis', 'Purpurprachtbarsch', 'Ein', 'Der', 'rare', 'plainsFront', 'walk', true, 0.88, 'Purpurprachtbarsche passen gut auf ihre Babys auf und führen sie in einer Gruppe herum.'),
+  makeAnimal('aq_peapuffer', 'Erbsenkugelfisch', 'Ein', 'Der', 'rare', 'plainsFront', 'walk', true, 0.72, 'Der Erbsenkugelfisch ist nur so groß wie eine Erbse und frisst gern kleine Schnecken.'),
+  makeAnimal('aq_axolotl', 'Axolotl', 'Ein', 'Der', 'rare', 'burrowFront', 'walk', true, 0.9, 'Der Axolotl ist kein Fisch, sondern ein Lurch – und er lächelt fast immer!'),
+  makeAnimal('aq_elephantnose', 'Elefantenrüsselfisch', 'Ein', 'Der', 'rare', 'plainsFar', 'walk', true, 0.94, 'Mit seinem langen Kinn-Rüssel spürt der Elefantenrüsselfisch Futter sogar im Dunkeln.'),
+  makeAnimal('aq_crystalshrimp', 'Kristallgarnele', 'Eine', 'Die', 'rare', 'burrowFront', 'walk', true, 0.72, 'Die Kristallgarnele ist rot-weiß gemustert und sieht aus wie ein kleines Bonbon.'),
+
+  // Sehr selten (4)
+  makeAnimal('aq_arowana', 'Roter Arowana', 'Ein', 'Der', 'legendary', 'plainsFar', 'walk', true, 1.14, 'Der Rote Arowana glänzt wie ein Drache und kann aus dem Wasser springen, um Insekten zu fangen!'),
+  makeAnimal('aq_royaldiscus', 'Königsdiskus', 'Ein', 'Der', 'legendary', 'plainsMid', 'walk', true, 1.0, 'Der Königsdiskus gilt als König im Aquarium – er füttert seine Babys mit einer Art Hautmilch!'),
+  makeAnimal('aq_halfmoon', 'Halbmond-Kampffisch', 'Ein', 'Der', 'legendary', 'plainsFront', 'walk', true, 0.98, 'Wenn der Halbmond-Kampffisch seine Schwanzflosse ausbreitet, sieht sie aus wie ein halber Mond.'),
+  makeAnimal('aq_zebrapleco', 'Zebrawels', 'Ein', 'Der', 'legendary', 'burrowFront', 'walk', true, 0.92, 'Der seltene Zebrawels ist schwarz-weiß gestreift wie ein Zebra und lebt in einem Fluss in Brasilien.')
+];
+
+// ============================================================================
 // ILLUSTRATED BACKDROP SVGs FOR THE NEW CLIMATE ZONES
 // (Savanna uses its existing handcrafted SVG in index.html)
 // ============================================================================
 
 export const THEME_BACKDROPS = {
+  aquarium: `
+    <defs>
+      <linearGradient id="aq-water" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#8FE3EE"/>
+        <stop offset="40%" stop-color="#4FC1D6"/>
+        <stop offset="80%" stop-color="#2896B4"/>
+        <stop offset="100%" stop-color="#1C7898"/>
+      </linearGradient>
+      <linearGradient id="aq-gravel" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E2D2B4"/>
+        <stop offset="100%" stop-color="#B89C74"/>
+      </linearGradient>
+      <linearGradient id="aq-wood" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#6B4428"/>
+        <stop offset="100%" stop-color="#8E5E38"/>
+      </linearGradient>
+      <linearGradient id="aq-glass" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="540" fill="url(#aq-water)"/>
+    <!-- Back wall background plants (soft, blurred look) -->
+    <g fill="#2E9C8A" opacity="0.35" class="plant-sway-slow">
+      <path d="M90 420 Q70 300 110 200 Q120 300 130 420Z"/>
+      <path d="M470 420 Q450 320 490 240 Q500 320 510 420Z"/>
+      <path d="M860 420 Q840 300 880 210 Q892 300 900 420Z"/>
+      <path d="M1210 420 Q1190 320 1230 230 Q1240 320 1250 420Z"/>
+    </g>
+    <!-- Aquarium lamp bar & water surface line -->
+    <rect x="0" y="0" width="1440" height="18" fill="#2F3B45"/>
+    <rect x="40" y="18" width="1360" height="6" fill="#FFF6C8" opacity="0.8"/>
+    <path d="M0 40 Q120 32 240 40 T480 40 T720 40 T960 40 T1200 40 T1440 40" stroke="#E6FBFF" stroke-width="4" fill="none" opacity="0.7" class="water-shimmer"/>
+    <polygon points="160,24 300,24 420,430 220,430" fill="#FFFBE0" opacity="0.1"/>
+    <polygon points="640,24 780,24 900,430 700,430" fill="#FFFBE0" opacity="0.12"/>
+    <polygon points="1080,24 1200,24 1300,430 1130,430" fill="#FFFBE0" opacity="0.09"/>
+
+    <!-- Colorful gravel floor -->
+    <path d="M0 418 Q360 404 720 414 T1440 408 L1440 540 L0 540Z" fill="url(#aq-gravel)"/>
+    <g opacity="0.85">
+      <circle cx="60" cy="452" r="5" fill="#F2A65A"/><circle cx="140" cy="470" r="4" fill="#6CC3E0"/><circle cx="230" cy="448" r="4.5" fill="#F0E6D2"/>
+      <circle cx="320" cy="486" r="5" fill="#E97A7A"/><circle cx="410" cy="458" r="4" fill="#8FD18A"/><circle cx="520" cy="478" r="5" fill="#F2A65A"/>
+      <circle cx="610" cy="452" r="4" fill="#6CC3E0"/><circle cx="700" cy="494" r="5" fill="#F0E6D2"/><circle cx="800" cy="462" r="4.5" fill="#E97A7A"/>
+      <circle cx="890" cy="484" r="4" fill="#8FD18A"/><circle cx="980" cy="454" r="5" fill="#F2A65A"/><circle cx="1070" cy="476" r="4" fill="#6CC3E0"/>
+      <circle cx="1160" cy="456" r="4.5" fill="#F0E6D2"/><circle cx="1250" cy="490" r="5" fill="#E97A7A"/><circle cx="1340" cy="462" r="4" fill="#8FD18A"/>
+      <circle cx="1410" cy="482" r="4.5" fill="#F2A65A"/><circle cx="180" cy="508" r="4" fill="#E97A7A"/><circle cx="460" cy="512" r="4.5" fill="#6CC3E0"/>
+      <circle cx="760" cy="516" r="4" fill="#F2A65A"/><circle cx="1020" cy="510" r="4.5" fill="#8FD18A"/><circle cx="1300" cy="518" r="4" fill="#F0E6D2"/>
+    </g>
+
+    <!-- Aquarium rocks (Lochgestein & smooth river stones) -->
+    <g class="scenery-rocks">
+      <path d="M250 432 Q262 370 312 362 Q360 358 380 404 L388 432 Z" fill="#8A8F96"/>
+      <path d="M266 392 Q296 368 336 372 Q320 386 266 392 Z" fill="#A9AEB5" opacity="0.8"/>
+      <circle cx="300" cy="400" r="6" fill="#6E737A"/><circle cx="336" cy="388" r="4.5" fill="#6E737A"/><circle cx="352" cy="412" r="5" fill="#6E737A"/>
+      <ellipse cx="398" cy="430" rx="24" ry="11" fill="#9A9FA6"/>
+      <path d="M940 434 Q956 388 1000 384 Q1046 382 1062 434 Z" fill="#7D8289"/>
+      <path d="M958 400 Q992 384 1030 392 Q1000 402 958 400 Z" fill="#A2A7AE" opacity="0.75"/>
+      <ellipse cx="1076" cy="434" rx="20" ry="9" fill="#8F949B"/>
+      <ellipse cx="640" cy="438" rx="30" ry="12" fill="#9096A0"/>
+      <ellipse cx="672" cy="442" rx="18" ry="8" fill="#B0B5BC"/>
+    </g>
+
+    <!-- Driftwood root (Moorkienwurzel) with Java fern -->
+    <g>
+      <path d="M440 436 Q470 380 540 372 Q600 366 640 330 Q660 316 676 324 Q650 350 620 380 Q600 404 600 436 Z" fill="url(#aq-wood)"/>
+      <path d="M540 374 Q520 330 486 300 M582 368 Q590 320 620 290" stroke="#6B4428" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <g class="plant-sway-slow" fill="#3F9E4E">
+        <path d="M486 302 Q470 270 480 244 Q496 270 486 302Z"/>
+        <path d="M488 304 Q506 276 528 268 Q516 294 488 304Z"/>
+        <path d="M620 292 Q612 260 626 236 Q638 264 620 292Z"/>
+        <path d="M622 294 Q646 272 668 270 Q652 292 622 294Z"/>
+      </g>
+    </g>
+
+    <!-- Tall Vallisneria grass (left & right) -->
+    <g class="kelp-sway">
+      <path d="M40 440 Q30 340 48 220 M60 440 Q70 330 58 180 M80 440 Q72 350 90 240 M100 440 Q112 340 98 200 M120 440 Q112 360 128 260 M140 440 Q150 360 140 280" stroke="#3FAE5A" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <path d="M50 440 Q44 360 60 260 M110 440 Q120 350 112 250" stroke="#5CC772" stroke-width="5" stroke-linecap="round" fill="none"/>
+    </g>
+    <g class="kelp-sway">
+      <path d="M1300 440 Q1290 340 1308 220 M1320 440 Q1330 330 1318 190 M1340 440 Q1332 350 1350 240 M1360 440 Q1372 340 1358 210 M1380 440 Q1372 360 1388 260 M1400 440 Q1410 360 1400 280 M1420 440 Q1412 350 1426 250" stroke="#3FAE5A" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <path d="M1310 440 Q1304 360 1320 260 M1370 440 Q1380 350 1372 250" stroke="#5CC772" stroke-width="5" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- Amazon sword plants (broad leaves) -->
+    <g class="plant-sway-slow" fill="#2F8F45">
+      <path d="M200 438 Q160 380 172 312 Q204 370 206 438Z"/>
+      <path d="M206 438 Q214 360 250 316 Q246 384 212 438Z"/>
+      <path d="M204 438 Q196 350 208 290 Q224 352 210 438Z" fill="#48A85A"/>
+    </g>
+    <g class="plant-sway-slow" fill="#2F8F45">
+      <path d="M1150 438 Q1112 384 1122 318 Q1152 372 1156 438Z"/>
+      <path d="M1156 438 Q1164 364 1198 322 Q1194 388 1162 438Z"/>
+      <path d="M1154 438 Q1146 356 1158 296 Q1174 356 1160 438Z" fill="#48A85A"/>
+    </g>
+    <!-- Red Ludwigia stem plant -->
+    <g class="kelp-sway">
+      <path d="M760 438 Q752 380 764 320 M780 438 Q788 384 778 330" stroke="#7C4A2E" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <g fill="#D9583F">
+        <ellipse cx="756" cy="410" rx="9" ry="4"/><ellipse cx="772" cy="404" rx="9" ry="4"/>
+        <ellipse cx="760" cy="380" rx="9" ry="4"/><ellipse cx="776" cy="374" rx="9" ry="4"/>
+        <ellipse cx="762" cy="350" rx="8" ry="3.6"/><ellipse cx="782" cy="346" rx="8" ry="3.6"/>
+        <ellipse cx="764" cy="324" rx="7" ry="3.2"/><ellipse cx="780" cy="330" rx="7" ry="3.2"/>
+      </g>
+    </g>
+    <!-- Carpet plants on the gravel -->
+    <g class="grass-sway">
+      <path d="M420 446 Q416 432 424 422 M432 446 Q436 430 430 420 M856 446 Q852 432 860 422 M868 446 Q872 430 866 420 M880 446 Q878 434 886 426 M1220 446 Q1216 432 1224 422 M1232 446 Q1236 430 1230 420" stroke="#6CCB64" stroke-width="4" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- Little castle decoration -->
+    <g>
+      <rect x="1000" y="352" width="60" height="70" fill="#C9B8A2" stroke="#8D7B66" stroke-width="2.5"/>
+      <rect x="988" y="330" width="22" height="92" fill="#D6C6B0" stroke="#8D7B66" stroke-width="2.5"/>
+      <rect x="1050" y="330" width="22" height="92" fill="#D6C6B0" stroke="#8D7B66" stroke-width="2.5"/>
+      <path d="M988 330 V322 H994 V330 M1000 330 V322 H1006 V330 M1050 330 V322 H1056 V330 M1062 330 V322 H1068 V330" stroke="#8D7B66" stroke-width="2.5" fill="#D6C6B0"/>
+      <path d="M1018 422 V398 Q1030 384 1042 398 V422 Z" fill="#3A4A56"/>
+      <rect x="994" y="346" width="10" height="12" rx="4" fill="#3A4A56"/><rect x="1056" y="346" width="10" height="12" rx="4" fill="#3A4A56"/>
+      <path d="M999 322 V300 L1014 308 L999 314" stroke="#7A6A58" stroke-width="2" fill="#E86F5A"/>
+    </g>
+
+    <!-- Air stone with rising bubbles -->
+    <ellipse cx="880" cy="436" rx="22" ry="8" fill="#6F7780"/>
+    <g fill="#F2FDFF" opacity="0.75" class="aq-bubbles">
+      <circle cx="880" cy="410" r="6"/><circle cx="872" cy="370" r="4.5"/><circle cx="888" cy="330" r="7"/>
+      <circle cx="876" cy="280" r="5"/><circle cx="886" cy="230" r="6"/><circle cx="874" cy="180" r="4"/>
+      <circle cx="884" cy="130" r="5.5"/><circle cx="878" cy="84" r="4.5"/>
+    </g>
+    <g fill="#F2FDFF" opacity="0.55" class="aq-bubbles aq-bubbles-late">
+      <circle cx="892" cy="390" r="3.5"/><circle cx="866" cy="300" r="3"/><circle cx="894" cy="200" r="3.5"/><circle cx="868" cy="110" r="3"/>
+    </g>
+
+    <!-- Glass reflections & tank frame edges -->
+    <rect x="0" y="0" width="14" height="540" fill="#2F3B45" opacity="0.55"/>
+    <rect x="1426" y="0" width="14" height="540" fill="#2F3B45" opacity="0.55"/>
+    <polygon points="60,40 150,40 70,520 20,520" fill="url(#aq-glass)" opacity="0.6"/>
+    <polygon points="1260,40 1300,40 1240,520 1220,520" fill="url(#aq-glass)" opacity="0.4"/>
+  `,
   underwater: `
     <defs>
       <linearGradient id="uw-water" x1="0" y1="0" x2="0" y2="1">
@@ -1005,6 +1188,17 @@ export const THEMES = [
     scoreboardTitle: 'Unterwasser-Scoreboard (30 Fische)',
     guideTitle: 'Mein Fisch-Tierbuch',
     animals: UNDERWATER_FISH
+  },
+  {
+    id: 'aquarium',
+    name: 'Aquarium',
+    shortName: 'Aquarium',
+    icon: '🐟',
+    locationLabel: 'im Aquarium',
+    destinationLabel: 'in dein Aquarium',
+    scoreboardTitle: 'Aquarium-Scoreboard',
+    guideTitle: 'Mein Aquarium-Tierbuch',
+    animals: AQUARIUM_FISH
   }
 ];
 
