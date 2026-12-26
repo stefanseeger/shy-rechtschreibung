@@ -690,6 +690,14 @@ function renderDictationFulltext() {
   `).join('');
 }
 
+function autoResizeSpellingInput() {
+  const el = dom.spellingInput;
+  if (!el) return;
+  el.style.height = 'auto';
+  const borderY = el.offsetHeight - el.clientHeight;
+  el.style.height = `${el.scrollHeight + borderY}px`;
+}
+
 function setSubmitButtonMode(isNext) {
   if (!dom.btnSubmit) return;
   dom.btnSubmit.disabled = false;
@@ -738,6 +746,7 @@ function loadDictationSentence(index, { shouldSpeak = true } = {}) {
   dom.spellingForm.classList.remove('has-success', 'has-mistake');
   dom.spellingInput.disabled = false;
   dom.spellingInput.value = '';
+  autoResizeSpellingInput();
   dom.spellingInput.classList.remove('input-success', 'input-gentle-warn');
   setSubmitButtonMode(false);
 
@@ -895,6 +904,7 @@ function nextTask({ shouldSpeak = true } = {}) {
   dom.spellingForm.classList.remove('has-success', 'has-mistake');
   dom.spellingInput.disabled = false;
   dom.spellingInput.value = '';
+  autoResizeSpellingInput();
   dom.spellingInput.classList.remove('input-success', 'input-gentle-warn');
   setSubmitButtonMode(false);
 
@@ -2309,6 +2319,18 @@ function bindEvents() {
     handleSpellingSubmit();
   });
 
+  dom.spellingInput.addEventListener('input', () => {
+    if (/[\r\n]/.test(dom.spellingInput.value)) {
+      const pos = dom.spellingInput.selectionStart ?? dom.spellingInput.value.length;
+      const cleaned = dom.spellingInput.value.replace(/[\r\n]+/g, ' ');
+      dom.spellingInput.value = cleaned;
+      const nextPos = Math.min(pos, cleaned.length);
+      dom.spellingInput.setSelectionRange(nextPos, nextPos);
+    }
+    autoResizeSpellingInput();
+  });
+  window.addEventListener('resize', autoResizeSpellingInput);
+
   // Umlaut / ß quick insert buttons
   dom.charKeys.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -2319,6 +2341,7 @@ function bindEvents() {
       const end = input.selectionEnd ?? input.value.length;
       input.value = input.value.slice(0, start) + char + input.value.slice(end);
       input.setSelectionRange(start + char.length, start + char.length);
+      autoResizeSpellingInput();
       input.focus();
     });
   });
@@ -3486,6 +3509,7 @@ function init() {
   bindEvents();
   bindShareEvents();
   nextTask({ shouldSpeak: false });
+  autoResizeSpellingInput();
   checkIncomingShareLink();
 }
 

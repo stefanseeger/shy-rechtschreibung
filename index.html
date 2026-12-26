@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=22">
+  <link rel="stylesheet" href="css/styles.css?v=23">
 </head>
 <body>
   <div class="app-shell">
@@ -439,17 +439,17 @@
         <!-- Spelling Input Form -->
         <form class="spelling-form" id="spelling-form" autocomplete="off" novalidate>
           <label for="spelling-input" class="sr-only">Schreibe das Wort oder den Satz hier hinein</label>
-          <input
-            type="text"
+          <textarea
             id="spelling-input"
             class="spelling-input"
+            rows="1"
             placeholder="Schreibe hier…"
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
             spellcheck="false"
             enterkeyhint="enter"
-          >
+          ></textarea>
           <button type="button" class="submit-btn" id="btn-submit">
             <span>Prüfen</span>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1139,6 +1139,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=33"></script>
+  <script type="module" src="js/app.js?v=34"></script>
 </body>
 </html>
