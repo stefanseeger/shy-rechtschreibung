@@ -2472,21 +2472,26 @@ function bindEvents() {
     });
   });
 
+  let enteredNativeFullscreenAt = 0;
+
   const enterSceneFullscreen = () => {
     if (!dom.savannaStage || isSceneFullscreen) return;
     isSceneFullscreen = true;
+    enteredNativeFullscreenAt = 0;
     dom.savannaStage.classList.add('is-fullscreen');
     document.body.classList.add('scene-fullscreen-open');
     dom.btnSceneFullscreen?.setAttribute('aria-pressed', 'true');
     dom.btnExitFullscreen?.focus();
 
-    const req = dom.savannaStage.requestFullscreen || dom.savannaStage.webkitRequestFullscreen;
-    if (typeof req === 'function') {
-      try {
-        const p = req.call(dom.savannaStage);
-        if (p && typeof p.catch === 'function') p.catch(() => {});
-      } catch {
-        // CSS viewport fullscreen fallback remains active seamlessly
+    if (document.fullscreenEnabled !== false) {
+      const req = dom.savannaStage.requestFullscreen || dom.savannaStage.webkitRequestFullscreen;
+      if (typeof req === 'function') {
+        try {
+          const p = req.call(dom.savannaStage);
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch {
+          // CSS viewport fullscreen fallback remains active seamlessly
+        }
       }
     }
   };
@@ -2495,6 +2500,7 @@ function bindEvents() {
     if (!dom.savannaStage) return;
     const wasFullscreen = isSceneFullscreen;
     isSceneFullscreen = false;
+    enteredNativeFullscreenAt = 0;
     dom.savannaStage.classList.remove('is-fullscreen');
     document.body.classList.remove('scene-fullscreen-open');
     dom.btnSceneFullscreen?.setAttribute('aria-pressed', 'false');
@@ -2522,8 +2528,16 @@ function bindEvents() {
 
   const handleNativeFullscreenChange = () => {
     const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-    if (isSceneFullscreen && !fsEl) {
-      exitSceneFullscreen();
+    if (fsEl === dom.savannaStage) {
+      enteredNativeFullscreenAt = Date.now();
+    } else if (isSceneFullscreen && enteredNativeFullscreenAt > 0 && !fsEl) {
+      const elapsed = Date.now() - enteredNativeFullscreenAt;
+      enteredNativeFullscreenAt = 0;
+      // Only mirror native fullscreen exit when native fullscreen stayed active (>350ms),
+      // so instant browser/webview denials leave the CSS viewport fullscreen intact.
+      if (elapsed > 350) {
+        exitSceneFullscreen();
+      }
     }
   };
   document.addEventListener('fullscreenchange', handleNativeFullscreenChange);
