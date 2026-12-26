@@ -180,7 +180,7 @@ export class MiniGameController {
   _setupFishing(theme, animal) {
     const svg = ALL_ANIMAL_SVGS[animal.id] || '';
     this.titleEl.textContent = '🎣 Angel-Minispiel!';
-    this.subtitleEl.textContent = `${animal.article} ${animal.name} schwimmt vorbei! Tippe auf „Einholen!“, wenn es im grünen Fangbereich ist.`;
+    this.subtitleEl.textContent = `${animal.article} ${animal.name} schwimmt vorbei! Tippe auf die grüne Fang-Zone oder „Einholen!“, wenn es darin ist.`;
     this.statusEl.textContent = 'Warte auf den richtigen Moment…';
     this.statusEl.className = 'minigame-status';
     this.actionBtnEl.classList.remove('hidden');
@@ -189,11 +189,11 @@ export class MiniGameController {
 
     this.stageEl.innerHTML = `
       <div class="mg-water-stage">
-        <div class="mg-fishing-line">
+        <div class="mg-fishing-line" id="mg-fishing-line">
           <div class="mg-bobber" id="mg-bobber">🔴</div>
         </div>
-        <div class="mg-track mg-track-water">
-          <div class="mg-catch-zone" style="left: 34%; width: 32%;">
+        <div class="mg-track mg-track-water" id="mg-fishing-track">
+          <div class="mg-catch-zone" id="mg-catch-zone" role="button" tabindex="0" aria-label="Fang-Zone — antippen zum Einholen" style="left: 34%; width: 32%;">
             <span>Fang-Zone</span>
           </div>
           <div class="mg-runner mg-fish-runner" id="mg-fish-runner" style="left: 10%;">
@@ -204,6 +204,8 @@ export class MiniGameController {
     `;
 
     const runner = this.stageEl.querySelector('#mg-fish-runner');
+    const fishingLine = this.stageEl.querySelector('#mg-fishing-line');
+    const fishingTrack = this.stageEl.querySelector('#mg-fishing-track');
     const bobber = this.stageEl.querySelector('#mg-bobber');
     let pos = 8;
     let dir = 1;
@@ -218,7 +220,7 @@ export class MiniGameController {
       if (pos >= 90) { pos = 90; dir = -1; }
       else if (pos <= 10) { pos = 10; dir = 1; }
       if (runner) {
-        runner.style.left = `${pos.toFixed(1)}%`;
+        runner.style.left = `${pos.toFixed(2)}%`;
         runner.classList.toggle('facing-left', dir < 0);
       }
       this.rafId = window.requestAnimationFrame(tick);
@@ -229,7 +231,7 @@ export class MiniGameController {
       if (pos >= 32 && pos <= 68) {
         this.onSuccessSound?.();
         runner?.classList.add('mg-caught');
-        bobber?.classList.add('mg-bobber-dip');
+        fishingLine?.classList.add('mg-reeling');
         this.statusEl.textContent = `✓ Geangelt! ${animal.article} ${animal.name} schwimmt jetzt ${theme.destinationLabel}! (+10 ⭐)`;
         this.statusEl.className = 'minigame-status success';
         this.actionBtnEl.disabled = true;
@@ -243,6 +245,12 @@ export class MiniGameController {
         bobber?.classList.add('mg-bobber-dip');
       }
     };
+
+    fishingTrack?.addEventListener('click', () => {
+      if (this.active && !this.completed && this.currentAction) {
+        this.currentAction();
+      }
+    });
   }
 
   // ==========================================================================
