@@ -312,7 +312,6 @@ const dom = {
   hintBanner: document.getElementById('hint-banner'),
 
   spellingForm: document.getElementById('spelling-form'),
-  inputRow: document.getElementById('input-row'),
   spellingInput: document.getElementById('spelling-input'),
   btnSubmit: document.getElementById('btn-submit'),
   charKeys: document.querySelectorAll('.char-key'),
@@ -721,7 +720,7 @@ function loadDictationSentence(index, { shouldSpeak = true } = {}) {
     awaitingNext = false;
     setSubmitButtonMode(false);
     dom.feedbackBox.classList.add('hidden');
-    dom.inputRow?.classList.remove('has-feedback');
+    dom.spellingForm.classList.remove('has-success', 'has-mistake');
     currentTask = null;
     renderDictationBar();
     dom.taskDisplay.innerHTML = '<span>Noch kein Diktattext hinterlegt. Öffne „Einstellungen → Diktat“!</span>';
@@ -736,7 +735,7 @@ function loadDictationSentence(index, { shouldSpeak = true } = {}) {
   hidePeek();
   dom.hintBanner.classList.add('hidden');
   dom.feedbackBox.classList.add('hidden');
-  dom.inputRow?.classList.remove('has-feedback');
+  dom.spellingForm.classList.remove('has-success', 'has-mistake');
   dom.spellingInput.disabled = false;
   dom.spellingInput.value = '';
   dom.spellingInput.classList.remove('input-success', 'input-gentle-warn');
@@ -893,7 +892,7 @@ function nextTask({ shouldSpeak = true } = {}) {
   hidePeek();
   dom.hintBanner.classList.add('hidden');
   dom.feedbackBox.classList.add('hidden');
-  dom.inputRow?.classList.remove('has-feedback');
+  dom.spellingForm.classList.remove('has-success', 'has-mistake');
   dom.spellingInput.disabled = false;
   dom.spellingInput.value = '';
   dom.spellingInput.classList.remove('input-success', 'input-gentle-warn');
@@ -1572,7 +1571,8 @@ function handleSuccess({ exactMatch, expected }) {
   dom.feedbackBox.className = 'feedback-box success';
   dom.feedbackMain.textContent = `✓ ${praise}`;
   dom.feedbackDetail.innerHTML = detailHtml;
-  dom.inputRow?.classList.add('has-feedback');
+  dom.spellingForm.classList.remove('has-mistake');
+  dom.spellingForm.classList.add('has-success');
 
   const miniGameAnimal = dailyBonusAnimal || animal;
   if (miniGameAnimal && isGamificationEnabled('enableMiniGames')) {
@@ -1656,7 +1656,8 @@ function handleMistake({ rawTyped, expected }) {
       <span class="diff-letters">${correctHtml}</span>
     </div>
   `;
-  dom.inputRow?.classList.add('has-feedback');
+  dom.spellingForm.classList.remove('has-success');
+  dom.spellingForm.classList.add('has-mistake');
 
   // Let child immediately correct their spelling to experience mastery!
   dom.spellingInput.focus({ preventScroll: true });

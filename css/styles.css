@@ -1268,27 +1268,55 @@ html, body {
 
 /* Spelling Input Form */
 .spelling-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.input-row {
-  display: flex;
-  gap: 10px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "input submit"
+    "helper helper";
+  gap: 12px 10px;
   align-items: stretch;
 }
 
-.input-row.has-feedback {
-  flex-direction: column;
+.spelling-form > .spelling-input {
+  grid-area: input;
 }
 
-.input-row.has-feedback .submit-btn {
+.spelling-form > .submit-btn {
+  grid-area: submit;
+}
+
+.spelling-form > .helper-row {
+  grid-area: helper;
+}
+
+.spelling-form > .feedback-box {
+  grid-area: feedback;
+}
+
+.spelling-form.has-success {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "input"
+    "feedback"
+    "submit"
+    "helper";
+}
+
+.spelling-form.has-success .submit-btn {
   padding: 13px 24px;
 }
 
+.spelling-form.has-mistake {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "input submit"
+    "helper helper"
+    "feedback feedback";
+}
+
 .spelling-input {
-  flex: 1;
+  width: 100%;
   min-width: 0;
   font-family: var(--font-reading);
   font-size: clamp(1.35rem, 2.8vw, 1.7rem);
@@ -2980,8 +3008,21 @@ html, body {
     justify-content: center;
   }
 
-  .input-row {
-    flex-direction: column;
+  .spelling-form {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "input"
+      "submit"
+      "helper";
+  }
+
+  .spelling-form.has-mistake {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "input"
+      "helper"
+      "submit"
+      "feedback";
   }
 
   .submit-btn {
