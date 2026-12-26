@@ -11,8 +11,8 @@ import {
   DEFAULT_DICTATION,
   DEFAULT_OPTIONS
 } from './data.js?v=18';
-import { ALL_ANIMALS, migrateAnimalId, migrateThemeId } from './themes.js?v=5';
-import { getLocalDateKey, normalizeWordItem } from './storage.js?v=23';
+import { ALL_ANIMALS, migrateAnimalId, migrateThemeId } from './themes.js?v=6';
+import { getLocalDateKey, normalizeWordItem } from './storage.js?v=24';
 
 const VALID_ANIMAL_IDS = new Set(ALL_ANIMALS.map(a => a.id));
 

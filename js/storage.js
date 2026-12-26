@@ -4,7 +4,7 @@
  */
 
 import { DEFAULT_WORDS, WORD_PRESETS, DEFAULT_SENTENCES, DEFAULT_DICTATION, DEFAULT_OPTIONS } from './data.js?v=18';
-import { migrateAnimalId, migrateThemeId } from './themes.js?v=5';
+import { migrateAnimalId, migrateThemeId } from './themes.js?v=6';
 
 const STORAGE_KEY = 'savannen_woerter_data_v1';
 

@@ -5,7 +5,7 @@
  */
 
 import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=18';
-import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=5';
+import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=6';
 import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=4';
 import {
   loadState,
@@ -21,14 +21,14 @@ import {
   getTodayDailyProgress,
   evaluateDailyGoal,
   recordDailyPractice
-} from './storage.js?v=23';
+} from './storage.js?v=24';
 import { audio } from './audio.js?v=9';
-import { SavannaEngine } from './savanna.js?v=14';
+import { SavannaEngine } from './savanna.js?v=15';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=15';
+} from './share.js?v=16';
 import { createQrSvg, downloadQrPng } from './qrcode.js?v=1';
 import { MiniGameController } from './minigames.js?v=5';
 

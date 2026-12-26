@@ -416,6 +416,48 @@ export const THEME_BACKDROPS = {
       <path d="M999 322 V300 L1014 308 L999 314" stroke="#7A6A58" stroke-width="2" fill="#E86F5A"/>
     </g>
 
+    <!-- Animated bubbling treasure chest (opens and closes) -->
+    <g class="aq-treasure-chest">
+      <!-- Soft shadow on gravel -->
+      <ellipse cx="348" cy="482" rx="46" ry="9" fill="#6E5838" opacity="0.35"/>
+      <!-- Rising bubble burst when chest opens -->
+      <g class="aq-chest-bubbles" fill="#F2FDFF">
+        <circle cx="338" cy="430" r="5"/>
+        <circle cx="354" cy="414" r="6.5"/>
+        <circle cx="344" cy="392" r="4"/>
+        <circle cx="362" cy="376" r="5.5"/>
+        <circle cx="348" cy="354" r="3.5"/>
+      </g>
+      <!-- Inner dark cavity & sparkling gold coins/gems -->
+      <rect x="312" y="434" width="72" height="16" rx="4" fill="#3B2312"/>
+      <g class="aq-chest-glow">
+        <ellipse cx="348" cy="434" rx="44" ry="18" fill="#FFE666" opacity="0.45"/>
+        <circle cx="326" cy="439" r="6.5" fill="#FFD23F"/>
+        <circle cx="338" cy="436" r="7" fill="#FFE266"/>
+        <circle cx="350" cy="438" r="7.5" fill="#FFC82E"/>
+        <circle cx="362" cy="437" r="6.5" fill="#FFE266"/>
+        <circle cx="372" cy="440" r="5.5" fill="#FFD23F"/>
+        <polygon points="344,432 348,425 352,432 348,437" fill="#FF4D6D"/>
+        <polygon points="359,434 363,428 367,434 363,438" fill="#38E09B"/>
+      </g>
+      <!-- Hinged chest lid (swings open & closed) -->
+      <g class="aq-chest-lid">
+        <path d="M306 442 Q348 410 390 442 Z" fill="#9E6230" stroke="#543014" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M324 441 Q328 424 332 421 M364 421 Q368 424 372 441" stroke="#E8B938" stroke-width="4" fill="none"/>
+        <rect x="306" y="438" width="84" height="6" rx="2" fill="#E8B938" stroke="#543014" stroke-width="1.8"/>
+      </g>
+      <!-- Chest wooden base -->
+      <rect x="308" y="442" width="80" height="38" rx="6" fill="#824E24" stroke="#543014" stroke-width="3"/>
+      <line x1="310" y1="455" x2="386" y2="455" stroke="#543014" stroke-width="2" opacity="0.55"/>
+      <line x1="310" y1="468" x2="386" y2="468" stroke="#543014" stroke-width="2" opacity="0.55"/>
+      <rect x="323" y="442" width="7" height="38" fill="#E8B938" opacity="0.9"/>
+      <rect x="366" y="442" width="7" height="38" fill="#E8B938" opacity="0.9"/>
+      <!-- Golden lock plate -->
+      <rect x="340" y="444" width="16" height="15" rx="3" fill="#FFD24C" stroke="#543014" stroke-width="2"/>
+      <circle cx="348" cy="450.5" r="2.3" fill="#543014"/>
+      <rect x="347" y="451.5" width="2" height="4" fill="#543014"/>
+    </g>
+
     <!-- Air stone with rising bubbles -->
     <ellipse cx="880" cy="436" rx="22" ry="8" fill="#6F7780"/>
     <g fill="#F2FDFF" opacity="0.75" class="aq-bubbles">
