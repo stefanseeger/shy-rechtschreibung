@@ -1350,6 +1350,27 @@ html, body {
   transform: translateY(0);
 }
 
+.submit-btn.is-next {
+  background: var(--accent-ochre);
+  box-shadow: 0 5px 16px rgba(217, 138, 43, 0.34);
+  animation: submitToNextPop 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.submit-btn.is-next:hover {
+  background: #C1751C;
+}
+
+.submit-btn:focus-visible {
+  outline: 3px solid rgba(59, 40, 24, 0.32);
+  outline-offset: 2px;
+}
+
+@keyframes submitToNextPop {
+  0% { transform: scale(0.96); }
+  60% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
 /* Helper row: Umlaut quick buttons + Skip */
 .helper-row {
   display: flex;

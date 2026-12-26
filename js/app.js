@@ -689,9 +689,35 @@ function renderDictationFulltext() {
   `).join('');
 }
 
+function setSubmitButtonMode(isNext) {
+  if (!dom.btnSubmit) return;
+  dom.btnSubmit.disabled = false;
+  dom.btnSubmit.classList.toggle('is-next', Boolean(isNext));
+  if (isNext) {
+    dom.btnSubmit.innerHTML = `
+      <span>Weiter</span>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="5" y1="12" x2="19" y2="12"/>
+        <polyline points="12 5 19 12 12 19"/>
+      </svg>
+    `;
+    dom.btnSubmit.setAttribute('aria-label', dom.btnNextTask?.textContent || 'Weiter');
+  } else {
+    dom.btnSubmit.innerHTML = `
+      <span>Prüfen</span>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    `;
+    dom.btnSubmit.removeAttribute('aria-label');
+  }
+}
+
 function loadDictationSentence(index, { shouldSpeak = true } = {}) {
   const total = dictationSentences.length;
   if (total === 0) {
+    awaitingNext = false;
+    setSubmitButtonMode(false);
     currentTask = null;
     renderDictationBar();
     dom.taskDisplay.innerHTML = '<span>Noch kein Diktattext hinterlegt. Öffne „Einstellungen → Diktat“!</span>';
@@ -710,7 +736,7 @@ function loadDictationSentence(index, { shouldSpeak = true } = {}) {
   dom.spellingInput.disabled = false;
   dom.spellingInput.value = '';
   dom.spellingInput.classList.remove('input-success', 'input-gentle-warn');
-  dom.btnSubmit.disabled = false;
+  setSubmitButtonMode(false);
 
   currentTask = {
     mode: 'dictation',
@@ -867,7 +893,7 @@ function nextTask({ shouldSpeak = true } = {}) {
   dom.spellingInput.disabled = false;
   dom.spellingInput.value = '';
   dom.spellingInput.classList.remove('input-success', 'input-gentle-warn');
-  dom.btnSubmit.disabled = false;
+  setSubmitButtonMode(false);
 
   if (taskQueue.length === 0) {
     refillQueue();
@@ -1279,7 +1305,7 @@ function handleSuccess({ exactMatch, expected }) {
   dom.spellingInput.classList.remove('input-gentle-warn');
   dom.spellingInput.classList.add('input-success');
   dom.spellingInput.disabled = true;
-  dom.btnSubmit.disabled = true;
+  setSubmitButtonMode(true);
 
   // Stop any running auto-dictation timer when a sentence is solved interactively
   if (currentTask.mode === 'dictation') {
@@ -1486,11 +1512,11 @@ function handleSuccess({ exactMatch, expected }) {
         updatePointsDisplay({ gained: bonus });
         renderScoreboard();
       }
-      dom.btnNextTask.focus({ preventScroll: true });
+      dom.btnSubmit.focus({ preventScroll: true });
     });
   } else {
-    // Focus next button without jumping scroll so savanna stays in view
-    dom.btnNextTask.focus({ preventScroll: true });
+    // Focus transformed "Weiter" button right next to the input without jumping scroll
+    dom.btnSubmit.focus({ preventScroll: true });
   }
 }
 
