@@ -66,9 +66,18 @@ export class MiniGameController {
     this.currentAction = null;
     this.lastGameType = null;
 
+    this.openedAt = 0;
+
     this._onKeyDown = (e) => {
       if (!this.active || this.completed) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        this._finish({ won: false, skipped: true });
+        return;
+      }
+      if (e.repeat) return;
       if (e.code === 'Space' || e.code === 'Enter') {
+        if (performance.now() - this.openedAt < 280) return;
         if (this.currentAction) {
           e.preventDefault();
           this.currentAction();
@@ -83,7 +92,7 @@ export class MiniGameController {
     });
 
     this.skipBtnEl?.addEventListener('click', () => {
-      if (this.active) {
+      if (this.active && !this.completed) {
         this._finish({ won: false, skipped: true });
       }
     });
@@ -115,6 +124,7 @@ export class MiniGameController {
     this.lastGameType = gameType;
     this.active = true;
     this.completed = false;
+    this.openedAt = performance.now();
 
     window.addEventListener('keydown', this._onKeyDown);
     this.modalEl?.classList.remove('hidden');
@@ -140,13 +150,18 @@ export class MiniGameController {
     }
     this._clearTimers();
     window.removeEventListener('keydown', this._onKeyDown);
+    const pendingResolve = this.resolveFn;
+    const prevType = this.gameType;
+    this.resolveFn = null;
     this.active = false;
+    this.completed = false;
     this.currentAction = null;
     this.modalEl?.classList.add('hidden');
+    pendingResolve?.({ won: false, skipped: true, gameType: prevType });
   }
 
   _finish({ won, skipped = false }) {
-    if (!this.active) return;
+    if (!this.active || this.completed) return;
     this.completed = true;
     if (this.rafId) {
       window.cancelAnimationFrame(this.rafId);

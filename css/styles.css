@@ -3130,11 +3130,24 @@ html, body {
 
   .top-bar {
     padding: 10px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .brand-group {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .top-actions {
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .brand-title {
-    font-size: 1.02rem;
-    padding: 6px 11px 6px 8px;
+    font-size: 0.96rem;
+    padding: 5px 10px 5px 7px;
+    white-space: nowrap;
   }
 
   .animal-pill {
@@ -3167,6 +3180,21 @@ html, body {
 
   .practice-header {
     justify-content: center;
+  }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: 100%;
+    border-radius: 16px;
+    gap: 3px;
+  }
+
+  .mode-tab {
+    padding: 7px 8px;
+    font-size: 0.88rem;
+    text-align: center;
   }
 
   .spelling-form {

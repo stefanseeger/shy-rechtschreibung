@@ -1141,15 +1141,21 @@ export const LEGACY_ANIMAL_ID_MAP = {
 
 export function migrateAnimalId(id) {
   const key = String(id || '');
-  return LEGACY_ANIMAL_ID_MAP[key] || key;
+  return Object.prototype.hasOwnProperty.call(LEGACY_ANIMAL_ID_MAP, key)
+    ? LEGACY_ANIMAL_ID_MAP[key]
+    : key;
 }
 
 export function migrateThemeId(themeId) {
   const key = String(themeId || '');
-  return LEGACY_THEME_ID_MAP[key] || key;
+  return Object.prototype.hasOwnProperty.call(LEGACY_THEME_ID_MAP, key)
+    ? LEGACY_THEME_ID_MAP[key]
+    : key;
 }
 
 export function getThemeById(themeId) {
   const mapped = migrateThemeId(themeId);
-  return THEMES_BY_ID[mapped] || THEMES_BY_ID.savanna;
+  return Object.prototype.hasOwnProperty.call(THEMES_BY_ID, mapped)
+    ? THEMES_BY_ID[mapped]
+    : THEMES_BY_ID.savanna;
 }

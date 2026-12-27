@@ -4,7 +4,7 @@
  */
 
 import { DEFAULT_WORDS, WORD_PRESETS, DEFAULT_SENTENCES, DEFAULT_DICTATION, DEFAULT_OPTIONS } from './data.js?v=18';
-import { migrateAnimalId, migrateThemeId } from './themes.js?v=6';
+import { migrateAnimalId, migrateThemeId } from './themes.js?v=7';
 
 const STORAGE_KEY = 'savannen_woerter_data_v1';
 
@@ -380,8 +380,12 @@ export function loadState() {
       return getDefaultState();
     }
     const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return getDefaultState();
+    }
     const base = getDefaultState();
     const storedVersion = Number(parsed.version) || 1;
+    const isUnsafeKey = (k) => k === '__proto__' || k === 'constructor' || k === 'prototype';
 
     let words = Array.isArray(parsed.words) && parsed.words.length > 0
       ? parsed.words.map(normalizeWordItem).filter(Boolean)
@@ -443,7 +447,7 @@ export function loadState() {
     }
 
     const rawDiscovered = Array.isArray(parsed.discoveredAnimals)
-      ? parsed.discoveredAnimals.map(String).filter(Boolean)
+      ? parsed.discoveredAnimals.map(String).filter(id => id && !isUnsafeKey(id))
       : [];
     const discoveredAnimals = [...new Set(rawDiscovered.map(id => {
       const mapped = migrateAnimalId(id);
@@ -454,12 +458,15 @@ export function loadState() {
     const sceneAnimals = {};
     if (parsed.sceneAnimals && typeof parsed.sceneAnimals === 'object') {
       for (const [themeKey, list] of Object.entries(parsed.sceneAnimals)) {
+        if (isUnsafeKey(themeKey)) continue;
         if (Array.isArray(list)) {
           const targetTheme = migrateThemeId(themeKey);
+          if (isUnsafeKey(targetTheme)) continue;
           if (targetTheme !== themeKey) needsV4Migration = true;
           const existing = sceneAnimals[targetTheme] || [];
           const mappedList = list.map(rawId => {
             const id = String(rawId || '');
+            if (!id || isUnsafeKey(id)) return '';
             const mapped = migrateAnimalId(id);
             if (mapped !== id) needsV4Migration = true;
             return mapped;
@@ -497,9 +504,10 @@ export function loadState() {
     if (parsed.animalCounts && typeof parsed.animalCounts === 'object') {
       for (const [rawId, count] of Object.entries(parsed.animalCounts)) {
         const n = Math.floor(Number(count));
-        if (Number.isFinite(n) && n > 0) {
-          const id = String(rawId);
+        const id = String(rawId);
+        if (!isUnsafeKey(id) && Number.isFinite(n) && n > 0) {
           const targetId = migrateAnimalId(id);
+          if (isUnsafeKey(targetId)) continue;
           if (targetId !== id) needsV4Migration = true;
           animalCounts[targetId] = (animalCounts[targetId] || 0) + n;
         }

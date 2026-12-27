@@ -5,12 +5,13 @@
  */
 
 import { WORD_PRESETS, DICTATION_PRESETS, RARITY_TIERS } from './data.js?v=18';
-import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById } from './themes.js?v=6';
+import { THEMES, ALL_ANIMALS, THEME_BACKDROPS, getThemeById, migrateAnimalId, migrateThemeId } from './themes.js?v=7';
 import { ALL_ANIMAL_SVGS as ANIMAL_SVGS } from './theme-animals-svg.js?v=4';
 import {
   loadState,
   saveState,
   getDefaultState,
+  normalizeWordItem,
   parseSentence,
   splitDictationSentences,
   wordsToBulkText,
@@ -21,16 +22,16 @@ import {
   getTodayDailyProgress,
   evaluateDailyGoal,
   recordDailyPractice
-} from './storage.js?v=24';
+} from './storage.js?v=25';
 import { audio } from './audio.js?v=9';
-import { SavannaEngine } from './savanna.js?v=15';
+import { SavannaEngine } from './savanna.js?v=16';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=17';
+} from './share.js?v=18';
 import { createQrSvg, downloadQrPng } from './qrcode.js?v=2';
-import { MiniGameController } from './minigames.js?v=6';
+import { MiniGameController } from './minigames.js?v=7';
 
 // ============================================================================
 // UTILITY HELPERS (Escaping, German Syllables, Constructive Diff)
@@ -2548,6 +2549,8 @@ function bindEvents() {
       if (isSceneFullscreen) exitSceneFullscreen();
       if (!dom.modalGuide.classList.contains('hidden')) closeModal(dom.modalGuide);
       if (!dom.modalSettings.classList.contains('hidden')) closeModal(dom.modalSettings);
+      if (dom.modalShareScore && !dom.modalShareScore.classList.contains('hidden')) closeModal(dom.modalShareScore);
+      if (dom.modalIncomingShare && !dom.modalIncomingShare.classList.contains('hidden')) closeModal(dom.modalIncomingShare);
     }
   });
 
@@ -2947,11 +2950,17 @@ function bindEvents() {
     reader.onload = () => {
       try {
         const imported = JSON.parse(String(reader.result));
+        if (!imported || typeof imported !== 'object' || Array.isArray(imported)) {
+          throw new Error('Invalid backup object');
+        }
+        const isUnsafeKey = (k) => k === '__proto__' || k === 'constructor' || k === 'prototype';
         if (Array.isArray(imported.words) && imported.words.length > 0) {
-          appState.words = imported.words;
+          const normalizedWords = imported.words.map(normalizeWordItem).filter(Boolean);
+          if (normalizedWords.length > 0) appState.words = normalizedWords;
         }
         if (Array.isArray(imported.sentences) && imported.sentences.length > 0) {
-          appState.sentences = imported.sentences;
+          const cleanedSentences = imported.sentences.map(s => String(s || '').trim()).filter(Boolean);
+          if (cleanedSentences.length > 0) appState.sentences = cleanedSentences;
         }
         if (imported.dictation && typeof imported.dictation === 'object' && typeof imported.dictation.text === 'string' && imported.dictation.text.trim()) {
           appState.dictation = {
@@ -2960,11 +2969,28 @@ function bindEvents() {
           };
           syncDictationSentences({ resetProgress: true });
         }
-        if (imported.options && typeof imported.options === 'object') {
-          appState.options = { ...appState.options, ...imported.options };
+        if (imported.options && typeof imported.options === 'object' && !Array.isArray(imported.options)) {
+          const opts = { ...appState.options, ...imported.options };
+          opts.theme = getThemeById(opts.theme).id;
+          const aPer = Number(opts.answersPerAnimal);
+          opts.answersPerAnimal = Number.isFinite(aPer) ? Math.min(20, Math.max(1, Math.round(aPer))) : appState.options.answersPerAnimal;
+          const mFlee = Number(opts.mistakesBeforeFlee);
+          opts.mistakesBeforeFlee = Number.isFinite(mFlee) ? Math.min(10, Math.max(1, Math.round(mFlee))) : appState.options.mistakesBeforeFlee;
+          const dRate = Number(opts.dictationRate);
+          opts.dictationRate = Number.isFinite(dRate) ? Math.min(1.2, Math.max(0.45, dRate)) : appState.options.dictationRate;
+          const dPause = Number(opts.dictationPauseSec);
+          opts.dictationPauseSec = Number.isFinite(dPause) ? Math.min(30, Math.max(1, Math.round(dPause))) : appState.options.dictationPauseSec;
+          opts.speechRate = Number(opts.speechRate) || appState.options.speechRate;
+          if (opts.scareMode !== 'pause' && opts.scareMode !== 'threshold') opts.scareMode = 'threshold';
+          opts.enterToSubmit = Boolean(opts.enterToSubmit);
+          appState.options = opts;
         }
         if (Array.isArray(imported.discoveredAnimals)) {
-          appState.discoveredAnimals = [...new Set([...appState.discoveredAnimals, ...imported.discoveredAnimals])];
+          const validIds = new Set(ALL_ANIMALS.map(a => a.id));
+          const migratedIds = imported.discoveredAnimals
+            .map(id => migrateAnimalId(String(id || '')))
+            .filter(id => validIds.has(id));
+          appState.discoveredAnimals = [...new Set([...appState.discoveredAnimals, ...migratedIds])];
         }
         if (Number.isFinite(Number(imported.currentStreak))) {
           streak = Math.max(0, Math.floor(Number(imported.currentStreak)));
@@ -2980,7 +3006,16 @@ function bindEvents() {
           appState.totalPoints = Math.max(appState.totalPoints || 0, Math.floor(Number(imported.totalPoints)));
         }
         if (imported.animalCounts && typeof imported.animalCounts === 'object') {
-          appState.animalCounts = { ...(appState.animalCounts || {}), ...imported.animalCounts };
+          const validIds = new Set(ALL_ANIMALS.map(a => a.id));
+          appState.animalCounts = { ...(appState.animalCounts || {}) };
+          for (const [rawId, count] of Object.entries(imported.animalCounts)) {
+            if (isUnsafeKey(rawId)) continue;
+            const n = Math.floor(Number(count));
+            const targetId = migrateAnimalId(String(rawId));
+            if (validIds.has(targetId) && Number.isFinite(n) && n > 0) {
+              appState.animalCounts[targetId] = Math.max(appState.animalCounts[targetId] || 0, n);
+            }
+          }
         }
         if (Number.isFinite(Number(imported.dailyStreak))) {
           appState.dailyStreak = Math.max(appState.dailyStreak || 0, Math.floor(Number(imported.dailyStreak)));
@@ -2994,9 +3029,16 @@ function bindEvents() {
           }
         }
         if (imported.practiceHistory && typeof imported.practiceHistory === 'object') {
-          appState.practiceHistory = { ...(appState.practiceHistory || {}), ...imported.practiceHistory };
+          appState.practiceHistory = { ...(appState.practiceHistory || {}) };
+          for (const [dateKey, count] of Object.entries(imported.practiceHistory)) {
+            const n = Math.floor(Number(count));
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey) && Number.isFinite(n) && n > 0) {
+              appState.practiceHistory[dateKey] = Math.max(appState.practiceHistory[dateKey] || 0, n);
+            }
+          }
         }
         taskQueue = [];
+        applyTheme(appState.options.theme || 'savanna', { persist: false });
         persistAndSyncSettings('✓ Sicherung erfolgreich importiert!');
         renderSettingsWordsList();
         renderSettingsSentencesList();
