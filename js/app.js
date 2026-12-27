@@ -3692,6 +3692,26 @@ function bindShareEvents() {
 // BOOTSTRAP
 // ============================================================================
 
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const isSecureContext = window.location.protocol === 'https:' ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1';
+  if (!isSecureContext) return;
+
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then((registration) => {
+        window.addEventListener('online', () => {
+          registration.update().catch(() => {});
+        });
+      })
+      .catch(() => {
+        // Service worker registration failed (e.g. restricted browsing mode)
+      });
+  });
+}
+
 function init() {
   audio.setSoundEnabled(appState.options.soundEnabled);
   audio.setPreferredVoice(appState.options.voiceName || '');
@@ -3712,6 +3732,7 @@ function init() {
   nextTask({ shouldSpeak: false });
   autoResizeSpellingInput();
   checkIncomingShareLink();
+  registerServiceWorker();
 }
 
 init();

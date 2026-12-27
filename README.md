@@ -11,7 +11,7 @@ Ein ruhiges, spielerisches Rechtschreibtraining für die **2. Klasse** (besonder
 
 - **Richtig geschrieben:** Ein scheues Tier traut sich in deine gewählte Tierwelt heraus und wandert oder schwimmt lebendig durch die Kulisse.
 - **Fehler passiert:** Eine sanfte Staubwolke zieht vorbei – erst nach der eingestellten Fehlerzahl erschrickt ein Tier (ohne grelles Rot oder schrille Fehlertöne). Das Wort wird in zweifarbiger Silbenschrift gezeigt, sodass es sofort noch einmal richtig geschrieben werden kann.
-- **Kein Login, keine Werbung:** Alle eigenen Wörter, Sätze, Diktate, Einstellungen und Fortschritte werden lokal im Browser (`localStorage`) gespeichert.
+- **Kein Login, keine Werbung, auch offline nutzbar (PWA):** Lässt sich auf Handy, Tablet oder Desktop wie eine App installieren. Online werden immer zuerst die neuesten Daten geladen – ohne Internet springt automatisch der Offline-Cache ein. Alle Wörter, Sätze, Diktate, Einstellungen und Fortschritte werden lokal im Browser (`localStorage`) gespeichert.
 
 ## Funktionen
 
