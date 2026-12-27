@@ -30,7 +30,7 @@ import {
   parseShareFromHash
 } from './share.js?v=17';
 import { createQrSvg, downloadQrPng } from './qrcode.js?v=2';
-import { MiniGameController } from './minigames.js?v=5';
+import { MiniGameController } from './minigames.js?v=6';
 
 // ============================================================================
 // UTILITY HELPERS (Escaping, German Syllables, Constructive Diff)

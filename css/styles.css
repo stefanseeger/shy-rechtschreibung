@@ -3831,6 +3831,7 @@ html, body {
   position: relative;
   height: 196px;
   background: linear-gradient(180deg, #F6D08A 0%, #E6B161 62%, #C98E3F 100%);
+  cursor: pointer;
 }
 
 .mg-camera-flash {

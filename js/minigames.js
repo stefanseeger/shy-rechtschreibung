@@ -334,7 +334,7 @@ export class MiniGameController {
     this.actionBtnEl.textContent = '📸 Foto knipsen!';
 
     this.stageEl.innerHTML = `
-      <div class="mg-photo-stage">
+      <div class="mg-photo-stage" id="mg-photo-stage">
         <div class="mg-camera-flash" id="mg-camera-flash"></div>
         <div class="mg-viewfinder-frame">
           <span class="mg-vf-corner tl"></span>
@@ -349,6 +349,7 @@ export class MiniGameController {
       </div>
     `;
 
+    const photoStage = this.stageEl.querySelector('#mg-photo-stage');
     const runner = this.stageEl.querySelector('#mg-photo-runner');
     const flash = this.stageEl.querySelector('#mg-camera-flash');
     let pos = 12;
@@ -390,6 +391,12 @@ export class MiniGameController {
         this.statusEl.className = 'minigame-status gentle-miss';
       }
     };
+
+    photoStage?.addEventListener('click', () => {
+      if (this.active && !this.completed && this.currentAction) {
+        this.currentAction();
+      }
+    });
   }
 
   // ==========================================================================
