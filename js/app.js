@@ -28,8 +28,9 @@ import { SavannaEngine } from './savanna.js?v=16';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
+  buildBackupShareUrl,
   parseShareFromHash
-} from './share.js?v=19';
+} from './share.js?v=20';
 import { createQrSvg, downloadQrPng } from './qrcode.js?v=2';
 import { MiniGameController } from './minigames.js?v=7';
 
@@ -485,7 +486,19 @@ const dom = {
   modalWelcome: document.getElementById('modal-welcome'),
   btnWelcomeStart: document.getElementById('btn-welcome-start'),
   btnWelcomeClose: document.getElementById('btn-welcome-close'),
-  btnShowWelcome: document.getElementById('btn-show-welcome')
+  btnShowWelcome: document.getElementById('btn-show-welcome'),
+
+  btnExportQr: document.getElementById('btn-export-qr'),
+  modalBackupQr: document.getElementById('modal-backup-qr'),
+  backupQrSummary: document.getElementById('backup-qr-summary'),
+  backupQrBox: document.getElementById('backup-qr-box'),
+  backupQrSvg: document.getElementById('backup-qr-svg'),
+  backupQrNote: document.getElementById('backup-qr-note'),
+  btnDownloadBackupQr: document.getElementById('btn-download-backup-qr'),
+  backupShareUrl: document.getElementById('backup-share-url'),
+  btnCopyBackupLink: document.getElementById('btn-copy-backup-link'),
+  btnNativeShareBackup: document.getElementById('btn-native-share-backup'),
+  backupCopyStatus: document.getElementById('backup-copy-status')
 };
 
 // Initialize Savanna / Climate Zone Engine
@@ -2557,6 +2570,7 @@ function bindEvents() {
       if (dom.modalShareScore && !dom.modalShareScore.classList.contains('hidden')) closeModal(dom.modalShareScore);
       if (dom.modalIncomingShare && !dom.modalIncomingShare.classList.contains('hidden')) closeModal(dom.modalIncomingShare);
       if (dom.modalWelcome && !dom.modalWelcome.classList.contains('hidden')) closeWelcomeModal();
+      if (dom.modalBackupQr && !dom.modalBackupQr.classList.contains('hidden')) closeModal(dom.modalBackupQr);
     }
   });
 
@@ -3450,6 +3464,59 @@ async function openShareScoreModal() {
   openModal(dom.modalShareScore);
 }
 
+async function openBackupQrModal() {
+  const activeTheme = getActiveTheme();
+  const activeIds = savanna.getActiveAnimalIds();
+  if (!appState.sceneAnimals || typeof appState.sceneAnimals !== 'object') {
+    appState.sceneAnimals = {};
+  }
+  appState.sceneAnimals[activeTheme.id] = activeIds;
+
+  const daily = getEffectiveDailyStreak(appState);
+  const url = await buildBackupShareUrl(appState, { effectiveDailyStreak: daily.count });
+  if (dom.backupShareUrl) dom.backupShareUrl.value = url;
+
+  if (dom.backupQrSummary) {
+    const visibleCount = activeIds.length;
+    dom.backupQrSummary.innerHTML = `
+      <div class="share-preview-stats">
+        <div class="share-preview-stat">
+          <strong>📝 ${appState.words.length}</strong>
+          <span>Lernwörter (${appState.sentences.length} Sätze)</span>
+        </div>
+        <div class="share-preview-stat">
+          <strong>🐾 ${appState.discoveredAnimals.length} / ${ALL_ANIMALS.length}</strong>
+          <span>Freigeschaltet (${visibleCount} aktiv)</span>
+        </div>
+        <div class="share-preview-stat">
+          <strong>⭐ ${appState.totalPoints || 0}</strong>
+          <span>Entdecker-Punkte</span>
+        </div>
+        <div class="share-preview-stat">
+          <strong>🔥 ${daily.count} ${daily.count === 1 ? 'Tag' : 'Tage'}</strong>
+          <span>Tage-Serie (Rekord: ${appState.bestStreak || 0}er)</span>
+        </div>
+      </div>
+    `;
+  }
+
+  renderQrPreview(url, {
+    boxEl: dom.backupQrBox,
+    svgEl: dom.backupQrSvg,
+    noteEl: dom.backupQrNote,
+    downloadBtn: dom.btnDownloadBackupQr,
+    label: 'QR-Code für Entdecker-Checker Komplettsicherung',
+    defaultNote: 'Scanne den QR-Code mit der Kamera eines anderen Geräts oder speichere ihn als Bild.'
+  });
+
+  if (dom.backupCopyStatus) dom.backupCopyStatus.textContent = '';
+  if (dom.btnNativeShareBackup && typeof navigator.share === 'function') {
+    dom.btnNativeShareBackup.classList.remove('hidden');
+  }
+
+  openModal(dom.modalBackupQr);
+}
+
 function closeIncomingShareModal() {
   pendingIncomingShare = null;
   clearShareHash();
@@ -3459,6 +3526,56 @@ function closeIncomingShareModal() {
 function applyIncomingShare() {
   if (!pendingIncomingShare) {
     closeIncomingShareModal();
+    return;
+  }
+
+  if (pendingIncomingShare.type === 'backup') {
+    const b = pendingIncomingShare.data;
+    appState.words = b.words;
+    appState.sentences = b.sentences;
+    appState.dictation = b.dictation;
+    appState.options = { ...appState.options, ...b.options };
+    appState.discoveredAnimals = [...new Set([...(appState.discoveredAnimals || []), ...b.discoveredAnimals])];
+    appState.animalCounts = { ...(appState.animalCounts || {}) };
+    for (const [id, count] of Object.entries(b.animalCounts || {})) {
+      appState.animalCounts[id] = Math.max(appState.animalCounts[id] || 0, count);
+    }
+    appState.sceneAnimals = { ...(appState.sceneAnimals || {}), ...(b.sceneAnimals || {}) };
+    appState.totalPoints = Math.max(appState.totalPoints || 0, b.totalPoints);
+    appState.totalCorrect = Math.max(appState.totalCorrect || 0, b.totalCorrect);
+    streak = Math.max(streak, b.currentStreak || 0);
+    appState.currentStreak = streak;
+    appState.bestStreak = Math.max(appState.bestStreak || 0, streak, b.bestStreak);
+    appState.dailyStreak = Math.max(appState.dailyStreak || 0, b.dailyStreak);
+    appState.bestDailyStreak = Math.max(appState.bestDailyStreak || 0, b.bestDailyStreak);
+    if (b.lastPracticeDate && (!appState.lastPracticeDate || b.lastPracticeDate > appState.lastPracticeDate)) {
+      appState.lastPracticeDate = b.lastPracticeDate;
+    }
+    appState.animalProgress = Math.max(appState.animalProgress || 0, b.animalProgress || 0);
+    appState.practiceHistory = { ...(appState.practiceHistory || {}) };
+    for (const [dateKey, count] of Object.entries(b.practiceHistory || {})) {
+      appState.practiceHistory[dateKey] = Math.max(appState.practiceHistory[dateKey] || 0, count);
+    }
+    saveState(appState);
+
+    audio.setSoundEnabled(appState.options.soundEnabled);
+    syncDictationSentences({ resetProgress: true });
+    syncDictationTuningControls();
+    updateSoundToggleIcon();
+    syncEnterKeyHint();
+    applyGamificationVisibility();
+    applyTheme(appState.options.theme || 'savanna', { persist: false });
+    updateTierbuchBadge();
+    updateStreakDisplay();
+    updateAnimalProgressDisplay();
+    updatePointsDisplay();
+    renderDailyStreak();
+    renderScoreboard();
+    taskQueue = [];
+    nextTask({ shouldSpeak: false });
+
+    closeIncomingShareModal();
+    savanna.showToast(`✓ Komplettsicherung übernommen (${appState.discoveredAnimals.length}/${ALL_ANIMALS.length} Tiere, ${appState.totalPoints} ⭐)!`, 'rare', 4800);
     return;
   }
 
@@ -3536,6 +3653,43 @@ async function checkIncomingShareLink() {
   }
 
   dom.btnIncomingApply.classList.remove('hidden');
+
+  if (parsed.type === 'backup') {
+    const b = parsed.data;
+    const theme = getThemeById(b.options?.theme || 'savanna');
+    const activeSceneCount = (b.sceneAnimals?.[theme.id] || []).length;
+    dom.incomingShareTitle.textContent = '📦 Komplettsicherung erhalten';
+    dom.incomingShareSubtitle.textContent = b.sharedAt
+      ? `Sicherung vom ${b.sharedAt} — Wörter, Einstellungen, Tiere & Fortschritt übernehmen?`
+      : 'Möchtest du Wörter, Einstellungen, Tiere & Fortschritt auf dieses Gerät übernehmen?';
+    dom.incomingShareBody.innerHTML = `
+      <div class="share-preview-stats">
+        <div class="share-preview-stat">
+          <strong>📝 ${b.words.length}</strong>
+          <span>Lernwörter (${b.sentences.length} Sätze)</span>
+        </div>
+        <div class="share-preview-stat">
+          <strong>🐾 ${b.discoveredAnimals.length} / ${ALL_ANIMALS.length}</strong>
+          <span>Freigeschaltet (${activeSceneCount} aktiv)</span>
+        </div>
+        <div class="share-preview-stat">
+          <strong>⭐ ${b.totalPoints}</strong>
+          <span>Entdecker-Punkte</span>
+        </div>
+        <div class="share-preview-stat">
+          <strong>🔥 ${b.dailyStreak} ${b.dailyStreak === 1 ? 'Tag' : 'Tage'}</strong>
+          <span>Tage-Serie (Rekord: ${b.bestStreak}er)</span>
+        </div>
+      </div>
+      <div class="share-preview-note">
+        ✓ Übernimmt deine komplette Sicherung inkl. aktiver Welt (${escapeHtml(theme.icon)} ${escapeHtml(theme.name)}) und sichtbarer Tiere.
+      </div>
+    `;
+    dom.btnIncomingCancel.textContent = 'Abbrechen';
+    dom.btnIncomingApply.textContent = '✓ Sicherung übernehmen';
+    openModal(dom.modalIncomingShare);
+    return;
+  }
 
   if (parsed.type === 'cfg') {
     const cfg = parsed.data;
@@ -3713,6 +3867,52 @@ function bindShareEvents() {
       } catch {
         // User canceled native share
       }
+    }
+  });
+
+  // Full Backup Export via QR-Code (from Settings -> Sicherung)
+  dom.btnExportQr?.addEventListener('click', () => {
+    closeModal(dom.modalSettings);
+    openBackupQrModal();
+  });
+
+  dom.btnCopyBackupLink?.addEventListener('click', async () => {
+    const url = dom.backupShareUrl?.value || '';
+    if (!url) return;
+    const ok = await copyTextToClipboard(url, dom.backupShareUrl);
+    if (dom.backupCopyStatus) {
+      dom.backupCopyStatus.textContent = ok
+        ? '✓ Sicherungs-Link in die Zwischenablage kopiert!'
+        : 'Bitte Link oben markieren und kopieren.';
+    }
+  });
+
+  dom.btnDownloadBackupQr?.addEventListener('click', async () => {
+    const svg = dom.backupQrSvg?.dataset?.qrSvg;
+    if (!svg) return;
+    const ok = await downloadQrPng(svg, 'entdecker-checker-sicherung-qr.png', 768);
+    if (dom.backupCopyStatus) {
+      dom.backupCopyStatus.textContent = ok ? '✓ QR-Code als PNG gespeichert!' : 'QR-Code konnte nicht gespeichert werden.';
+    }
+  });
+
+  dom.btnNativeShareBackup?.addEventListener('click', async () => {
+    const url = dom.backupShareUrl?.value || '';
+    if (!url || typeof navigator.share !== 'function') return;
+    try {
+      await navigator.share({
+        title: 'Entdecker-Checker — Komplettsicherung',
+        text: 'Hier ist meine Entdecker-Checker Komplettsicherung (Wörter, Tiere & Fortschritt):',
+        url
+      });
+    } catch {
+      // User canceled native share
+    }
+  });
+
+  dom.modalBackupQr?.addEventListener('click', (e) => {
+    if (e.target === dom.modalBackupQr) {
+      closeModal(dom.modalBackupQr);
     }
   });
 

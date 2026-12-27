@@ -1134,6 +1134,7 @@
               <span>Exportiere deine Listen als Datei oder setze die Standardwerte wieder her.</span>
             </div>
             <div class="data-management-actions">
+              <button type="button" class="btn-ghost-small" id="btn-export-qr">📱 Export per QR-Code</button>
               <button type="button" class="btn-ghost-small" id="btn-export-json">Exportieren (JSON)</button>
               <label class="btn-ghost-small file-import-label">
                 Importieren
@@ -1316,7 +1317,49 @@
     </div>
   </div>
 
+  <!-- =========================================================
+       MODAL: KOMPLETTSICHERUNG PER QR-CODE EXPORTIEREN
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="modal-backup-qr" role="dialog" aria-modal="true" aria-labelledby="backup-qr-title">
+    <div class="modal-card modal-share-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="backup-qr-title">📱 Sicherung per QR-Code</h2>
+          <p class="modal-subtitle">Übertrage Wörter, Sätze, Diktat, Einstellungen, freigeschaltete &amp; sichtbare Tiere, Punkte und Serien komplett per QR-Code oder Link.</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-backup-qr" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="modal-body share-modal-body">
+        <div class="share-summary-box" id="backup-qr-summary">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <div class="share-qr-box" id="backup-qr-box">
+          <div class="share-qr-frame" id="backup-qr-svg" aria-label="QR-Code für Komplettsicherung"></div>
+          <div class="share-qr-meta">
+            <strong>📱 Einfach scannen &amp; übernehmen</strong>
+            <p class="share-qr-note" id="backup-qr-note">Scanne den QR-Code mit der Kamera eines anderen Geräts oder speichere ihn als Bild.</p>
+            <button type="button" class="btn-ghost-small" id="btn-download-backup-qr">⬇ QR-Code speichern</button>
+          </div>
+        </div>
+
+        <div class="share-link-output" id="backup-share-output">
+          <input type="text" id="backup-share-url" class="share-url-input" readonly aria-label="Sicherungs-Link">
+          <button type="button" class="btn-primary-small" id="btn-copy-backup-link">📋 Link kopieren</button>
+          <button type="button" class="btn-ghost-small hidden" id="btn-native-share-backup">📤 Teilen</button>
+        </div>
+        <div class="share-copy-status" id="backup-copy-status" aria-live="polite"></div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="save-status">💡 Ideal auch für den Umzug von Safari in die installierte App.</span>
+        <button type="button" class="btn-ghost-small" data-close-modal="modal-backup-qr">Schließen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=47"></script>
+  <script type="module" src="js/app.js?v=48"></script>
 </body>
 </html>

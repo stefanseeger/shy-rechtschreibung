@@ -229,7 +229,90 @@ export async function buildScoreShareUrl(state, { playerName = '', effectiveDail
 }
 
 /**
- * Parse a #cfg=... or #score=... hash from the current URL.
+ * Build a shareable URL containing the FULL backup
+ * (configuration + words/sentences/dictation + discovered & visible scene animals + points + streaks).
+ */
+export async function buildBackupShareUrl(state, { effectiveDailyStreak = 0 } = {}) {
+  const opts = { ...DEFAULT_OPTIONS, ...(state?.options || {}) };
+  if (!opts.voiceName) delete opts.voiceName;
+
+  const discovered = Array.isArray(state?.discoveredAnimals)
+    ? [...new Set(state.discoveredAnimals.map(id => migrateAnimalId(String(id || ''))).filter(id => VALID_ANIMAL_IDS.has(id)))]
+    : [];
+
+  const counts = {};
+  if (state?.animalCounts && typeof state.animalCounts === 'object') {
+    for (const [rawId, count] of Object.entries(state.animalCounts)) {
+      const id = migrateAnimalId(String(rawId || ''));
+      const n = Math.floor(Number(count));
+      if (VALID_ANIMAL_IDS.has(id) && Number.isFinite(n) && n > 0) {
+        counts[id] = (counts[id] || 0) + n;
+      }
+    }
+  }
+
+  const scenes = {};
+  if (state?.sceneAnimals && typeof state.sceneAnimals === 'object') {
+    for (const [rawTheme, list] of Object.entries(state.sceneAnimals)) {
+      if (!Array.isArray(list)) continue;
+      const themeId = migrateThemeId(String(rawTheme || ''));
+      const ids = [...new Set(list.map(id => migrateAnimalId(String(id || ''))).filter(id => VALID_ANIMAL_IDS.has(id)))].slice(0, 15);
+      if (ids.length > 0) {
+        scenes[themeId] = ids;
+      }
+    }
+  }
+
+  const history = {};
+  if (state?.practiceHistory && typeof state.practiceHistory === 'object') {
+    for (const [dateKey, count] of Object.entries(state.practiceHistory)) {
+      const n = Math.floor(Number(count));
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey) && Number.isFinite(n) && n > 0) {
+        history[dateKey] = n;
+      }
+    }
+  }
+
+  const payload = {
+    v: 1,
+    t: 'backup',
+    o: opts,
+    p: Math.max(0, Math.floor(Number(state?.totalPoints) || 0)),
+    c: Math.max(0, Math.floor(Number(state?.totalCorrect) || 0)),
+    cs: Math.max(0, Math.floor(Number(state?.currentStreak) || 0)),
+    bs: Math.max(0, Math.floor(Number(state?.bestStreak) || 0)),
+    ds: Math.max(0, Math.floor(Number(effectiveDailyStreak) || Number(state?.dailyStreak) || 0)),
+    bds: Math.max(0, Math.floor(Number(state?.bestDailyStreak) || 0)),
+    lp: typeof state?.lastPracticeDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(state.lastPracticeDate)
+      ? state.lastPracticeDate
+      : null,
+    ap: Math.max(0, Math.min(20, Math.floor(Number(state?.animalProgress) || 0))),
+    da: discovered,
+    ac: counts,
+    sa: scenes,
+    ph: history,
+    at: getLocalDateKey()
+  };
+
+  if (!wordsEqualDefault(state?.words)) {
+    payload.w = (state.words || []).map(packWord).filter(Boolean);
+  }
+  if (!sentencesEqualDefault(state?.sentences)) {
+    payload.s = (state.sentences || []).map(s => String(s || '').trim()).filter(Boolean);
+  }
+  if (!dictationEqualDefault(state?.dictation)) {
+    payload.d = {
+      t: String(state.dictation?.title || 'Mein Diktat').trim() || 'Mein Diktat',
+      x: String(state.dictation?.text || '').trim()
+    };
+  }
+
+  const token = await encodeSharePayload(payload);
+  return `${getBaseShareUrl()}#backup=${token}`;
+}
+
+/**
+ * Parse a #cfg=..., #score=..., or #backup=... hash from the current URL.
  * Returns null if no share hash is present.
  */
 export async function parseShareFromHash(rawHash) {
@@ -243,6 +326,9 @@ export async function parseShareFromHash(rawHash) {
   } else if (hash.startsWith('#score=')) {
     kind = 'score';
     token = hash.slice(7);
+  } else if (hash.startsWith('#backup=')) {
+    kind = 'backup';
+    token = hash.slice(8);
   } else {
     return null;
   }
@@ -333,6 +419,104 @@ export async function parseShareFromHash(rawHash) {
           animalProgress: Math.max(0, Math.min(4, Math.floor(Number(raw.ap) || 0))),
           discoveredAnimals,
           animalCounts,
+          sharedAt: typeof raw.at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.at) ? raw.at : null
+        }
+      };
+    }
+
+    if (kind === 'backup' && raw.t === 'backup') {
+      const words = Array.isArray(raw.w)
+        ? raw.w.map(unpackWord).filter(Boolean)
+        : JSON.parse(JSON.stringify(DEFAULT_WORDS));
+      const sentences = Array.isArray(raw.s)
+        ? raw.s.map(s => String(s || '').trim()).filter(Boolean)
+        : [...DEFAULT_SENTENCES];
+      const dictation = raw.d && typeof raw.d === 'object' && typeof raw.d.x === 'string' && raw.d.x.trim()
+        ? {
+            title: String(raw.d.t || 'Mein Diktat').trim() || 'Mein Diktat',
+            text: raw.d.x.trim()
+          }
+        : { ...DEFAULT_DICTATION };
+
+      const options = {
+        ...DEFAULT_OPTIONS,
+        ...(raw.o && typeof raw.o === 'object' ? raw.o : {})
+      };
+      options.speechRate = Number(options.speechRate) || DEFAULT_OPTIONS.speechRate;
+      const dRate = Number(options.dictationRate);
+      options.dictationRate = Number.isFinite(dRate) ? Math.min(1.2, Math.max(0.45, dRate)) : DEFAULT_OPTIONS.dictationRate;
+      const dPause = Number(options.dictationPauseSec);
+      options.dictationPauseSec = Number.isFinite(dPause) ? Math.min(30, Math.max(1, Math.round(dPause))) : DEFAULT_OPTIONS.dictationPauseSec;
+      options.theme = migrateThemeId(options.theme);
+      const aPer = Number(options.answersPerAnimal);
+      options.answersPerAnimal = Number.isFinite(aPer) ? Math.min(20, Math.max(1, Math.round(aPer))) : DEFAULT_OPTIONS.answersPerAnimal;
+      const mFlee = Number(options.mistakesBeforeFlee);
+      options.mistakesBeforeFlee = Number.isFinite(mFlee) ? Math.min(10, Math.max(1, Math.round(mFlee))) : DEFAULT_OPTIONS.mistakesBeforeFlee;
+      if (options.scareMode !== 'pause' && options.scareMode !== 'threshold') {
+        options.scareMode = 'threshold';
+      }
+      options.enterToSubmit = Boolean(options.enterToSubmit);
+
+      const discoveredAnimals = Array.isArray(raw.da)
+        ? [...new Set(raw.da.map(id => migrateAnimalId(String(id || ''))).filter(id => VALID_ANIMAL_IDS.has(id)))]
+        : [];
+
+      const animalCounts = {};
+      if (raw.ac && typeof raw.ac === 'object') {
+        for (const [rawId, count] of Object.entries(raw.ac)) {
+          const n = Math.floor(Number(count));
+          const id = migrateAnimalId(String(rawId || ''));
+          if (VALID_ANIMAL_IDS.has(id) && Number.isFinite(n) && n > 0) {
+            animalCounts[id] = (animalCounts[id] || 0) + n;
+          }
+        }
+      }
+      for (const id of discoveredAnimals) {
+        if (!animalCounts[id]) animalCounts[id] = 1;
+      }
+
+      const sceneAnimals = {};
+      if (raw.sa && typeof raw.sa === 'object') {
+        for (const [rawTheme, list] of Object.entries(raw.sa)) {
+          if (!Array.isArray(list)) continue;
+          const themeId = migrateThemeId(String(rawTheme || ''));
+          if (themeId === '__proto__' || themeId === 'constructor' || themeId === 'prototype') continue;
+          const ids = [...new Set(list.map(id => migrateAnimalId(String(id || ''))).filter(id => VALID_ANIMAL_IDS.has(id)))].slice(0, 15);
+          if (ids.length > 0) {
+            sceneAnimals[themeId] = [...new Set([...(sceneAnimals[themeId] || []), ...ids])].slice(0, 15);
+          }
+        }
+      }
+
+      const practiceHistory = {};
+      if (raw.ph && typeof raw.ph === 'object') {
+        for (const [dateKey, count] of Object.entries(raw.ph)) {
+          const n = Math.floor(Number(count));
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey) && Number.isFinite(n) && n > 0) {
+            practiceHistory[dateKey] = n;
+          }
+        }
+      }
+
+      return {
+        type: 'backup',
+        data: {
+          words: words.length > 0 ? words : JSON.parse(JSON.stringify(DEFAULT_WORDS)),
+          sentences: sentences.length > 0 ? sentences : [...DEFAULT_SENTENCES],
+          dictation,
+          options,
+          discoveredAnimals,
+          animalCounts,
+          sceneAnimals,
+          totalPoints: Math.max(0, Math.floor(Number(raw.p) || 0)),
+          totalCorrect: Math.max(0, Math.floor(Number(raw.c) || 0)),
+          currentStreak: Math.max(0, Math.floor(Number(raw.cs) || 0)),
+          bestStreak: Math.max(0, Math.floor(Number(raw.bs) || 0)),
+          dailyStreak: Math.max(0, Math.floor(Number(raw.ds) || 0)),
+          bestDailyStreak: Math.max(0, Math.floor(Number(raw.bds) || Number(raw.ds) || 0)),
+          lastPracticeDate: typeof raw.lp === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.lp) ? raw.lp : null,
+          animalProgress: Math.max(0, Math.min(options.answersPerAnimal - 1, Math.floor(Number(raw.ap) || 0))),
+          practiceHistory,
           sharedAt: typeof raw.at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.at) ? raw.at : null
         }
       };
