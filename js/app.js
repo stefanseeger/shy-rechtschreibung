@@ -2936,7 +2936,27 @@ function bindEvents() {
 
   // Export JSON
   dom.btnExportJson.addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+    const activeTheme = getActiveTheme();
+    const activeIds = savanna.getActiveAnimalIds();
+    if (!appState.sceneAnimals || typeof appState.sceneAnimals !== 'object') {
+      appState.sceneAnimals = {};
+    }
+    appState.sceneAnimals[activeTheme.id] = activeIds;
+
+    const exportPayload = {
+      ...appState,
+      sceneAnimals: { ...appState.sceneAnimals },
+      visibleAnimals: activeIds.map(id => {
+        const animal = ALL_ANIMALS.find(a => a.id === id);
+        return {
+          id,
+          name: animal?.name || id,
+          rarity: animal?.rarity || 'common'
+        };
+      })
+    };
+
+    const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -2960,6 +2980,7 @@ function bindEvents() {
           throw new Error('Invalid backup object');
         }
         const isUnsafeKey = (k) => k === '__proto__' || k === 'constructor' || k === 'prototype';
+        const validIds = new Set(ALL_ANIMALS.map(a => a.id));
         if (Array.isArray(imported.words) && imported.words.length > 0) {
           const normalizedWords = imported.words.map(normalizeWordItem).filter(Boolean);
           if (normalizedWords.length > 0) appState.words = normalizedWords;
@@ -2992,11 +3013,28 @@ function bindEvents() {
           appState.options = opts;
         }
         if (Array.isArray(imported.discoveredAnimals)) {
-          const validIds = new Set(ALL_ANIMALS.map(a => a.id));
           const migratedIds = imported.discoveredAnimals
             .map(id => migrateAnimalId(String(id || '')))
             .filter(id => validIds.has(id));
           appState.discoveredAnimals = [...new Set([...appState.discoveredAnimals, ...migratedIds])];
+        }
+        if (imported.sceneAnimals && typeof imported.sceneAnimals === 'object' && !Array.isArray(imported.sceneAnimals)) {
+          const restoredScenes = {};
+          for (const [rawTheme, list] of Object.entries(imported.sceneAnimals)) {
+            if (isUnsafeKey(rawTheme) || !Array.isArray(list)) continue;
+            const targetTheme = getThemeById(rawTheme).id;
+            const mapped = list
+              .map(rawId => migrateAnimalId(String(rawId || '')))
+              .filter(id => validIds.has(id));
+            restoredScenes[targetTheme] = [...new Set([...(restoredScenes[targetTheme] || []), ...mapped])].slice(0, 15);
+          }
+          appState.sceneAnimals = { ...(appState.sceneAnimals || {}), ...restoredScenes };
+        } else if (Array.isArray(imported.visibleAnimals)) {
+          const targetTheme = getThemeById(appState.options.theme).id;
+          const mapped = imported.visibleAnimals
+            .map(entry => migrateAnimalId(String(typeof entry === 'string' ? entry : (entry?.id || ''))))
+            .filter(id => validIds.has(id));
+          appState.sceneAnimals = { ...(appState.sceneAnimals || {}), [targetTheme]: [...new Set(mapped)].slice(0, 15) };
         }
         if (Number.isFinite(Number(imported.currentStreak))) {
           streak = Math.max(0, Math.floor(Number(imported.currentStreak)));
@@ -3012,7 +3050,6 @@ function bindEvents() {
           appState.totalPoints = Math.max(appState.totalPoints || 0, Math.floor(Number(imported.totalPoints)));
         }
         if (imported.animalCounts && typeof imported.animalCounts === 'object') {
-          const validIds = new Set(ALL_ANIMALS.map(a => a.id));
           appState.animalCounts = { ...(appState.animalCounts || {}) };
           for (const [rawId, count] of Object.entries(imported.animalCounts)) {
             if (isUnsafeKey(rawId)) continue;
