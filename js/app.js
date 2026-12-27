@@ -3500,7 +3500,7 @@ async function openBackupQrModal() {
     `;
   }
 
-  renderQrPreview(url, {
+  renderQrInto(url, {
     boxEl: dom.backupQrBox,
     svgEl: dom.backupQrSvg,
     noteEl: dom.backupQrNote,
