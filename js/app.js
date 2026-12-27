@@ -1,6 +1,6 @@
 /**
- * Savannen-Wörter — Main Application Controller
- * Connects the Shy Safari savanna engine, LRS-friendly spelling practice,
+ * Entdecker-Checker — Main Application Controller
+ * Connects the Shy Safari animal worlds engine, LRS-friendly spelling practice,
  * Tierbuch (field guide), and live localStorage settings editor.
  */
 
@@ -28,8 +28,8 @@ import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=16';
-import { createQrSvg, downloadQrPng } from './qrcode.js?v=1';
+} from './share.js?v=17';
+import { createQrSvg, downloadQrPng } from './qrcode.js?v=2';
 import { MiniGameController } from './minigames.js?v=5';
 
 // ============================================================================
@@ -2931,7 +2931,7 @@ function bindEvents() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'savannen-woerter-sicherung.json';
+    a.download = 'entdecker-checker-sicherung.json';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -3289,7 +3289,7 @@ async function generateConfigShareLink({ autoCopy = true } = {}) {
     svgEl: dom.configQrSvg,
     noteEl: dom.configQrNote,
     downloadBtn: dom.btnDownloadConfigQr,
-    label: 'QR-Code für Savannen-Wörter Konfiguration',
+    label: 'QR-Code für Entdecker-Checker Konfiguration',
     defaultNote: 'Scanne den QR-Code mit der Kamera eines anderen Geräts, um Wörter, Sätze, Diktat & Einstellungen direkt zu übernehmen.'
   });
   if (autoCopy) {
@@ -3567,8 +3567,8 @@ function bindShareEvents() {
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: 'Savannen-Wörter — Lern-Konfiguration',
-          text: 'Hier ist meine Lernwörter- und Übungs-Konfiguration für Savannen-Wörter:',
+          title: 'Entdecker-Checker — Lern-Konfiguration',
+          text: 'Hier ist meine Lernwörter- und Übungs-Konfiguration für Entdecker-Checker:',
           url
         });
       } catch {
@@ -3580,7 +3580,7 @@ function bindShareEvents() {
   dom.btnDownloadConfigQr?.addEventListener('click', async () => {
     const svg = dom.configQrSvg?.dataset?.qrSvg;
     if (!svg) return;
-    const ok = await downloadQrPng(svg, 'savannen-woerter-konfiguration-qr.png', 768);
+    const ok = await downloadQrPng(svg, 'entdecker-checker-konfiguration-qr.png', 768);
     if (dom.configCopyStatus) {
       dom.configCopyStatus.textContent = ok ? '✓ QR-Code als PNG gespeichert!' : 'QR-Code konnte nicht gespeichert werden.';
     }
@@ -3609,7 +3609,7 @@ function bindShareEvents() {
   dom.btnDownloadScoreQr?.addEventListener('click', async () => {
     const svg = dom.scoreQrSvg?.dataset?.qrSvg;
     if (!svg) return;
-    const ok = await downloadQrPng(svg, 'savannen-woerter-score-qr.png', 640);
+    const ok = await downloadQrPng(svg, 'entdecker-checker-score-qr.png', 640);
     if (dom.scoreCopyStatus) {
       dom.scoreCopyStatus.textContent = ok ? '✓ QR-Code als PNG gespeichert!' : 'QR-Code konnte nicht gespeichert werden.';
     }
@@ -3621,7 +3621,7 @@ function bindShareEvents() {
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: name ? `${name}s Savannen-Score` : 'Mein Savannen-Score',
+          title: name ? `${name}s Entdecker-Checker Score` : 'Mein Entdecker-Checker Score',
           text: `Schau mal mein Scoreboard an: ${appState.discoveredAnimals.length}/${ALL_ANIMALS.length} Tiere und ${appState.totalPoints || 0} ⭐ Punkte!`,
           url
         });

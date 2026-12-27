@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ec-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22A6B3"/>
+      <stop offset="100%" stop-color="#147380"/>
+    </linearGradient>
+    <linearGradient id="ec-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFD95A"/>
+      <stop offset="100%" stop-color="#F09C2B"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded explorer badge -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ec-bg)" stroke="url(#ec-gold)" stroke-width="3.5"/>
+  <!-- Magnifying glass handle -->
+  <line x1="40" y1="40" x2="52" y2="52" stroke="#F09C2B" stroke-width="7.5" stroke-linecap="round"/>
+  <line x1="40" y1="40" x2="52" y2="52" stroke="#FFD95A" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Magnifying glass lens -->
+  <circle cx="28" cy="28" r="16.5" fill="#FFFDF7" stroke="url(#ec-gold)" stroke-width="4.5"/>
+  <!-- Checkmark inside lens ("Checker") -->
+  <path d="M20 28.5 L25.8 34.2 L36.5 22.5" fill="none" stroke="#1E9E5A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Little explorer sparkle -->
+  <path d="M48 11 L49.6 15 L53.6 16.6 L49.6 18.2 L48 22.2 L46.4 18.2 L42.4 16.6 L46.4 15 Z" fill="#FFE675"/>
+</svg>

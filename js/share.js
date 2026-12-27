@@ -335,7 +335,7 @@ export async function parseShareFromHash(rawHash) {
       };
     }
 
-    return { type: 'error', message: 'Dieser Link enthält keine gültigen Savannen-Wörter-Daten.' };
+    return { type: 'error', message: 'Dieser Link enthält keine gültigen Entdecker-Checker-Daten.' };
   } catch (err) {
     return {
       type: 'error',

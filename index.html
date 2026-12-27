@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Savannen-Wörter — Ruhiges Rechtschreibtraining im Shy-Safari-Stil</title>
-  <meta name="description" content="Spielerisches, ruhiges Rechtschreibtraining für die 2. Klasse im Stil von Shy Safari. Alle 5 richtig geschriebenen Wörter locken ein neues scheues Tier in die Savanne.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23F4A236'/%3E%3Cpath d='M5 22C10 17 22 17 27 22C24 27 20 30 16 30C12 30 8 27 5 22Z' fill='%237D4E24'/%3E%3Cpath d='M16 11V20M11 14C13 12 19 12 21 14' stroke='%234A642D' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+  <title>Entdecker-Checker — Ruhiges Rechtschreibtraining im Shy-Safari-Stil</title>
+  <meta name="description" content="Entdecker-Checker: Spielerisches, ruhiges Rechtschreibtraining für die 2. Klasse im Stil von Shy Safari. Richtig geschriebene Wörter locken scheue Tiere in 7 Tierwelten.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,25 +16,26 @@
     <!-- =========================================================
          SAVANNA STAGE (Shy Safari Inspired Scenic Viewport)
          ========================================================= -->
-    <header class="savanna-stage" id="savanna-stage" aria-label="Savannen-Landschaft">
+    <header class="savanna-stage" id="savanna-stage" aria-label="Tierwelt-Landschaft">
       <!-- Top minimal translucent bar -->
       <nav class="top-bar" aria-label="Hauptnavigation">
         <div class="brand-group">
           <h1 class="brand-title">
             <span class="brand-icon" aria-hidden="true">
-              <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
-                <circle cx="14" cy="14" r="11" fill="#F4A236" opacity="0.9"/>
-                <path d="M5 19C9 15 19 15 23 19C21 23 17.5 25 14 25C10.5 25 7 23 5 19Z" fill="#7D4E24"/>
-                <path d="M14 10V17M10 13C11.5 11.5 16.5 11.5 18 13" stroke="#5A3615" stroke-width="1.8" stroke-linecap="round"/>
+              <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+                <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="#1D8F9C" stroke="#FFD24C" stroke-width="2"/>
+                <line x1="20" y1="20" x2="26" y2="26" stroke="#F5B43B" stroke-width="3.6" stroke-linecap="round"/>
+                <circle cx="14" cy="14" r="8" fill="#FFFDF7" stroke="#FFD24C" stroke-width="2.2"/>
+                <path d="M10.2 14.3 L13 17.1 L18.2 11.4" stroke="#1E9E5A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </span>
-            Savannen-Wörter
+            Entdecker-Checker
           </h1>
-          <div class="animal-pill" id="active-animals-pill" title="Tiere, die gerade in deiner Savanne sind">
+          <div class="animal-pill" id="active-animals-pill" title="Tiere, die gerade in deiner Tierwelt sind">
             <span class="pill-dot" aria-hidden="true"></span>
             <span id="active-animals-count">0 Tiere in der Savanne</span>
           </div>
-          <button type="button" class="points-top-pill" id="top-points-pill" title="Deine gesammelten Savannen-Punkte — klicken für Scoreboard">
+          <button type="button" class="points-top-pill" id="top-points-pill" title="Deine gesammelten Entdecker-Punkte — klicken für Scoreboard">
             <span class="points-star" aria-hidden="true">⭐</span>
             <span id="top-points-count">0</span>
             <span class="points-unit">Punkte</span>
@@ -1244,6 +1245,6 @@
   </div>
 
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=41"></script>
+  <script type="module" src="js/app.js?v=42"></script>
 </body>
 </html>

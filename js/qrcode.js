@@ -519,7 +519,7 @@ export function createQrSvg(text, { quietZone = 4, darkColor = '#1E241C', lightC
 /**
  * Download a QR SVG as a high-resolution PNG file using an offscreen canvas.
  */
-export function downloadQrPng(qrSvgString, filename = 'savannen-woerter-qr.png', pixelSize = 640) {
+export function downloadQrPng(qrSvgString, filename = 'entdecker-checker-qr.png', pixelSize = 640) {
   return new Promise((resolve) => {
     try {
       const svgBlob = new Blob([qrSvgString], { type: 'image/svg+xml;charset=utf-8' });
