@@ -12,7 +12,7 @@ import {
   DEFAULT_OPTIONS
 } from './data.js?v=18';
 import { ALL_ANIMALS, migrateAnimalId, migrateThemeId } from './themes.js?v=7';
-import { getLocalDateKey, normalizeWordItem } from './storage.js?v=25';
+import { getLocalDateKey, normalizeWordItem } from './storage.js?v=26';
 
 const VALID_ANIMAL_IDS = new Set(ALL_ANIMALS.map(a => a.id));
 

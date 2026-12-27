@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=31">
+  <link rel="stylesheet" href="css/styles.css?v=32">
 </head>
 <body>
   <div class="app-shell">
@@ -1147,7 +1147,10 @@
 
       <div class="modal-footer">
         <span class="save-status" id="settings-save-status">✓ Im Browser gespeichert (localStorage)</span>
-        <button type="button" class="btn-primary-small" data-close-modal="modal-settings">Fertig &amp; Weiterüben</button>
+        <div class="modal-footer-actions">
+          <button type="button" class="btn-ghost-small" id="btn-show-welcome">📖 Erklärung anzeigen</button>
+          <button type="button" class="btn-primary-small" data-close-modal="modal-settings">Fertig &amp; Weiterüben</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1251,7 +1254,69 @@
     </div>
   </div>
 
+  <!-- =========================================================
+       MODAL: WILLKOMMEN / ERKLÄR-SCREEN
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="modal-welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="modal-card modal-welcome-card">
+      <div class="modal-header">
+        <div class="welcome-hero-badge">
+          <img src="favicon.svg?v=1" alt="" width="40" height="40" aria-hidden="true">
+          <div>
+            <h2 id="welcome-title">Willkommen bei Entdecker-Checker!</h2>
+            <p class="modal-subtitle">Ruhiges Rechtschreibtraining mit 210 scheuen Tieren in 7 Welten</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" id="btn-welcome-close" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="welcome-grid">
+          <div class="welcome-step">
+            <div class="welcome-step-icon" aria-hidden="true">🔊</div>
+            <div>
+              <h3>Hören &amp; Schreiben</h3>
+              <p>Lass dir Wörter, Lückensätze, ganze Sätze oder ein Diktat vorlesen — normal oder extra langsam (🐢).</p>
+            </div>
+          </div>
+
+          <div class="welcome-step">
+            <div class="welcome-step-icon" aria-hidden="true">👀</div>
+            <div>
+              <h3>Hilfen ohne Stress</h3>
+              <p>Mit <strong>Kurz zeigen</strong>, <strong>Tipp</strong> und farbigen Silben übst du ganz in Ruhe. Fehler helfen beim Lernen!</p>
+            </div>
+          </div>
+
+          <div class="welcome-step">
+            <div class="welcome-step-icon" aria-hidden="true">🐾</div>
+            <div>
+              <h3>Scheue Tiere anlocken</h3>
+              <p>Für richtige Antworten kommen Tiere in deine gewählte Welt (Savanne, Arktis, Ozean, Aquarium u.&nbsp;v.&nbsp;m.) — lange Serien locken seltene Tiere &amp; Minispiele!</p>
+            </div>
+          </div>
+
+          <div class="welcome-step">
+            <div class="welcome-step-icon" aria-hidden="true">⚙️</div>
+            <div>
+              <h3>Für Eltern &amp; Geräte</h3>
+              <p>In den <strong>Einstellungen</strong> kannst du eigene Lernwörter, Sätze &amp; Diktate anlegen, alles anpassen oder per QR-Code teilen.</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="welcome-tip-note">
+          💡 <strong>Tipp:</strong> Du kannst diese Erklärung jederzeit wieder über <strong>⚙️ Einstellungen → 📖 Erklärung anzeigen</strong> öffnen. Alle Daten bleiben sicher in deinem Browser gespeichert.
+        </p>
+      </div>
+
+      <div class="modal-footer welcome-footer">
+        <button type="button" class="btn-primary-small welcome-start-btn" id="btn-welcome-start">🚀 Los geht’s!</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts (ES Modules) -->
-  <script type="module" src="js/app.js?v=45"></script>
+  <script type="module" src="js/app.js?v=46"></script>
 </body>
 </html>

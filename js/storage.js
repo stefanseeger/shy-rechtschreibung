@@ -369,7 +369,8 @@ export function getDefaultState() {
     bestDailyStreak: 0,
     lastPracticeDate: null,
     dailyProgress: null,
-    practiceHistory: {}
+    practiceHistory: {},
+    hasSeenWelcome: false
   };
 }
 
@@ -570,7 +571,8 @@ export function loadState() {
       bestDailyStreak,
       lastPracticeDate,
       dailyProgress,
-      practiceHistory
+      practiceHistory,
+      hasSeenWelcome: Boolean(parsed.hasSeenWelcome)
     };
 
     if (needsV2Migration || needsV3Migration || needsV4Migration) {

@@ -22,14 +22,14 @@ import {
   getTodayDailyProgress,
   evaluateDailyGoal,
   recordDailyPractice
-} from './storage.js?v=25';
+} from './storage.js?v=26';
 import { audio } from './audio.js?v=9';
 import { SavannaEngine } from './savanna.js?v=16';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
   parseShareFromHash
-} from './share.js?v=18';
+} from './share.js?v=19';
 import { createQrSvg, downloadQrPng } from './qrcode.js?v=2';
 import { MiniGameController } from './minigames.js?v=7';
 
@@ -480,7 +480,12 @@ const dom = {
   miniGameStage: document.getElementById('minigame-stage'),
   miniGameStatus: document.getElementById('minigame-status'),
   btnMiniGameAction: document.getElementById('btn-minigame-action'),
-  btnMiniGameSkip: document.getElementById('btn-minigame-skip')
+  btnMiniGameSkip: document.getElementById('btn-minigame-skip'),
+
+  modalWelcome: document.getElementById('modal-welcome'),
+  btnWelcomeStart: document.getElementById('btn-welcome-start'),
+  btnWelcomeClose: document.getElementById('btn-welcome-close'),
+  btnShowWelcome: document.getElementById('btn-show-welcome')
 };
 
 // Initialize Savanna / Climate Zone Engine
@@ -2551,6 +2556,7 @@ function bindEvents() {
       if (!dom.modalSettings.classList.contains('hidden')) closeModal(dom.modalSettings);
       if (dom.modalShareScore && !dom.modalShareScore.classList.contains('hidden')) closeModal(dom.modalShareScore);
       if (dom.modalIncomingShare && !dom.modalIncomingShare.classList.contains('hidden')) closeModal(dom.modalIncomingShare);
+      if (dom.modalWelcome && !dom.modalWelcome.classList.contains('hidden')) closeWelcomeModal();
     }
   });
 
@@ -3692,6 +3698,38 @@ function bindShareEvents() {
 // BOOTSTRAP
 // ============================================================================
 
+function openWelcomeModal() {
+  if (!dom.modalWelcome) return;
+  openModal(dom.modalWelcome);
+  window.setTimeout(() => {
+    dom.btnWelcomeStart?.focus({ preventScroll: true });
+  }, 40);
+}
+
+function closeWelcomeModal() {
+  if (!dom.modalWelcome) return;
+  closeModal(dom.modalWelcome);
+  if (!appState.hasSeenWelcome) {
+    appState.hasSeenWelcome = true;
+    saveState(appState);
+  }
+  dom.spellingInput?.focus({ preventScroll: true });
+}
+
+function bindWelcomeEvents() {
+  dom.btnWelcomeStart?.addEventListener('click', closeWelcomeModal);
+  dom.btnWelcomeClose?.addEventListener('click', closeWelcomeModal);
+  dom.modalWelcome?.addEventListener('click', (e) => {
+    if (e.target === dom.modalWelcome) {
+      closeWelcomeModal();
+    }
+  });
+  dom.btnShowWelcome?.addEventListener('click', () => {
+    closeModal(dom.modalSettings);
+    openWelcomeModal();
+  });
+}
+
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   const isSecureContext = window.location.protocol === 'https:' ||
@@ -3729,9 +3767,13 @@ function init() {
   applyGamificationVisibility();
   bindEvents();
   bindShareEvents();
+  bindWelcomeEvents();
   nextTask({ shouldSpeak: false });
   autoResizeSpellingInput();
   checkIncomingShareLink();
+  if (!appState.hasSeenWelcome && (!dom.modalIncomingShare || dom.modalIncomingShare.classList.contains('hidden'))) {
+    openWelcomeModal();
+  }
   registerServiceWorker();
 }
 
