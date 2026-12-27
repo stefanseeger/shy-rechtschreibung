@@ -1773,7 +1773,9 @@ html, body {
 .modal-body {
   padding: 20px 24px;
   overflow-y: auto;
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
 }
 
 .modal-footer {
@@ -3708,6 +3710,11 @@ html, body {
 
 .modal-minigame-card {
   max-width: 560px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .minigame-body {
@@ -4301,7 +4308,17 @@ body.scene-fullscreen-open {
 }
 
 .modal-welcome-card {
+  width: 100%;
   max-width: 640px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  background: var(--surface-cream);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .welcome-hero-badge {
