@@ -24,7 +24,7 @@ import {
   recordDailyPractice
 } from './storage.js?v=26';
 import { audio } from './audio.js?v=9';
-import { SavannaEngine } from './savanna.js?v=16';
+import { SavannaEngine } from './savanna.js?v=17';
 import {
   buildConfigShareUrl,
   buildScoreShareUrl,
@@ -1678,7 +1678,9 @@ function handleSuccess({ exactMatch, expected }) {
   const miniGameAnimal = dailyBonusAnimal || animal;
   if (miniGameAnimal && isGamificationEnabled('enableMiniGames')) {
     const activeTheme = getActiveTheme();
+    savanna.setModalPaused(true);
     miniGame.play({ theme: activeTheme, animal: miniGameAnimal }).then(({ won }) => {
+      syncModalScenePause();
       if (won && pointsOn) {
         const bonus = 10;
         sessionPoints += bonus;
@@ -2275,18 +2277,38 @@ function updateSoundToggleIcon() {
   dom.btnSoundToggle.setAttribute('aria-pressed', String(on));
 }
 
+function hasAnyOpenModal() {
+  return [
+    dom.modalGuide,
+    dom.modalSettings,
+    dom.modalShareScore,
+    dom.modalIncomingShare,
+    dom.modalMiniGame,
+    dom.modalWelcome,
+    dom.modalBackupQr
+  ].some(el => el && !el.classList.contains('hidden'));
+}
+
+function syncModalScenePause() {
+  savanna.setModalPaused(hasAnyOpenModal());
+}
+
 function openModal(modalEl) {
   modalEl.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
+  syncModalScenePause();
 }
 
 function closeModal(modalEl) {
   modalEl.classList.add('hidden');
-  document.body.style.overflow = '';
+  if (!hasAnyOpenModal()) {
+    document.body.style.overflow = '';
+  }
   editingWordIndex = -1;
   editingSentenceIndex = -1;
   dom.bulkWordsBox.classList.add('hidden');
   dom.bulkSentencesBox.classList.add('hidden');
+  syncModalScenePause();
 }
 
 // ============================================================================

@@ -35,14 +35,64 @@ export class SavannaEngine {
     this.onAnimalClick = onAnimalClick;
 
     this.theme = getThemeById('savanna');
+    this.stageEl = layerEl?.closest?.('.savanna-stage') || null;
     this.activeAnimals = [];
     this.nextInstanceId = 1;
     this.toastTimer = null;
     this.dustTimer = null;
     this.shimmerTimer = null;
+    this.wanderInterval = null;
 
-    // Lively autonomous wandering loop
+    this.pausedByVisibility = typeof document !== 'undefined' ? Boolean(document.hidden) : false;
+    this.pausedByModal = false;
+    this.isPaused = false;
+    this._reducedMotionQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+
+    this._onVisibilityChange = () => {
+      this.pausedByVisibility = Boolean(document.hidden);
+      this._syncPauseState();
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this._onVisibilityChange);
+    }
+
+    this._syncPauseState();
+  }
+
+  _prefersReducedMotion() {
+    return Boolean(this._reducedMotionQuery?.matches);
+  }
+
+  _startWanderLoop() {
+    if (this.wanderInterval !== null) return;
     this.wanderInterval = window.setInterval(() => this._tickWander(), 1400);
+  }
+
+  _stopWanderLoop() {
+    if (this.wanderInterval !== null) {
+      window.clearInterval(this.wanderInterval);
+      this.wanderInterval = null;
+    }
+  }
+
+  _syncPauseState() {
+    const shouldPause = this.pausedByVisibility || this.pausedByModal;
+    this.isPaused = shouldPause;
+    if (this.stageEl) {
+      this.stageEl.classList.toggle('scene-paused', shouldPause);
+    }
+    if (shouldPause) {
+      this._stopWanderLoop();
+    } else {
+      this._startWanderLoop();
+    }
+  }
+
+  setModalPaused(paused) {
+    this.pausedByModal = Boolean(paused);
+    this._syncPauseState();
   }
 
   _isAquaticTheme() {
@@ -525,6 +575,7 @@ export class SavannaEngine {
    * animals shuffle, look around, and do cheerful playful hops.
    */
   _tickWander() {
+    if (this.isPaused || this._prefersReducedMotion()) return;
     const now = Date.now();
     const isAquatic = this._isAquaticTheme();
     const ready = this.activeAnimals.filter(

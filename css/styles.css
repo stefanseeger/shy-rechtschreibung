@@ -236,6 +236,17 @@ html, body {
   76%, 100% { opacity: 0; transform: translateY(-88px); }
 }
 
+/* Battery saver: pause all stage animations when tab is hidden or a modal covers the stage */
+.savanna-stage {
+  contain: layout style paint;
+}
+
+.savanna-stage.scene-paused *,
+.savanna-stage.scene-paused *::before,
+.savanna-stage.scene-paused *::after {
+  animation-play-state: paused !important;
+}
+
 /* Top translucent navigation overlay (Shy Safari minimalism) */
 .top-bar {
   position: relative;
@@ -3134,6 +3145,17 @@ html, body {
     padding: 10px 12px;
     flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .brand-title,
+  .animal-pill,
+  .points-top-pill,
+  .daily-top-pill,
+  .icon-pill-btn,
+  .streak-pill,
+  .savanna-toast {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .brand-group {
